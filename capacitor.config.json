@@ -1,0 +1,6 @@
+{
+  "appId": "ir.rasticpack.app",
+  "appName": "رستیک پک",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
