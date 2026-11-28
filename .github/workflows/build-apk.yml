@@ -3,6 +3,8 @@ on:
   push:
     branches: [rasticpack-v6]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,3 +40,11 @@ jobs:
         with:
           name: rasticpack-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v6_1.apk
+          gh release delete v6.1 --yes --cleanup-tag || true
+          gh release create v6.1 rasticpack-v6_1.apk --title "رستیک پک v6.1" --notes "Debug APK built from rasticpack-v6_1.html" --target ${{ github.sha }}
