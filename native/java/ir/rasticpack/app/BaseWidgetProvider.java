@@ -11,12 +11,13 @@ import android.widget.RemoteViews;
 abstract class BaseWidgetProvider extends AppWidgetProvider {
     abstract String label();
     abstract PendingIntent action(Context c);
+    int layoutRes() { return R.layout.widget_card; }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         for (int id : ids) {
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_card);
-            v.setTextViewText(R.id.wg_label, label());
+            RemoteViews v = new RemoteViews(c.getPackageName(), layoutRes());
+            if (label() != null) v.setTextViewText(R.id.wg_label, label());
             v.setOnClickPendingIntent(R.id.wg_root, action(c));
             m.updateAppWidget(id, v);
         }

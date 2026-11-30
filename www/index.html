@@ -2571,14 +2571,14 @@ function widgetCalc(I){
     sheet:best?{cls:widthClassOf(best.sw),sh:best.sh,sw:best.sw,waste:best.waste,per:best.perSheet,need:best.sheetsNeed===Infinity?null:best.sheetsNeed,ok:!!best.canFulfill,qty:best.qty,cat:catLabel(priceCategoryOf(paperType,flute),layer,widthClassOf(best.sw))}:null};
 }
 function widgetEngineSource(){
-  const fns=[catsForLayer,priceCategoryOf,widthClassOf,sheetPriceKey,sheetPricePerM2,getSheetPickMode,calcLayout,c2ReuseStrip,evalSheet,c2ClsOff,matchSheets,c2CatOff,c2SheetOff,c2CheapestCat,catLabel,widgetCalc].map(f=>String(f)).join('\n');
+  const fns=[catsForLayer,priceCategoryOf,widthClassOf,sheetPriceKey,sheetPricePerM2,getSheetPickMode,calcLayout,c2ReuseStrip,evalSheet,c2ClsOff,matchSheets,c2CatOff,c2SheetOff,c2CheapestCat,catLabel,rpWAddCm,rpCols,rpLeft,widgetCalc].map(f=>String(f)).join('\n');
   return 'function(S,I){var inventory=S.inventory,sheetPrices=S.sheetPrices,invoiceSettings=S.invoiceSettings,sheetWeights=S.sheetWeights,wastePrice=S.wastePrice,PRICE_CATEGORIES=["2T","KT","E"],CAT_LABELS='+JSON.stringify(CAT_LABELS)+',isGrainCorrect='+String(isGrainCorrect)+';\n'+fns+'\nreturn JSON.stringify(widgetCalc(I));}';
 }
 function buildWidgetSnapshot(){
   return JSON.stringify({v:1,
     inventory:inventory.map(x=>({id:x.id,sw:x.sw,sh:x.sh,qty:x.qty,layer:x.layer,flute:x.flute,paperType:x.paperType})),
     sheetPrices,
-    invoiceSettings:{excludedCls:invoiceSettings.excludedCls||{},excludedCat:invoiceSettings.excludedCat||{},reuseStrips:invoiceSettings.reuseStrips||null,sheetPickMode:invoiceSettings.sheetPickMode,profitMode:invoiceSettings.profitMode,checkProfitPerMonth:invoiceSettings.checkProfitPerMonth},
+    invoiceSettings:{excludedCls:invoiceSettings.excludedCls||{},excludedCat:invoiceSettings.excludedCat||{},reuseStrips:invoiceSettings.reuseStrips||null,sheetPickMode:invoiceSettings.sheetPickMode,profitMode:invoiceSettings.profitMode,checkProfitPerMonth:invoiceSettings.checkProfitPerMonth,qkWAddMm:invoiceSettings.qkWAddMm},
     sheetWeights,wastePrice,
     profit:getProfitAmt(),check:getNum('calc2-check')||0,meter:getProfitMode()==='meter',rial:getProfitMode()==='rial'});
 }
@@ -3012,8 +3012,21 @@ function toggleCustView(){
 /* ══ CORE ENGINE ══ */
 const isGrainCorrect=(bw,bh,grain)=>grain==='horizontal'?bw>=bh:bh>=bw;
 
+/* ═══ ۳ میل کریز در چیدن کارتن‌ها ═══
+   عرض هر کارتن در کریز به‌اندازه‌ی «افزودن به عرض» (پیش‌فرض ۳ میل) بزرگ‌تر می‌شود (به ۴ خط اضافه نمی‌شود)؛
+   پس n کارتن در عرض ورق فقط وقتی جا می‌شوند که  n×عرض + (n−1)×۳میل ≤ عرض ورق  (آخرین کارتن اضافه ندارد).
+   این شرط از همان ابتدای چیدن (تب قیمت، انتخاب ورق، تولید) حساب می‌شود. */
+function rpWAddCm(){ try{ var s=(typeof invoiceSettings!=='undefined'&&invoiceSettings)?invoiceSettings:null; var mm=s?parseFloat(s.qkWAddMm):NaN; if(!isFinite(mm)||mm<0) mm=3; return mm/10; }catch(e){ return 0; } }
+function rpCols(sW,bw){
+  if(!(bw>0)) return 0;
+  var wx=(typeof window!=='undefined'&&window.__rpWx>0)?window.__rpWx:0;   /* اجرای موقت کریز: عرض کارتن خودش +۳میل شده */
+  if(wx>0) return Math.floor((sW+wx)/bw+1e-9);
+  var w=rpWAddCm();
+  return Math.floor((sW+w)/(bw+w)+1e-9);
+}
+function rpLeft(sW,k,bw){ return sW-k*bw-Math.max(0,k-1)*rpWAddCm(); }
 function calcLayout(sw,sh,bw,bh,grain){
-  const cols=Math.floor(sw/bw), rows=Math.floor(sh/bh), total=cols*rows;
+  const cols=rpCols(sw,bw), rows=Math.floor(sh/bh), total=cols*rows;
   const sheetArea=sw*sh;
   const correct=isGrainCorrect(bw,bh,grain)?total:0;
   return{total,correct,wrong:total-correct,waste:sheetArea>0?((sheetArea-total*bw*bh)/sheetArea)*100:0,cols,rows};
@@ -3052,16 +3065,16 @@ function evalSheet(s,bw,bh,need,grain){
     /* با گزینه‌ی «استفاده‌ی مجدد»: تعداد ستون‌های کارتن (۱ تا حداکثر) طوری انتخاب می‌شود که پرتِ هر کارتن کمترین باشد؛
        مثلاً ورق ۱۶۰ با بلانک ۴۵: ۳ ستون ← ۲۵ پرت؛ ۲ ستون (۹۰) + نوار ۷۰ برای استفاده‌ی بعدی ← پرت صفر در عرض */
     const rows=layout.rows, maxK=layout.cols, area=s.sw*s.sh;
-    let bestK=maxK, bestStrip=c2ReuseStrip(s,s.sw-maxK*bw);
+    let bestK=maxK, bestStrip=c2ReuseStrip(s,rpLeft(s.sw,maxK,bw));
     const pp=(k,st)=>(area-k*rows*bw*bh-(st?st.sum*s.sh:0))/(k*rows);
     let bestPP=pp(maxK,bestStrip);
     for(let k=maxK-1;k>=1;k--){
-      const st=c2ReuseStrip(s,s.sw-k*bw), v=pp(k,st);
+      const st=c2ReuseStrip(s,rpLeft(s.sw,k,bw)), v=pp(k,st);
       if(st&&v<bestPP-1e-6){ bestPP=v; bestK=k; bestStrip=st; }
     }
     if(bestK!==maxK){
       const qty=(s.qty>0)?s.qty:Infinity;   /* اگر با ستون کمتر موجودی کفایت نکند و با حداکثر ستون کفایت کند، حداکثر ستون می‌ماند */
-      if(Math.ceil(need/(bestK*rows))>qty&&Math.ceil(need/(maxK*rows))<=qty){ bestK=maxK; bestStrip=c2ReuseStrip(s,s.sw-maxK*bw); }
+      if(Math.ceil(need/(bestK*rows))>qty&&Math.ceil(need/(maxK*rows))<=qty){ bestK=maxK; bestStrip=c2ReuseStrip(s,rpLeft(s.sw,maxK,bw)); }
     }
     if(bestK!==maxK){
       const total=bestK*rows, correct=isGrainCorrect(bw,bh,grain)?total:0;
@@ -4775,7 +4788,7 @@ function computeZeroWasteSheetSuggestions(bw,bh,layer){
   const minLen=Math.max(1,Math.ceil(minSuggestSheetLen-1e-9));
   sheetWidthList.forEach(sw=>{
     if(c2ClsOff(widthClassOf(sw))) return;   /* نوع ضربدرخورده در پیشنهادها نمی‌آید */
-    const cols=Math.floor(sw/bw+1e-9);
+    const cols=rpCols(sw,bw);
     if(cols<1) return;
     for(let rows=1;rows*bh<=MAX_SUGGEST_SHEET_LEN+bh;rows++){
       const sh=Math.max(minLen,Math.ceil(rows*bh-1e-9));
@@ -4783,10 +4796,10 @@ function computeZeroWasteSheetSuggestions(bw,bh,layer){
       const realRows=Math.floor(sh/bh+1e-9);
       if(realRows<1) continue;
       const area=sw*sh;
-      let kBest=cols, stBest=c2ReuseStrip({virtual:true,sw,sh},sw-cols*bw);
+      let kBest=cols, stBest=c2ReuseStrip({virtual:true,sw,sh},rpLeft(sw,cols,bw));
       const ppF=(k,st)=>(area-k*realRows*bw*bh-(st?st.sum*sh:0))/(k*realRows);
       let ppBest=ppF(cols,stBest);
-      for(let k=cols-1;k>=1;k--){ const st=c2ReuseStrip({virtual:true,sw,sh},sw-k*bw), v=ppF(k,st); if(st&&v<ppBest-1e-6){ ppBest=v; kBest=k; stBest=st; } }
+      for(let k=cols-1;k>=1;k--){ const st=c2ReuseStrip({virtual:true,sw,sh},rpLeft(sw,k,bw)), v=ppF(k,st); if(st&&v<ppBest-1e-6){ ppBest=v; kBest=k; stBest=st; } }
       const count=kBest*realRows, reuseW=stBest?stBest.sum:0;
       const waste=Math.round((Math.max(0,area-count*bw*bh-reuseW*sh)/area)*1000)/10;
       const cand={sw,sh,cols:kBest,rows:realRows,count,areaM2:Math.round(area/100)/100,waste,reuseW,reuseArea:reuseW*sh};
@@ -4841,17 +4854,17 @@ function suggestCartonDimsFromInventory(origL,origW,origH,glue,layer,flute,paper
 
   const out=[];
   sheets.forEach(sheet=>{
-    const origCols=Math.floor(sheet.sw/bwOrig), origRows=Math.floor(sheet.sh/bhOrig);
+    const origCols=rpCols(sheet.sw,bwOrig), origRows=Math.floor(sheet.sh/bhOrig);
     const origTotal=origCols*origRows;
     if(origTotal<=0) return; // این ورق اصلاً ابعاد فعلی را هم پوشش نمی‌دهد
 
     // گزینه 1: کمی باریک‌تر کردن عرض (W) تا یک ستون بیشتر در همان ورق جا شود
     if(origCols>0){
-      const newBwExact=sheet.sw/(origCols+1);
+      const newBwExact=(sheet.sw+rpWAddCm())/(origCols+1)-rpWAddCm();
       const newW=Math.floor(c2WFromBlankHt(newBwExact,origH,type)*10)/10;
       if(newW>0&&newW<=origW+1e-9&&newW>=origW*SHRINK_FLOOR){
         const bw=Math.round(c2BlankHt(newW,origH,type)*10)/10;
-        const cols=Math.floor(sheet.sw/bw), total=cols*origRows;
+        const cols=rpCols(sheet.sw,bw), total=cols*origRows;
         if(total>origTotal){
           out.push({sheetId:sheet.id,sheetSh:sheet.sh,sheetSw:sheet.sw,sheetQty:sheet.qty,
             L:origL,W:newW,H:origH,bw,bh:bhOrig,cols,rows:origRows,count:total,origCount:origTotal,
@@ -5438,7 +5451,7 @@ function c2CartonPicksHtml(sL0,sW0,glue,N,type){
           const hMax=Math.floor((hBase==='L'?L:W)*maxH);
           for(let H=Math.max(5,Math.ceil(W*0.4));H<=hMax;H++){
             const bh=c2BlankHt(W,H,type); if(bh>sW) break;
-            const n=nL*Math.floor(sW/bh);
+            const n=nL*rpCols(sW,bh);
             if(n<1) continue;
             if(N>0&&n!==N) continue;
             cands.push({L,W,H,n,rot,sL,sW,waste:1-(n*bl*bh)/(sL*sW)});
@@ -10708,7 +10721,7 @@ const pxW=sW*sc,pxL=sL*sc;
 const SHIFT_RIGHT=130;
 const SHIFT_UP=112;
 const ox=ML+(dW-pxW)/2+SHIFT_RIGHT,oy=MT+(dH-pxL)/2-SHIFT_UP;
-const nWmax=Math.floor(sW/bHt), nL=Math.floor(sL/bLen);
+const nWmax=rpCols(sW,bHt), nL=Math.floor(sL/bLen);
 const nW=(ropt&&ropt.cols>0)?Math.min(ropt.cols,nWmax):nWmax;
 const reuseW=(ropt&&ropt.reuseW>0)?Math.min(ropt.reuseW,sW-nW*bHt):0;
 const wasteW=sW-nW*bHt-reuseW, wasteL=sL-nL*bLen;
@@ -10843,7 +10856,7 @@ const sc=(fitX!==undefined)?Math.min(FITW/sL,dH/sW):Math.min(dW/sL,dH/sW);
 const pxL=sL*sc,pxW=sW*sc;
 const ox=(fitX!==undefined)?fitX+60+(FITW-pxL)/2:ML+(dW-pxL)/2,oy=MT+(dH-pxW)/2;
 const nX=Math.floor(sL/bLen);
-const nY=Math.floor(sW/bHt);
+const nY=rpCols(sW,bHt);
 const wX=sL-nX*bLen;
 const wY=sW-nY*bHt;
 const s=[];
@@ -10964,7 +10977,7 @@ const pxW=sW*sc,
 pxL=sL*sc;
 const _maxShift=SVG_W-10-(ML+(dW-pxW)/2+pxW+340);
 const ox=ML+(dW-pxW)/2+(shiftX===undefined?80:Math.min(shiftX,_maxShift)), oy=MT+(dH-pxL)/2;
-nW=Math.floor(sW/bHt);
+nW=rpCols(sW,bHt);
 nL=Math.floor(sL/bLen);
 wasteW=sW-nW*bHt;
 wasteL=sL-nL*bLen;
@@ -11091,7 +11104,7 @@ window.__rl={cut:_cA,fold:_fA};}
 return `<svg class="d" viewBox="0 0 ${SVG_W} ${SVG_H}">${s.join('')}</svg>`;
 }
 function svgBlankArzi2(sL,sW,bLen,bHt,L,W,H,v1,v2,v3,v4,glue){
-const nW=Math.floor(sW/bHt);
+const nW=rpCols(sW,bHt);
 const nL=Math.floor(sL/bLen);
 const wasteW=sW-nW*bHt;
 const wasteL=sL-nL*bLen;
@@ -11160,7 +11173,7 @@ cy+=wh+gap;
 return `<svg class="d" viewBox="0 0 ${SVG_W} ${cy+10}">${s.join('')}</svg>`;
 }
 function svgBlankArzi4(sL,sW,bLen,bHt,L,W,H,v1,v2,v3,v4,glue){
-const nW=Math.floor(sW/bHt);
+const nW=rpCols(sW,bHt);
 const nL=Math.floor(sL/bLen);
 const wasteW=sW-nW*bHt;
 const TOP=94, LEFT=20, RIGHT=20, BOTTOM=44;
@@ -11290,7 +11303,7 @@ const dW=SVG_W-ML-MR,dH=SVG_H-MT-MB;
 const sc=Math.min(dW/sW,dH/sL);
 const pxW=sW*sc,pxL=sL*sc;
 const ox=ML+(dW-pxW)/2,oy=MT+(dH-pxL)/2;
-nW=Math.floor(sW/bHt); nL=Math.floor(sL/bLen);
+nW=rpCols(sW,bHt); nL=Math.floor(sL/bLen);
 wasteW=sW-nW*bHt; wasteL=sL-nL*bLen;
 const s=[];
 s.push(`<rect x="${ox}" y="${oy}" width="${pxW}" height="${pxL}" fill="#fffbf0" stroke="#374151" stroke-width="2.5" rx="3"/>`);
@@ -11748,10 +11761,11 @@ function showCalc2Details(rowId){
     return t; };
   const runTmp=(wx)=>{
     const tmp=mkTmp(wx); productionQueue.unshift(tmp);
+    window.__rpWx=wx>0?wx:0;
     try{
       applyProductionItem(-7);
       const tm=document.getElementById('t-m'); if(tm&&!tm.classList.contains('on')) tm.click();
-    }finally{ const i=productionQueue.indexOf(tmp); if(i>=0) productionQueue.splice(i,1); }
+    }finally{ window.__rpWx=0; const i=productionQueue.indexOf(tmp); if(i>=0) productionQueue.splice(i,1); }
   };
   const grab=id=>{ const e=document.getElementById('panel-'+id); return e?e.innerHTML:''; };
   const WA=qkWAdd(), wadd=(WA.on&&WA.mm>0)?WA.mm/10:0;     /* میل → سانتی‌متر؛ فقط برای کریز */
@@ -12020,13 +12034,13 @@ function prodRenderTwoPiece(sL,sW,L,W,H,glue,keepView){
   const f1=v=>Math.round(v*10)/10;
   const geo=c2BoxGeom(W,H,_boxType);
   const pieceLen=L+W+glue, pieceHt=geo.ht;
-  const nL=Math.floor(sL/pieceLen+1e-9), nW=Math.floor(sW/pieceHt+1e-9);
+  const nL=Math.floor(sL/pieceLen+1e-9), nW=rpCols(sW,pieceHt);
   const per=nL*nW, fits=per>0;
   const cartonsPer=per/2;
   const waste=fits?(1-per*pieceLen*pieceHt/(sL*sW))*100:100;
   const qty=Math.round(gv('bQty'))||0;
   /* یک‌تکه هم جا می‌شود؟ (برای مقایسه) */
-  const oneLen=2*(L+W)+glue, oneCnt=Math.floor(sL/oneLen+1e-9)*Math.floor(sW/pieceHt+1e-9);
+  const oneLen=2*(L+W)+glue, oneCnt=Math.floor(sL/oneLen+1e-9)*rpCols(sW,pieceHt);
   let h='<div class="card"><div class="c-body">';
   h+=prodPiecesToggleHtml();
   h+=`<div style="margin-bottom:10px;font-size:.8rem;font-weight:800;color:var(--brand)">✂️ کارتن دوتکه — هر کارتن از <b>۲ تکه‌ی کاملاً یکسان</b> ساخته می‌شود${_boxType?` · نوع ${_boxType}`:''}</div>`;
@@ -12108,9 +12122,9 @@ const v1=_pan?_pan[0]:L,v2=_pan?(_pan[0]+(_pan[1]||0)):L+W,v3=_pan?(_pan[0]+(_pa
 const trim=0.5;
 const cb1=trim,cb2=trim+flapH,cb3=trim+flapH+H,cb4=trim+blankHt;
 const chakOverflow=cb4>sW;
-const bestNL=Math.floor(sL/blankLen), bestNW=Math.floor(sW/blankHt);
+const bestNL=Math.floor(sL/blankLen), bestNW=rpCols(sW,blankHt);
 const bestCount=bestNL*bestNW;
-const fits=bestCount>0&&(!_three||_pcs3().every(q=>Math.floor(q.sL/q.bLen)*Math.floor(q.sW/blankHt)>0));
+const fits=bestCount>0&&(!_three||_pcs3().every(q=>Math.floor(q.sL/q.bLen)*rpCols(q.sW,blankHt)>0));
 window.__lastPieces=_three?_pcs3():[{sL,sW,bLen:blankLen,v1,v2,v3,v4}]; window.__lastBlankHt=blankHt;
 let html='';
 if(machine==='m'){

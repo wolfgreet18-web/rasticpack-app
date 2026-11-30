@@ -51,6 +51,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v7.apk
-          gh release delete v7 --yes --cleanup-tag || true
-          gh release create v7 rasticpack-v7.apk --title "رستیک پک v7" --notes "Debug APK built from html32_fixed_v7.html" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v8.apk
+          gh release delete v8 --yes --cleanup-tag || true
+          gh release create v8 rasticpack-v8.apk --title "رستیک پک v8" --notes "Debug APK built from v7_1 (layout fix)" --target ${{ github.sha }}
