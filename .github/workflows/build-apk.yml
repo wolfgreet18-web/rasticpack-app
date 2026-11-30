@@ -32,6 +32,10 @@ jobs:
           s=s.replace('</activity>',intent,1)
           open(p,'w').write(s)
           PY
+      - name: Launcher icons
+        run: |
+          pip install pillow
+          python3 scripts/make-icons.py
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
@@ -45,6 +49,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v6_1.apk
-          gh release delete v6.1 --yes --cleanup-tag || true
-          gh release create v6.1 rasticpack-v6_1.apk --title "رستیک پک v6.1" --notes "Debug APK built from rasticpack-v6_1.html" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v7.apk
+          gh release delete v7 --yes --cleanup-tag || true
+          gh release create v7 rasticpack-v7.apk --title "رستیک پک v7" --notes "Debug APK built from html32_fixed_v7.html" --target ${{ github.sha }}
