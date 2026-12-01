@@ -10773,7 +10773,10 @@ if(pieceMode){
 /* برش دوتکه: مثل «ابعاد هر تکه» در پیشنهاد شیت — طول (آبی) × عرض (قرمز) */
 const fs=Math.max(8,Math.min(14,bw/4.2,bh/3));
 const f1=v=>(Math.round(v*10)/10);
-s.push(`<text x="${ox+bw/2}" y="${oy+bh/2+fs*0.35}" text-anchor="middle" font-size="${fs}" font-weight="800" direction="ltr"><tspan fill="#2563eb">${f1(bLen)}</tspan><tspan fill="#000">×</tspan><tspan fill="#dc2626">${f1(bHt)}</tspan></text>`);
+const f2=v=>String(Math.round(v*100)/100);
+/* عرض بلانک با افزودنی کریز (مثلاً 30.3)؛ در اجرای موقت کریز عرض از قبل افزوده شده */
+const _wA=(window.__rpWx>0)?0:rpWAddCm();
+s.push(`<text x="${ox+bw/2}" y="${oy+bh/2+fs*0.35}" text-anchor="middle" font-size="${fs}" font-weight="800" direction="ltr"><tspan fill="#2563eb">${f1(bLen)}</tspan><tspan fill="#000">×</tspan><tspan fill="#dc2626">${_wA>0?f2(bHt+_wA):f1(bHt)}</tspan></text>`);
 }else
 s.push(`<text x="${ox+bw/2}" y="${oy+bh/2}" text-anchor="middle" font-size="9" fill="#1e40af" opacity="0.8">${bHt.toFixed(1)}×${bLen.toFixed(1)}</text>`);
 }
