@@ -10784,7 +10784,7 @@ if(pieceMode&&nL>0&&nW>0){
 /* عرض تکه ورق: فقط یک فلش افقی بالای ورق (روی ستون اول تکه‌ها) + مقدار — قرمز مثل W */
 const pc2='#dc2626', ayp=oy-10, px1=ox, px2=ox+bHt*sc;
 bigDimH(s,px1,px2,ayp,'',{col:pc2,sw:1,hl:4,hw:2});
-s.push(`<text x="${(px1+px2)/2}" y="${ayp-5}" text-anchor="middle" font-size="10" font-weight="800" fill="${pc2}">${Math.round(bHt*10)/10}</text>`);
+s.push(`<text x="${(px1+px2)/2}" y="${ayp-5}" text-anchor="middle" font-size="10" font-weight="800" fill="${pc2}">${(window.__rpWx>0||rpWAddCm()<=0)?Math.round(bHt*10)/10:Math.round((bHt+rpWAddCm())*100)/100}</text>`);
 }
 let exR=0,exB=0;
 if(pieceMode){
