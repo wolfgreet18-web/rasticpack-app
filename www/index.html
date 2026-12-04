@@ -25,7 +25,11 @@ body.cls-off-A .subtype-btn[data-cls="A"]::after,body.cls-off-T .subtype-btn[dat
 #panel-inventory #inv-class-toggle .subtype-btn[data-cls]{overflow:visible}
 /* نوع ضربدرخورده (A یا T) کلاً از ردیف‌های تب قیمت حذف می‌شود */
 body.cls-off-A .calc2-row .subtype-btn[data-cls="A"],body.cls-off-T .calc2-row .subtype-btn[data-cls="T"]{display:none!important}
-body.cls-off-A.cls-off-T .calc2-row .subtype-toggle:has(.subtype-btn[data-cls]){display:none!important}
+#calc2-carton-list .calc2-row{display:flex!important;flex-wrap:wrap;align-items:flex-end;gap:6px}#calc2-carton-list .calc2-row>.form-grid{flex:0 1 auto;min-width:0}#calc2-carton-list .calc2-row>.calc2-row-bottom{margin-top:0!important;flex:0 0 auto}#calc2-carton-list .calc2-row>.field-error:empty{display:none}#calc2-carton-list .calc2-row>[id^=c2sc-]{flex:0 0 100%}
+#calc2-carton-list .calc2-row>.form-grid{display:flex!important;flex-wrap:wrap;align-items:flex-end;gap:6px!important}#calc2-carton-list .calc2-row>.form-grid>.full{grid-column:auto!important;width:auto!important;flex:0 0 auto}
+body.cls-off-A.cls-off-T .calc2-row .subtype-toggle:has(.subtype-btn[data-cls]),body.cls-off-A .calc2-row .subtype-toggle:has(.subtype-btn[data-cls]),body.cls-off-T .calc2-row .subtype-toggle:has(.subtype-btn[data-cls]){display:none!important}
+body.layer-off-3 #inv-layer-toggle .subtype-btn:first-child::after,body.layer-off-5 #inv-layer-toggle .subtype-btn:last-child::after{content:"×";position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:.85rem;line-height:1;font-weight:800;color:var(--danger,#dc2626);pointer-events:none}
+body.layer-off-3 #inv-layer-toggle .subtype-btn:first-child,body.layer-off-5 #inv-layer-toggle .subtype-btn:last-child{filter:grayscale(.6);text-decoration:line-through}
 body.cls-off-A .subtype-btn[data-cls="A"],body.cls-off-T .subtype-btn[data-cls="T"]{filter:grayscale(.6);text-decoration:line-through}
 .subtype-btn.auto-hint{background:var(--red-50,#fef2f2);color:var(--danger,#dc2626);box-shadow:inset 0 0 0 1.5px var(--danger,#dc2626)}
 [id^="c2-layer-toggle-"]{border-color:#db2777}
@@ -55,6 +59,7 @@ html body main.card>#panel-calc2 .calc2-row{position:relative;background:linear-
 html body main.card>#panel-calc2 #calc2-result-list .calc2-row{background:linear-gradient(160deg,#f7f3ff,#e9defd)!important;border:1px solid rgba(124,58,237,.26)!important;box-shadow:0 2px 4px rgba(76,29,149,.05),0 22px 40px -24px rgba(109,40,217,.5)!important}
 html body main.card>#panel-calc2 #calc2-result-list .calc2-row::after{background:linear-gradient(180deg,#8b5cf6,#6d28d9)}
 html[data-theme="dark"] main.card>#panel-calc2 #calc2-result-list .calc2-row{background:linear-gradient(160deg,#2b2146,#21193a)!important;border-color:rgba(167,139,250,.32)!important}
+html body main.card>#panel-calc2 #calc2-carton-list .calc2-row::after{display:none!important}
 html body main.card>#panel-calc2 .calc2-row::after{content:"";position:absolute;top:26px;bottom:26px;right:-1px;width:5px;border-radius:5px;background:linear-gradient(180deg,#ef4444,#f59e0b)}
 html body main.card>#panel-calc2 .inv-result-card{padding:6px}
 html body main.card>#panel-calc2 .inv-result-card .inv-card-body{background:transparent!important;border:none!important;box-shadow:none!important}
@@ -120,12 +125,21 @@ html body main.card>.tab-panel.active{flex:1 1 auto;min-width:0}
 html body main.card>#panel-calc2.active{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
 #calc2-results:not([style*="display: none"]):not([style*="display:none"]){display:contents!important}
 #panel-calc2>*{min-width:0}
-#calc2-carton-list{display:flex;flex-direction:column-reverse}  /* کادر جدید بالای قبلی می‌آید */
+#calc2-carton-list{display:flex;flex-direction:column-reverse}
+/* کادر نتایج دقیقاً زیر کادر ابعاد همان ردیف (یک‌تکه) */
+#calc2-result-list,#calc2-bottom-slot,#calc2-carton-list{display:contents!important}
+html body main.card>#panel-calc2 #calc2-carton-list>.calc2-row.c2-joined{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom:none!important;margin-bottom:0!important;background:linear-gradient(180deg,#fff8e6,#fff3d4)!important;box-shadow:none!important}
+html body main.card>#panel-calc2 #calc2-result-list>.inv-result-card.c2-joined{margin-top:0!important;margin-bottom:8px!important;border:1px solid rgba(245,158,11,.30)!important;border-top:none!important;border-radius:0 0 24px 24px!important;background:linear-gradient(180deg,#fff3d4,#ffefc4)!important;box-shadow:0 2px 4px rgba(120,80,10,.05),0 22px 40px -24px rgba(180,110,10,.5)!important}
+html body main.card>#panel-calc2 #calc2-carton-list>.calc2-row.c2-joined{padding-bottom:2px!important}
+html body main.card>#panel-calc2 #calc2-result-list>.inv-result-card.c2-joined{padding-top:0!important}
+#calc2-result-list>.inv-result-card.c2-joined .inv-card-header{padding-top:2px!important}
+html[data-theme="dark"] main.card>#panel-calc2 #calc2-carton-list>.calc2-row.c2-joined{background:linear-gradient(180deg,#3a2d12,#33280f)!important}
+html[data-theme="dark"] main.card>#panel-calc2 #calc2-result-list>.inv-result-card.c2-joined{background:linear-gradient(180deg,#33280f,#2c2210)!important;border-color:rgba(251,191,36,.30)!important}  /* کادر جدید بالای قبلی می‌آید */
 #c2-hdr{order:0}#calc2-top-slot{order:1}
 #calc2-results>.inv-result-card{order:2;margin-top:8px!important;margin-bottom:12px}
 #calc2-result-list{order:3}
 #c2-profit-row{order:4}#calc2-profit-pct{order:5}#calc2-alert{order:6}
-#c2sec-invoice-all{order:7}
+#c2sec-invoice-all{order:7}#c2-reset-wrap{order:1000!important}
 #calc2-bottom-slot{order:100;margin-top:auto!important;padding-top:14px}
 
 html.tabs-bottom main.card{overflow:visible}html.tabs-bottom .tab-bar{position:sticky;bottom:0;z-index:60;border-bottom:none;border-top:1.5px solid var(--border);border-radius:0 0 var(--r-xl) var(--r-xl)}html[data-theme="dark"].tabs-bottom .tab-bar{border-top-color:var(--dk-bd3,#2e2922)}
@@ -469,6 +483,31 @@ html body #c2-reset-wrap{position:absolute !important;left:4px;bottom:2px;margin
 html body #c2-reset-wrap button{width:26px !important;height:26px !important;font-size:.85rem !important;opacity:.65}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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"><link rel="apple-touch-icon" href="data:image/png;base64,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"><style id="tabs-bottom-flush">
+html.tabs-bottom main.card>.tab-bar{background:#fffdf6!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:none!important;border-top:none!important;border-radius:0!important;box-shadow:none!important}
+html[data-theme="dark"].tabs-bottom main.card>.tab-bar{background:var(--dk-bg,#141210)!important}
+html.tabs-bottom main.card>.tab-bar .tab-btn.active{border-radius:16px!important}
+html body{background:linear-gradient(180deg,#fff3c4 0%,#fff8e1 28%,#fffdf6 70%) fixed!important;background-color:#fffdf6!important}
+html[data-theme="dark"] body{background:linear-gradient(180deg,#2e2510,#1c1810) fixed!important;background-color:#1c1810!important}
+html body main.card>.tab-panel,html body main.card>#panel-calc2.tab-panel{background:transparent!important;box-shadow:none!important;border:none!important;border-radius:0!important}
+html[data-theme="dark"] body main.card>.tab-panel,html[data-theme="dark"] main.card>#panel-calc2.tab-panel{background:transparent!important}
+html.tabs-bottom main.card>.tab-bar{background:transparent!important}
+html[data-theme="dark"].tabs-bottom main.card>.tab-bar{background:transparent!important}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-result-card{position:relative;background:linear-gradient(180deg,#fff,#fffcf4)!important;border:1px solid rgba(190,140,30,.16)!important;border-radius:24px!important;box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(120,80,10,.05),0 22px 40px -24px rgba(120,80,10,.45)!important}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-result-card{padding:6px}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-result-card .inv-card-body{background:transparent!important;border:none!important;box-shadow:none!important}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-detail-box{border-radius:18px!important;padding:18px 8px 14px!important;box-shadow:none!important;transition:transform .18s ease}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-detail-box:active{transform:scale(.97)}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-detail-box.stat-green{background:linear-gradient(160deg,#f0fbf3,#e2f6e8)!important;border:1px solid rgba(22,163,74,.22)!important}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-detail-box.stat-red{background:linear-gradient(160deg,#fff3f2,#ffe4e1)!important;border:1px solid rgba(220,38,38,.20)!important}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-detail-box.stat-yellow{background:linear-gradient(160deg,#fff8e6,#ffefc4)!important;border:1px solid rgba(245,158,11,.30)!important}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-detail-box .dv{font-variant-numeric:tabular-nums;font-weight:900;font-size:1.3em;letter-spacing:-.01em}
+html body main.card>.tab-panel:not(#panel-calc2) .inv-detail-box .dl{margin-top:6px;font-size:.78rem;font-weight:700}
+html body main.card>.tab-panel:not(#panel-calc2) input:not([type=checkbox]):not([type=radio]){border-radius:14px;background-color:#fffdf8;box-shadow:inset 0 1px 2px rgba(120,80,10,.07)}
+html body main.card>.tab-panel:not(#panel-calc2) input:focus{outline:none;border-color:#e0a21a!important;box-shadow:0 0 0 4px rgba(224,162,26,.2)!important}
+html body .wrap.prod-app{background:transparent!important}
+html body main.card #calc2-results>.inv-result-card{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html body main.card #calc2-results>.inv-result-card .inv-card-body,html body main.card #calc2-results>.inv-result-card>*{background:transparent!important;border:none!important;box-shadow:none!important}
+html body main.card>#panel-calc2 #calc2-result-list .calc2-section-tinted:not(#c2sec-invoice-all),html body main.card>#panel-calc2 #calc2-result-list .calc2-section-tinted.tint-green:not(#c2sec-invoice-all),html body main.card>#panel-calc2 #calc2-result-list .calc2-section-tinted.tint-yellow:not(#c2sec-invoice-all){background:transparent!important;border:none!important;box-shadow:none!important}
 html.tabs-bottom body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 html.tabs-bottom main.card>.tab-bar{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;max-width:900px;margin:0 auto;z-index:60;border-radius:20px 20px 0 0;border:none;border-top:1.5px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 16px rgba(0,0,0,.10)}
 html.tabs-bottom .tab-btn.active{border-radius:20px 20px 0 0;margin-bottom:0;padding-top:14px;padding-bottom:12px}
@@ -476,7 +515,8 @@ html.tabs-bottom .tab-btn.active{border-radius:20px 20px 0 0;margin-bottom:0;pad
 <style id="rp-fx-css">
 #calc2-result-list .inv-card-header,#calc2-result-list .inv-result-card{-webkit-tap-highlight-color:transparent;outline:none;-webkit-user-select:none;user-select:none}
 #calc2-result-list .inv-card-header{transition:none!important}
-html body main.card>#panel-calc2 #c2sec-invoice-all{order:102!important;margin-top:16px!important}
+#calc2-result-list .inv-card-header,#calc2-result-list .inv-card-header:hover,#calc2-result-list .inv-card-header:active,#calc2-result-list .inv-card-header:focus{background:transparent!important}
+html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top:16px!important}
 </style>
 </head>
 <body>
@@ -865,6 +905,9 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:102!important;margin-t
         <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('profit-panel')">
           حالت سود
         </button>
+        <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('glue-off-panel')">
+          لب چسب
+        </button>
         <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('chk-panel')">
           سود چک
         </button>
@@ -966,6 +1009,15 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:102!important;margin-t
           <div class="field" style="margin-bottom:0"><label>کاهش سود هر پله (ریال)</label><input type="text" id="rt-dec" inputmode="numeric" oninput="formatThousands(this);updateRialTier('dec',this.value)"/></div>
           <div class="field" style="margin-bottom:0;grid-column:1/-1"><label>حداقل سود (ریال)</label><input type="text" id="rt-min" inputmode="numeric" oninput="formatThousands(this);updateRialTier('min',this.value)"/></div>
         </div>
+      </div>
+
+      <div id="glue-off-panel" style="display:none;margin-top:14px">
+        <div id="glue-off-panel-list">
+          <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;font-weight:700;font-size:.85rem"><input type="checkbox" data-g="2" onchange="c2SetGlueEnabled('2',this.checked)" style="width:20px;height:20px;margin:0;flex:0 0 auto"/><span>لب چسب 2</span></label>
+          <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;font-weight:700;font-size:.85rem"><input type="checkbox" data-g="3" onchange="c2SetGlueEnabled('3',this.checked)" style="width:20px;height:20px;margin:0;flex:0 0 auto"/><span>لب چسب 3</span></label>
+          <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;font-weight:700;font-size:.85rem"><input type="checkbox" data-g="4" onchange="c2SetGlueEnabled('4',this.checked)" style="width:20px;height:20px;margin:0;flex:0 0 auto"/><span>لب چسب 4</span></label>
+        </div>
+        <p style="font-size:.74rem;color:var(--tx2);line-height:1.7;margin-top:4px">لب چسب غیرفعال در تب قیمت نمایش داده نمی‌شود؛ اگر فقط یکی فعال باشد، کل کادر لب چسب مخفی می‌شود.</p>
       </div>
 
       <div id="chk-panel" style="display:none;margin-top:14px">
@@ -1732,7 +1784,7 @@ function escapeForJsSingleQuoted(str){
     .replace(/\r/g,'');
   return escapeHtml(jsEscaped);
 }
-const SETTINGS_PANEL_IDS=['opt-panel','widget-panel','widths-panel','pm-panel','sw-panel','profit-panel','chk-panel','round-panel','lock-panel','agent-panel','knife-panel','wp-panel','status-panel','sms-panel','invset-panel','drivers-panel','display-panel','backup-panel','ocrp-panel'];
+const SETTINGS_PANEL_IDS=['opt-panel','widget-panel','widths-panel','pm-panel','sw-panel','profit-panel','chk-panel','glue-off-panel','round-panel','lock-panel','agent-panel','knife-panel','wp-panel','status-panel','sms-panel','invset-panel','drivers-panel','display-panel','backup-panel','ocrp-panel'];
 
 const toggleSection = id => {
   const el=$(id); if(!el) return;
@@ -2278,6 +2330,8 @@ function seedSampleDataIfEmpty(){
   }
   c2ApplyClsOff();
   c2ApplyCatOff();
+  c2ApplyRowOpts();
+  try{ const L=c2LayerLock(); if(L&&typeof setInventoryLayerView==='function'){ const b=[...document.querySelectorAll('#inv-layer-toggle .subtype-btn')].find(x=>(x.textContent||'').trim()===L); if(b) setInventoryLayerView(L,b); } }catch(_){}
   applyProfitModeUI(); renderProfitModeInput();
   if(profitEl&&getProfitMode()==='meter') setProfitFieldValue(parseFloat((profitEl.value||'').replace(/,/g,''))||0);
 }
@@ -2571,14 +2625,14 @@ function widgetCalc(I){
     sheet:best?{cls:widthClassOf(best.sw),sh:best.sh,sw:best.sw,waste:best.waste,per:best.perSheet,need:best.sheetsNeed===Infinity?null:best.sheetsNeed,ok:!!best.canFulfill,qty:best.qty,cat:catLabel(priceCategoryOf(paperType,flute),layer,widthClassOf(best.sw))}:null};
 }
 function widgetEngineSource(){
-  const fns=[catsForLayer,priceCategoryOf,widthClassOf,sheetPriceKey,sheetPricePerM2,getSheetPickMode,calcLayout,c2ReuseStrip,evalSheet,c2ClsOff,matchSheets,c2CatOff,c2SheetOff,c2CheapestCat,catLabel,rpWAddCm,rpCols,rpLeft,widgetCalc].map(f=>String(f)).join('\n');
+  const fns=[catsForLayer,priceCategoryOf,widthClassOf,sheetPriceKey,sheetPricePerM2,getSheetPickMode,calcLayout,c2ReuseStrip,evalSheet,c2ClsOff,matchSheets,c2CatOff,c2SheetOff,c2LayerOff,c2CheapestCat,catLabel,rpWAddCm,rpCols,rpLeft,widgetCalc].map(f=>String(f)).join('\n');
   return 'function(S,I){var inventory=S.inventory,sheetPrices=S.sheetPrices,invoiceSettings=S.invoiceSettings,sheetWeights=S.sheetWeights,wastePrice=S.wastePrice,PRICE_CATEGORIES=["2T","KT","E"],CAT_LABELS='+JSON.stringify(CAT_LABELS)+',isGrainCorrect='+String(isGrainCorrect)+';\n'+fns+'\nreturn JSON.stringify(widgetCalc(I));}';
 }
 function buildWidgetSnapshot(){
   return JSON.stringify({v:1,
     inventory:inventory.map(x=>({id:x.id,sw:x.sw,sh:x.sh,qty:x.qty,layer:x.layer,flute:x.flute,paperType:x.paperType})),
     sheetPrices,
-    invoiceSettings:{excludedCls:invoiceSettings.excludedCls||{},excludedCat:invoiceSettings.excludedCat||{},reuseStrips:invoiceSettings.reuseStrips||null,sheetPickMode:invoiceSettings.sheetPickMode,profitMode:invoiceSettings.profitMode,checkProfitPerMonth:invoiceSettings.checkProfitPerMonth,qkWAddMm:invoiceSettings.qkWAddMm},
+    invoiceSettings:{excludedLayer:invoiceSettings.excludedLayer||{},excludedCls:invoiceSettings.excludedCls||{},excludedCat:invoiceSettings.excludedCat||{},reuseStrips:invoiceSettings.reuseStrips||null,sheetPickMode:invoiceSettings.sheetPickMode,profitMode:invoiceSettings.profitMode,checkProfitPerMonth:invoiceSettings.checkProfitPerMonth,qkWAddMm:invoiceSettings.qkWAddMm},
     sheetWeights,wastePrice,
     profit:getProfitAmt(),check:getNum('calc2-check')||0,meter:getProfitMode()==='meter',rial:getProfitMode()==='rial'});
 }
@@ -3105,7 +3159,7 @@ function c2ClsOff(k){ try{ const e=(typeof invoiceSettings!=='undefined')&&invoi
 /* نوع کاغذ (TT / Ki / kT و Kii / Sik) که کاربر با نگه‌داشتن ۲ ثانیه‌ای در تب ورق غیرفعال کرده؛ کلید = لایه-دسته مثل '3-E' */
 function c2CatOff(layer,cat){ const k=layer+'-'+cat, d=(k==='3-KT'); /* پیش‌فرض: Ki سه‌لایه غیرفعال؛ TT فعال */
   try{ const e=(typeof invoiceSettings!=='undefined')&&invoiceSettings.excludedCat; if(e&&typeof e[k]==='boolean') return e[k]; return d; }catch(_){ return d; } }
-function c2SheetOff(s){ return c2ClsOff(widthClassOf(s.sw))||c2CatOff(s.layer||'3',priceCategoryOf(s.paperType,s.flute)); }
+function c2SheetOff(s){ return c2ClsOff(widthClassOf(s.sw))||c2LayerOff(String(s.layer||'3'))||c2CatOff(s.layer||'3',priceCategoryOf(s.paperType,s.flute)); }
 function matchSheets(bw,bh,need,grain,layerFilter,fluteFilter,paperFilter,clsFilter){
   let usable=inventory.filter(s=>s.sw>=bw&&s.sh>=bh&&s.qty>0&&!c2SheetOff(s));
   if(clsFilter==='A'||clsFilter==='T') usable=usable.filter(s=>widthClassOf(s.sw)===clsFilter);
@@ -3196,7 +3250,7 @@ let calc2InvoiceSubmitted=false;
 const calc2SampleDefaults={};   /* بدون ابعاد پیش‌فرض */
 
 /* کوچک‌کردن چارت‌های L/W/H/N (چهارتا در یک خط) */
-(function(){ const st=document.createElement('style'); st.textContent='.c2-dims4 .field input{padding:8px 4px!important;font-size:.95rem!important;text-align:center;min-width:0;width:100%;box-sizing:border-box}.c2-dims4 .field label,.calc2-row .field>label:not([for]){display:none!important}.calc2-row .c2-dims4 + .full{margin-top:-6px}'; document.head.appendChild(st); })();
+(function(){ const st=document.createElement('style'); st.textContent='.c2-dims4 .field input{padding:8px 1px!important;font-size:.95rem!important;text-align:center;min-width:0;width:100%;box-sizing:border-box}.c2-dims4 .field label,.calc2-row .field>label:not([for]){display:none!important}.calc2-row .c2-dims4 + .full{margin-top:-6px}'; document.head.appendChild(st); })();
 /* کیبورد: بار اول باز شدن برنامه روی چارت L (ردیف اول) فوکوس می‌شود؛ پاک‌کردن (بک‌اسپیس) در چارت خالی ← رفتن به چارت قبلی در همان خط */
 (function(){
   const ORDER=['length','width','height','qty'];
@@ -3228,13 +3282,13 @@ const calc2SampleDefaults={};   /* بدون ابعاد پیش‌فرض */
 })();
 function calc2RowTemplate(id){
   const d=calc2SampleDefaults[id]||{};
-  const vL=d.length??'', vW=d.width??'', vH=d.height??'', vF=String(d.glue??'4'), vN=d.qty??'', vLayer=d.layer||'3';
+  const vL=d.length??'', vW=d.width??'', vH=d.height??'', vF=String(d.glue??'4'), vN=d.qty??'', vLayer=d.layer||c2LayerLock()||'3';
   const vFlute=d.flute||'E', vPaper=d.paperType||'KT';   /* پیش‌فرض ورق انتخابی: kT */
   const is5=vLayer==='5', isE=vFlute==='E', isKT=vPaper==='KT';
   return`<div class="calc2-row" data-id="${id}" style="position:relative">
     <div class="calc2-row-num" style="position:absolute;top:-8px;right:-6px;margin:0;z-index:2"><span class="c2-num" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:.75rem;box-shadow:0 1px 3px rgba(0,0,0,.3);line-height:1;padding:0;text-align:center"></span></div>
     <div class="form-grid">
-      <div class="full c2-dims4" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px">
+      <div class="full c2-dims4" style="display:grid;grid-template-columns:40px 40px 40px 58px;justify-content:start;gap:5px">
         <div class="field">
           <label for="c2-length-${id}" style="color:var(--danger)">L</label>
           <input type="number" id="c2-length-${id}" min="1" value="${vL}" oninput="clearError(this)" style="background:#2563eb;border-color:#1d4ed8;color:#fff;font-weight:700"/>
@@ -3257,9 +3311,9 @@ function calc2RowTemplate(id){
           <label style="color:var(--danger)">F</label>
           <div style="display:flex;align-items:center;gap:0;margin-bottom:-1px">
             <div class="subtype-toggle c2-glue-toggle" style="margin-bottom:0;width:auto;display:inline-flex">
-              <button type="button" class="subtype-btn${vF==='2'?' active':''}" style="padding:11px 8px;font-size:.78rem;flex:0 0 auto" onclick="setCartonGlue(${id},'2',this)">2</button>
-              <button type="button" class="subtype-btn${vF==='3'?' active':''}" style="padding:11px 8px;font-size:.78rem;flex:0 0 auto" onclick="setCartonGlue(${id},'3',this)">3</button>
-              <button type="button" class="subtype-btn${(vF!=='2'&&vF!=='3')?' active':''}" style="padding:11px 8px;font-size:.78rem;flex:0 0 auto" onclick="setCartonGlue(${id},'4',this)">4</button>
+              <button type="button" class="subtype-btn${vF==='2'?' active':''}" data-glue="2" style="padding:11px 8px;font-size:.78rem;flex:0 0 auto" onclick="setCartonGlue(${id},'2',this)">2</button>
+              <button type="button" class="subtype-btn${vF==='3'?' active':''}" data-glue="3" style="padding:11px 8px;font-size:.78rem;flex:0 0 auto" onclick="setCartonGlue(${id},'3',this)">3</button>
+              <button type="button" class="subtype-btn${(vF!=='2'&&vF!=='3')?' active':''}" data-glue="4" style="padding:11px 8px;font-size:.78rem;flex:0 0 auto" onclick="setCartonGlue(${id},'4',this)">4</button>
             </div>
             <input type="hidden" id="c2-glue-${id}" value="${(vF==='2'||vF==='3')?vF:'4'}"/>
           </div>
@@ -3406,6 +3460,98 @@ function c2ToggleClsOff(k){
   document.addEventListener('pointermove',e=>{ if(t&&(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12)) stop(); },true);
   document.addEventListener('click',e=>{ if(fired&&e.target.closest&&e.target.closest('.subtype-btn[data-cls]')){ e.stopImmediatePropagation(); e.preventDefault(); fired=false; } },true);
   document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('.subtype-btn[data-cls]')) e.preventDefault(); },true);
+})();
+
+/* ══ قفل لایه (تب ورق: نگه‌داشتن روی 3 یا 5) و فعال/غیرفعال بودن لب‌چسب (تنظیمات) ══ */
+function c2LayerOff(k){ try{ const e=invoiceSettings&&invoiceSettings.excludedLayer; if(e&&typeof e[k]==='boolean') return e[k]; return k==='5'; }catch(_){ return k==='5'; } }   /* پیش‌فرض: پنج‌لایه قفل (غیرفعال)، سه‌لایه باز */
+function c2LayerLock(){ const o3=c2LayerOff('3'),o5=c2LayerOff('5'); return (o5&&!o3)?'3':((o3&&!o5)?'5':''); }   /* تنها لایه‌ی فعال، یا '' اگر هر دو فعال */
+function c2GlueOff(g){ try{ const e=invoiceSettings&&invoiceSettings.glueOff; if(e&&typeof e[g]==='boolean') return e[g]; return g==='2'||g==='3'; }catch(_){ return g==='2'||g==='3'; } }   /* پیش‌فرض: لب چسب 2 و 3 غیرفعال */
+function c2SetLayerQuiet(id,val){
+  const inp=$('c2-layer-'+id); if(!inp||inp.value===val) return;
+  inp.value=val;
+  const tg=$('c2-layer-toggle-'+id);
+  if(tg) tg.querySelectorAll('.subtype-btn').forEach(b=>b.classList.toggle('active',(b.textContent||'').trim()===val));
+  c2SyncPaperButtons(id,val);
+}
+function c2ApplyRowOpts(){
+  const lock=c2LayerLock();
+  document.querySelectorAll('#calc2-carton-list .calc2-row').forEach(row=>{
+    const id=row.dataset.id; if(id==null) return;
+    /* لایه: مثل A/M — لایه‌ی قفل‌شده (غیرفعال) در کادر ابعاد نمی‌آید و ردیف روی لایه‌ی باز می‌ماند */
+    const tg=$('c2-layer-toggle-'+id);
+    if(tg&&tg.parentElement) tg.parentElement.style.display=lock?'none':'';
+    if(lock) c2SetLayerQuiet(id,lock);
+    /* لب چسب */
+    const gi=$('c2-glue-'+id);
+    const gb=[...row.querySelectorAll('.subtype-btn[data-glue]')];
+    if(gi&&gb.length){
+      const on=['2','3','4'].filter(g=>!c2GlueOff(g));
+      gb.forEach(b=>{ b.style.display=c2GlueOff(b.dataset.glue)?'none':''; });
+      if(on.length&&!on.includes(gi.value)){
+        gi.value=on[on.length-1];
+        gb.forEach(b=>b.classList.toggle('active',b.dataset.glue===gi.value));
+      }
+      const grp=gb[0].parentElement&&gb[0].parentElement.parentElement;
+      if(grp) grp.style.display=(on.length<=1)?'none':'';
+    }
+  });
+  ['3','5'].forEach(k=>document.body.classList.toggle('layer-off-'+k,c2LayerOff(k)));
+  const gc=$('glue-off-panel-list');
+  if(gc) gc.querySelectorAll('input[data-g]').forEach(x=>{ x.checked=!c2GlueOff(x.dataset.g); });
+}
+function c2ToggleLayerLock(v){
+  const cur={'3':c2LayerOff('3'),'5':c2LayerOff('5')};
+  cur[v]=!cur[v];
+  if(cur['3']&&cur['5']) return;   /* حداقل یک لایه باز بماند */
+  invoiceSettings.excludedLayer=cur;
+  saveState(); c2ApplyRowOpts();
+  try{ if(cur[inventoryLayerView]){ const o=cur['3']?'5':'3'; const b=[...document.querySelectorAll('#inv-layer-toggle .subtype-btn')].find(x=>(x.textContent||'').trim()===o); if(b) setInventoryLayerView(o,b); } }catch(_){}
+  if(navigator.vibrate) try{navigator.vibrate(40);}catch(_){}
+  calc2LiveRecalc();
+}
+function c2SetGlueEnabled(g,on){
+  const cur=Object.assign({},invoiceSettings.glueOff||{}); ['2','3','4'].forEach(k=>{ if(typeof cur[k]!=='boolean') cur[k]=c2GlueOff(k); });
+  cur[g]=!on;
+  if(['2','3','4'].every(k=>cur[k])){ cur[g]=false; }   /* حداقل یک لب چسب فعال بماند */
+  invoiceSettings.glueOff=cur; saveState(); c2ApplyRowOpts(); calc2LiveRecalc();
+}
+/* نگه‌داشتن ۱.۵ ثانیه‌ای روی 3 یا 5 در تب ورق: قفل/آزاد کردن آن لایه در تب قیمت */
+(function(){
+  let t=null,fired=false,sx=0,sy=0;
+  const sel='#inv-layer-toggle .subtype-btn';
+  const stop=()=>{ clearTimeout(t); t=null; };
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest&&e.target.closest(sel); if(!b) return;
+    fired=false; sx=e.clientX; sy=e.clientY; stop();
+    t=setTimeout(()=>{ t=null; fired=true; c2ToggleLayerLock((b.textContent||'').trim()); },1500);
+  },true);
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,stop,true));
+  document.addEventListener('pointermove',e=>{ if(t&&(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12)) stop(); },true);
+  document.addEventListener('click',e=>{ if(fired&&e.target.closest&&e.target.closest(sel)){ e.stopImmediatePropagation(); e.preventDefault(); fired=false; } },true);
+  document.addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest(sel)) e.preventDefault(); },true);
+  try{ new MutationObserver(()=>c2ApplyRowOpts()).observe(document.getElementById('calc2-carton-list')||document.body,{childList:true,subtree:!document.getElementById('calc2-carton-list')}); }catch(_){}
+})();
+
+/* چیدن هر کادر نتایج دقیقاً زیر کادر ابعاد خودش */
+function c2PairLayout(){
+  const rows=[...document.querySelectorAll('#calc2-carton-list>.calc2-row')].reverse();   /* بالا به پایین */
+  const list=$('calc2-result-list'); if(!list) return;
+  const cards={}, profs={};
+  list.querySelectorAll(':scope>.inv-result-card[data-rid]').forEach(c=>{ cards[c.dataset.rid]=c; });
+  list.querySelectorAll(':scope>.c2-rowprofit[data-id]').forEach(c=>{ profs[c.dataset.id]=c; });
+  rows.forEach((row,k)=>{
+    const id=row.dataset.id, base=100+k*10, c=cards[id], p=profs[id];
+    row.style.order=base;
+    row.style.marginTop=(k===0)?'auto':'';   /* کادرها پایین صفحه می‌مانند (مثل قبل) */
+    row.classList.toggle('c2-joined',!!c);
+    if(c){ c.style.order=base+1; c.classList.add('c2-joined'); }
+    if(p){ p.style.order=base+2; }
+  });
+}
+(function(){
+  let raf=0; const go=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ try{c2PairLayout();}catch(_){} }); };
+  const hook=()=>{ ['calc2-carton-list','calc2-result-list'].forEach(i=>{ const e=document.getElementById(i); if(e) new MutationObserver(go).observe(e,{childList:true}); }); go(); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hook); else hook();
 })();
 function c2ApplyCatOff(){
   document.querySelectorAll('.subtype-btn[data-catoff]').forEach(b=>b.classList.toggle('cat-off',c2CatOff(...b.dataset.catoff.split('-'))));
@@ -4282,8 +4428,8 @@ function calc2CardHtml(r,idx){
       }).join('');
     })();
 
-    return`<div class="inv-result-card" style="position:relative">
-      <span style="position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--red-600);color:#fff;font-weight:800;font-size:.66rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.28);z-index:2">${idx+1}</span>
+    return`<div class="inv-result-card" data-rid="${r.id}" style="position:relative">
+      <span style="display:none!important;position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--red-600);color:#fff;font-weight:800;font-size:.66rem;line-height:1;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.28);z-index:2">${idx+1}</span>
       <div class="inv-card-header" style="cursor:pointer" onclick="openCalc2Sheet(${r.id})">
         <div class="inv-card-main" style="padding-top:6px;padding-right:20px">
           <div class="inv-card-meta" style="font-weight:700;margin-top:2px"><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${r.length}</span><span style="color:#000">×</span><span style="color:var(--danger)">${r.width}</span><span style="color:#000">×</span><span style="color:#16a34a">${r.height}</span></bdi> · <span style="color:#000">${r.qty} کارتن</span>${(()=>{const q=c2SuggestQty(r);return q?` <span style="color:#000;opacity:.5;font-weight:600;margin-right:6px">${q}</span>`:'';})()}</div>
@@ -4323,10 +4469,10 @@ function renderCalc2Results(results,totalAll,totalProfit,grain,totalWaste,wasteC
 
   $('c2sec-invoice-all').innerHTML=`
     <div style="display:flex;gap:10px;align-items:stretch;margin-bottom:12px">
-      <button type="button" class="btn btn-opt-blue" style="margin-top:0;flex:0.7;padding:0 12px;font-size:.85rem" id="c2inv-submit-btn" onclick="submitCalc2Invoice()">ثبت فاکتور</button>
+      <button type="button" class="btn btn-opt-blue" style="margin-top:0;flex:0 0 52px;width:52px;min-width:0;padding:0;font-size:.85rem" id="c2inv-submit-btn" aria-label="ثبت فاکتور" title="ثبت فاکتور" onclick="submitCalc2Invoice()"></button>
       <button type="button" style="margin-top:0;flex:0 0 46px;padding:0;font-size:1.1rem;background:none;border:none;box-shadow:none;cursor:pointer" id="c2-sms-all-btn" onclick="toggleC2SmsOptions()" title="پیام">🗨️</button>
-      <div class="field full" style="margin-bottom:0;flex:1.6">
-        <input type="text" id="c2inv-customer" list="customer-datalist" autocomplete="off" oninput="clearError(this)" style="height:100%"/>
+      <div class="field full" style="margin-bottom:0;flex:0 0 96px;width:96px">
+        <input type="text" id="c2inv-customer" list="customer-datalist" autocomplete="off" oninput="clearError(this)" style="height:33px;padding:0 6px;font-size:.8rem"/>
         <span class="field-error" id="err-c2inv-customer"></span>
       </div>
     </div>
@@ -13036,6 +13182,24 @@ function ocrRegister(){
     document.getElementById('calc2-results')&&document.getElementById('calc2-results').classList.remove('c2-enter');
     return origRerun.apply(this,arguments);
   };
+})();
+</script>
+<script>
+/* روشن ماندن صفحه‌ی گوشی تا وقتی اپ باز است (Screen Wake Lock) */
+(function(){
+  var lock=null;
+  function acq(){
+    try{
+      if(!('wakeLock' in navigator)||document.visibilityState!=='visible'||lock) return;
+      navigator.wakeLock.request('screen').then(function(l){
+        lock=l; l.addEventListener('release',function(){ lock=null; });
+      }).catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') acq(); });
+  ['pointerdown','touchstart','click','keydown'].forEach(function(ev){ document.addEventListener(ev,acq,{passive:true}); });
+  window.addEventListener('focus',acq); window.addEventListener('pageshow',acq);
+  acq();
 })();
 </script>
 </body>
