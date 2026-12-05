@@ -8,7 +8,7 @@ mp = f'{app}/AndroidManifest.xml'
 m = open(mp, encoding='utf-8').read()
 recv = ''
 for cls, label in [('CardWidgetProvider', 'کپی شماره کارت'), ('AddrWidgetProvider', 'کپی آدرس'), ('QuickWidgetProvider', 'قیمت سریع')]:
-    info = 'rp_widget_card_info' if cls == 'CardWidgetProvider' else 'rp_widget_info'
+    info = {'CardWidgetProvider':'rp_widget_card_info','AddrWidgetProvider':'rp_widget_addr_info'}.get(cls,'rp_widget_info')
     recv += f'''
         <receiver android:name=".{cls}" android:exported="false" android:label="{label}">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
