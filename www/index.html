@@ -546,13 +546,6 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
       <div id="calc2-top-slot"></div>
       <div id="c2-profit-row" style="display:flex;gap:10px;align-items:flex-end;justify-content:flex-start;margin-top:12px">
         <button type="button" aria-label="محاسبه" title="محاسبه" onclick="runCalc2()" style="background:var(--brand);border:none;border-radius:var(--r-md);width:34px;height:42px;padding:0;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 6px rgba(185,28,28,.24)"></button>
-        <div style="display:flex;align-items:flex-end;gap:4px;flex:0 0 auto" dir="ltr">
-          <button type="button" aria-label="کاهش درصد سود" style="background:none;border:1.5px solid var(--border);border-radius:var(--r-md);box-shadow:none;width:34px;height:42px;padding:0;font-size:1.3rem;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx);touch-action:none;user-select:none;-webkit-user-select:none" onpointerdown="calc2HoldStart(event,-1)" onpointerup="calc2HoldStop()" onpointerleave="calc2HoldStop()" onpointercancel="calc2HoldStop()" oncontextmenu="return false" onclick="if(event.detail===0)calc2ProfitStep(-1)" ontouchstart="" >−</button>
-          <div class="field" style="flex:0 0 34px;margin-bottom:0">
-            <input type="number" id="calc2-profit" min="0" max="100" placeholder="20" oninput="if(getProfitMode()!=='percent')formatThousands(this);calc2ProfitChanged()" style="color:var(--danger);font-weight:700;text-align:center;padding-inline:2px;font-size:.85rem"/>
-          </div>
-          <button type="button" aria-label="افزایش درصد سود" style="background:none;border:1.5px solid var(--border);border-radius:var(--r-md);box-shadow:none;width:34px;height:42px;padding:0;font-size:1.3rem;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx);touch-action:none;user-select:none;-webkit-user-select:none" onpointerdown="calc2HoldStart(event,1)" onpointerup="calc2HoldStop()" onpointerleave="calc2HoldStop()" onpointercancel="calc2HoldStop()" oncontextmenu="return false" onclick="if(event.detail===0)calc2ProfitStep(1)" ontouchstart="" >+</button>
-        </div>
 
         <div id="calc2-check-wrap" style="display:flex;align-items:flex-end;gap:3px;flex:0 0 auto" dir="ltr">
           <button type="button" aria-label="کاهش مدت چک" style="background:none;border:1.5px solid #7c3aed;border-radius:var(--r-md);box-shadow:none;width:22px;height:42px;padding:0;font-size:1rem;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;color:#7c3aed" onclick="calc2CheckStep(-1)">−</button>
@@ -561,12 +554,22 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
         </div>
           <button type="button" aria-label="افزایش مدت چک" style="background:none;border:1.5px solid #7c3aed;border-radius:var(--r-md);box-shadow:none;width:22px;height:42px;padding:0;font-size:1rem;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;color:#7c3aed" onclick="calc2CheckStep(1)">+</button>
         </div>
-        <button type="button" id="calc2-tier-btn" aria-pressed="false" title="سود پله‌ای ریالی (بر اساس تعداد)" onclick="toggleRialTier()" style="display:none;background:none;border:1.5px solid #7c3aed;border-radius:var(--r-md);box-shadow:none;width:46px;height:42px;padding:0 2px;font-family:inherit;font-size:.62rem;font-weight:800;line-height:1.25;cursor:pointer;flex:0 0 auto;color:#7c3aed">سود<br>پله‌ای</button>
-        <button type="button" id="calc2-bestqty-btn" title="تعداد کارتنی که کمترین پرت ورق را می‌دهد، در N قرار بگیرد" onclick="applyBestQty()" style="background:none;border:1.5px solid #1c1917;border-radius:var(--r-md);box-shadow:none;width:46px;height:42px;padding:0 2px;font-family:inherit;font-size:.62rem;font-weight:800;line-height:1.25;cursor:pointer;flex:0 0 auto;color:#1c1917">N<br>کم‌پرت</button>
       </div>
       <div id="calc2-profit-pct" style="display:none;margin-top:8px;font-size:.82rem;font-weight:800;color:var(--danger)"></div>
       <div class="alert alert-danger" id="calc2-alert"><span class="alert-icon">⚠️</span><div id="calc2-alert-msg"></div></div>
 
+      <div id="c2-profit-holder" style="display:none">
+                <div id="c2-profit-stepper" style="display:flex;align-items:center;justify-content:center;margin-top:2px" onclick="event.stopPropagation()">
+              
+          <div style="display:flex;align-items:center;gap:0;flex:0 0 auto" dir="ltr">
+            <button type="button" aria-label="کاهش درصد سود" style="background:none!important;border:none!important;box-shadow:none!important;width:32px;height:44px;padding:0;font-size:2.8rem;font-weight:300;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx)!important;touch-action:none;user-select:none;-webkit-user-select:none" onpointerdown="calc2HoldStart(event,-1)" onpointerup="calc2HoldStop()" onpointerleave="calc2HoldStop()" onpointercancel="calc2HoldStop()" oncontextmenu="return false" onclick="if(event.detail===0)calc2ProfitStep(-1)" ontouchstart="" >−</button>
+            <div class="field" style="flex:0 0 auto;margin-bottom:0">
+              <input type="number" id="calc2-profit" readonly inputmode="none" tabindex="-1" min="0" max="100" placeholder="20" oninput="if(getProfitMode()!=='percent')formatThousands(this);calc2ProfitChanged()" style="color:var(--danger)!important;font-weight:800;text-align:center;padding:0;margin:0;width:3ch;min-width:0;pointer-events:none;font-size:.95rem;background:transparent!important;border:none!important;box-shadow:none!important;outline:none;height:32px;min-height:0"/>
+            </div>
+            <button type="button" aria-label="افزایش درصد سود" style="background:none!important;border:none!important;box-shadow:none!important;width:32px;height:44px;padding:0;font-size:2.8rem;font-weight:300;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx)!important;touch-action:none;user-select:none;-webkit-user-select:none" onpointerdown="calc2HoldStart(event,1)" onpointerup="calc2HoldStop()" onpointerleave="calc2HoldStop()" onpointercancel="calc2HoldStop()" oncontextmenu="return false" onclick="if(event.detail===0)calc2ProfitStep(1)" ontouchstart="" >+</button>
+          </div>
+            </div>
+      </div>
       <div id="calc2-results" style="display:none;margin-top:22px">
         <div id="calc2-result-list"></div>
         <div class="inv-result-card" style="margin-top:16px;border-color:var(--brand)">
@@ -2313,8 +2316,9 @@ function seedSampleDataIfEmpty(){
   }
   if(changed) saveState();
   /* یک‌بار: حالت پیش‌فرض اپ روی «درصدی» برگردد (بعد از آن، انتخاب کاربر حفظ می‌شود) */
-  if(!invoiceSettings.profitModeResetV1){ invoiceSettings.profitMode='meter'; invoiceSettings.profitModeResetV1=true; invoiceSettings.profitModeResetV3=true; changed=true; saveState(); }
-  if(!invoiceSettings.profitModeResetV3){ invoiceSettings.profitMode='meter'; invoiceSettings.profitModeResetV3=true; changed=true; saveState(); }   /* یک‌بار: پیش‌فرض اپ «متری» */
+  if(!invoiceSettings.profitModeResetV1){ invoiceSettings.profitMode='percent'; invoiceSettings.profitModeResetV1=true; invoiceSettings.profitModeResetV3=true; changed=true; saveState(); }
+  if(!invoiceSettings.profitModeResetV3){ invoiceSettings.profitMode='percent'; invoiceSettings.profitModeResetV3=true; changed=true; saveState(); }   /* یک‌بار: پیش‌فرض اپ «متری» */
+  if(!invoiceSettings.profitModeResetV4){ invoiceSettings.profitMode='percent'; invoiceSettings.profitModeResetV4=true; changed=true; saveState(); }   /* یک‌بار: پیش‌فرض اپ «درصدی» */
   if(!invoiceSettings.profitDefaultResetV2){ invoiceSettings.profitDefault_percent=20; invoiceSettings.profitDefaultResetV2=true; saveState(); }
   /* یک‌بار: کارتن پیش‌فرض 60×40×40 (۱۰ عدد، سه‌لایه) به تب کارتن آماده اضافه می‌شود؛ بعد از آن حذف/ویرایش کاربر حفظ می‌شود */
   if(!invoiceSettings.rcDefaultSeedV1){
@@ -3079,11 +3083,46 @@ function rpCols(sW,bw){
   return Math.floor((sW+w)/(bw+w)+1e-9);
 }
 function rpLeft(sW,k,bw){ return sW-k*bw-Math.max(0,k-1)*rpWAddCm(); }
+/* ═══ چیدمان ترکیبی (یک‌تکه + دوتکه در یک ورق) ═══
+   در برش دوتکه، بالای ورق چند ردیف بلانک کامل (یک‌تکه، طول = طول کل بلانک) و پایین ورق چند ردیف تکه (نصفِ بلانک) چیده می‌شود.
+   واحد شمارش «تکه‌معادل» است: هر بلانک یک‌تکه = ۲ تکه‌معادل، هر تکه = ۱  (پس نیاز = ۲ × تعداد کارتن، مثل قبل).
+   فقط وقتی استفاده می‌شود که از چیدمان تمام‌تکه‌ای اکیداً بهتر باشد؛ و فقط داخل c2WithMix برای ابعاد دقیقاً همان تکه فعال است. */
+function c2MixPlan(sh,pl,single){
+  let best=null; const maxA=Math.floor(sh/single);
+  for(let a=0;a<=maxA;a++){
+    const b=Math.floor((sh-a*single)/pl), eq=2*a+b;
+    if(!best||eq>best.eq||(eq===best.eq&&a>best.a)) best={a,b,eq};   /* در تساوی تعداد، ردیف‌های یک‌تکه بیشتر ترجیح داده می‌شود (بدون لپ چسب اضافه، ارزان‌تر) */
+  }
+  return best;
+}
+function c2WithMix(ctx,fn){ const prev=window.__c2Mix; window.__c2Mix=ctx||null; try{ return fn(); } finally{ window.__c2Mix=prev; } }
+function c2MixCtxFor(r){ return {bw:r.totalWidth,bh:r.length+r.width+r.glue,single:r.totalLength}; }
+/* چیدمان ترکیبی برای یک ورق مشخص (پنل پیشنهادها): همان قاعدهٔ محاسبهٔ اصلی */
+function c2MixLayoutFor(r,sw,sh){ return c2WithMix(c2MixCtxFor(r),()=>calcLayout(sw,sh,r.totalWidth,r.length+r.width+r.glue,'horizontal')); }
+function c2MixRopt(r,o){ if(!r||!o||o.reuseW>0) return null; const l=c2MixLayoutFor(r,o.sw,o.sh); return l.mix?{cols:l.cols,reuseW:0,mix:l.mix}:null; }
+function c2MixAdjust(r,o){
+  if(!r||!o||o.reuseW>0||!(r.qty>0)) return null;
+  const l=c2MixLayoutFor(r,o.sw,o.sh); if(!l.mix) return null;
+  const eq=l.total, sheetsNeed=Math.ceil(r.qty*2/eq);
+  const S=Math.min(r.qty,sheetsNeed*l.mix.a*l.cols), pieceAreaM2=((r.length+r.width+r.glue)*r.totalWidth)/10000;
+  return {count:eq,sheetsNeed,mix:l.mix,cols:l.cols,areaCarton:(S*((r.totalLength*r.totalWidth)/10000)+(r.qty-S)*2*pieceAreaM2)/r.qty,wasteArea:Math.max(0,o.sw*o.sh-l.cols*l.colArea)};
+}
 function calcLayout(sw,sh,bw,bh,grain){
   const cols=rpCols(sw,bw), rows=Math.floor(sh/bh), total=cols*rows;
   const sheetArea=sw*sh;
   const correct=isGrainCorrect(bw,bh,grain)?total:0;
-  return{total,correct,wrong:total-correct,waste:sheetArea>0?((sheetArea-total*bw*bh)/sheetArea)*100:0,cols,rows};
+  const out={total,correct,wrong:total-correct,waste:sheetArea>0?((sheetArea-total*bw*bh)/sheetArea)*100:0,cols,rows};
+  const mx=(typeof window!=='undefined')?window.__c2Mix:null;
+  if(mx&&cols>0&&mx.single>0&&Math.abs(mx.bw-bw)<1e-6&&Math.abs(mx.bh-bh)<1e-6){
+    const pl=c2MixPlan(sh,bh,mx.single);
+    if(pl&&pl.a>0&&pl.eq>=rows){
+      const tot=cols*pl.eq, cor=isGrainCorrect(bw,bh,grain)?tot:0, colArea=(pl.a*mx.single+pl.b*bh)*bw;
+      out.total=tot; out.correct=cor; out.wrong=tot-cor; out.rows=pl.a+pl.b; out.perCol=pl.eq; out.colArea=colArea;
+      out.waste=sheetArea>0?((sheetArea-cols*colArea)/sheetArea)*100:0;
+      out.mix={a:pl.a,b:pl.b,single:mx.single};
+    }
+  }
+  return out;
 }
 
 /* ارزیابی یک ورق مشخص برای بلانک bw×bh — منطق مشترک matchSheets و «اعمال ورق» پیشنهادی */
@@ -3118,9 +3157,9 @@ function evalSheet(s,bw,bh,need,grain){
   if(layout.total>0&&typeof c2ReuseStrip==='function'){
     /* با گزینه‌ی «استفاده‌ی مجدد»: تعداد ستون‌های کارتن (۱ تا حداکثر) طوری انتخاب می‌شود که پرتِ هر کارتن کمترین باشد؛
        مثلاً ورق ۱۶۰ با بلانک ۴۵: ۳ ستون ← ۲۵ پرت؛ ۲ ستون (۹۰) + نوار ۷۰ برای استفاده‌ی بعدی ← پرت صفر در عرض */
-    const rows=layout.rows, maxK=layout.cols, area=s.sw*s.sh;
+    const rows=layout.perCol||layout.rows, maxK=layout.cols, area=s.sw*s.sh, colArea=(layout.colArea!=null)?layout.colArea:layout.rows*bw*bh;
     let bestK=maxK, bestStrip=c2ReuseStrip(s,rpLeft(s.sw,maxK,bw));
-    const pp=(k,st)=>(area-k*rows*bw*bh-(st?st.sum*s.sh:0))/(k*rows);
+    const pp=(k,st)=>(area-k*colArea-(st?st.sum*s.sh:0))/(k*rows);
     let bestPP=pp(maxK,bestStrip);
     for(let k=maxK-1;k>=1;k--){
       const st=c2ReuseStrip(s,rpLeft(s.sw,k,bw)), v=pp(k,st);
@@ -3132,20 +3171,21 @@ function evalSheet(s,bw,bh,need,grain){
     }
     if(bestK!==maxK){
       const total=bestK*rows, correct=isGrainCorrect(bw,bh,grain)?total:0;
-      layout={...layout,cols:bestK,total,correct,wrong:total-correct,waste:((area-total*bw*bh)/area)*100};
+      layout={...layout,cols:bestK,total,correct,wrong:total-correct,waste:((area-bestK*colArea)/area)*100};
     }
     strip=bestStrip;
   }
   const perSheet=layout.total;
+  const unitArea=layout.mix?layout.colArea/layout.perCol:bw*bh;   /* مساحت هر «تکه‌معادل» (در چیدمان ترکیبی بلانک یک‌تکه ۲ تکه‌معادل است ولی لپ چسب اضافه ندارد) */
   const reuseW=strip?strip.sum:0, reuseArea=reuseW*s.sh;
   const sheetsNeed=perSheet>0?Math.ceil(need/perSheet):Infinity;
   const canFulfill=sheetsNeed<=s.qty;
   const maxBoxes=perSheet*s.qty;
   const usedSheets=Math.min(sheetsNeed,s.qty);
   const usedBoxes=Math.min(need,maxBoxes);
-  const waste=usedSheets>0?(Math.max(0,usedSheets*s.sw*s.sh-usedBoxes*bw*bh-usedSheets*reuseArea)/(usedSheets*s.sw*s.sh))*100:100;
-  const wasteArea=Math.max(0,s.sw*s.sh-perSheet*bw*bh-reuseArea);
-  const totalWasteArea=Math.max(0,usedSheets*s.sw*s.sh-usedBoxes*bw*bh-usedSheets*reuseArea);
+  const waste=usedSheets>0?(Math.max(0,usedSheets*s.sw*s.sh-usedBoxes*unitArea-usedSheets*reuseArea)/(usedSheets*s.sw*s.sh))*100:100;
+  const wasteArea=Math.max(0,s.sw*s.sh-perSheet*unitArea-reuseArea);
+  const totalWasteArea=Math.max(0,usedSheets*s.sw*s.sh-usedBoxes*unitArea-usedSheets*reuseArea);
   const score=(layout.correct>0?1000:0)+(canFulfill?500:0)+(100-Math.min(waste,100))+perSheet*2;
   return{...s,layout,perSheet,sheetsNeed,canFulfill,maxBoxes,
     shortage:Math.max(0,need-maxBoxes),usedSheets,
@@ -3250,6 +3290,9 @@ let calc2InvoiceSubmitted=false;
 const calc2SampleDefaults={};   /* بدون ابعاد پیش‌فرض */
 
 /* کوچک‌کردن چارت‌های L/W/H/N (چهارتا در یک خط) */
+(function(){ const st=document.createElement('style'); st.textContent='#c2-profit-stepper .field{margin:0;padding:0}#c2-profit-stepper input,#c2-profit-stepper button{background:transparent!important;border:none!important;box-shadow:none!important}'; document.head.appendChild(st); })();
+(function(){ const st=document.createElement('style'); st.textContent='html body main.card>#panel-calc2 #calc2-results{margin-top:12px!important}html body main.card>#panel-calc2 #calc2-results>.inv-result-card{padding:4px!important;margin-top:4px!important;margin-bottom:8px!important}#calc2-results .inv-result-card .inv-detail-grid{gap:6px!important;margin-bottom:0!important}html body main.card>#panel-calc2 #calc2-results .inv-detail-box{padding:8px 6px 7px!important;border-radius:14px!important}html body main.card>#panel-calc2 #calc2-results .inv-detail-box .dv{font-size:1.02em!important}html body main.card>#panel-calc2 #calc2-results .inv-detail-box .dl{margin-top:2px!important;font-size:.7rem!important}#calc2-results .inv-result-card .inv-card-body>.inv-detail-box{margin-top:6px!important}'; document.head.appendChild(st); })();
+(function(){ const st=document.createElement('style'); st.textContent='.c2-profit-slot>#c2-profit-stepper,.c2-profit-slot>.c2-rowprofit{order:1;margin-top:0!important;margin-inline-start:-16px!important}.c2-profit-slot>.c2-acts{order:2;display:flex;align-items:center;gap:5px;margin-inline:auto!important}.c2-acts button{padding:2px 3px!important}#knife-modal,#qk-blank{background:linear-gradient(180deg,#fff3c4 0%,#fff8e1 28%,#fffdf6 70%)!important;background-color:#fffdf6!important}#knife-modal .kn-box{background:transparent!important}html[data-theme="dark"] #knife-modal,html[data-theme="dark"] #qk-blank{background:linear-gradient(180deg,#2e2510,#1c1810)!important;background-color:#1c1810!important}.c2-acts button[aria-label="روش برش و خط‌ها"]{font-size:1.85rem!important;padding:0 4px!important}.c2-acts button img{height:1.5rem!important;width:auto!important}.c2-profit-slot>.c2-prices{order:3;margin-inline-start:0!important}.c2-profit-slot>.c2-prices .inv-card-stats{margin:0!important}.c2-prices-moved .card-action-row{margin-top:0!important}#calc2-result-list>.inv-result-card.c2-prices-moved .inv-card-header{padding-bottom:0!important}#calc2-result-list>.inv-result-card.c2-prices-moved .inv-card-main{padding:0 8px 0 0!important;margin-top:-13px!important;line-height:1.2!important;position:relative;z-index:3;pointer-events:none}#calc2-result-list>.inv-result-card.c2-prices-moved{padding-bottom:2px!important;overflow:visible!important;position:relative;z-index:5}'; document.head.appendChild(st); })();
 (function(){ const st=document.createElement('style'); st.textContent='.c2-dims4 .field input{padding:8px 1px!important;font-size:.95rem!important;text-align:center;min-width:0;width:100%;box-sizing:border-box}.c2-dims4 .field label,.calc2-row .field>label:not([for]){display:none!important}.calc2-row .c2-dims4 + .full{margin-top:-6px}'; document.head.appendChild(st); })();
 /* کیبورد: بار اول باز شدن برنامه روی چارت L (ردیف اول) فوکوس می‌شود؛ پاک‌کردن (بک‌اسپیس) در چارت خالی ← رفتن به چارت قبلی در همان خط */
 (function(){
@@ -3271,13 +3314,35 @@ const calc2SampleDefaults={};   /* بدون ابعاد پیش‌فرض */
   document.addEventListener('keydown',e=>tryBack(e,false),true);
   document.addEventListener('beforeinput',e=>tryBack(e,true),true);
   window.addEventListener('load',()=>{
-    setTimeout(()=>{
-      try{
-        const el=document.getElementById('c2-length-1'); if(!el||el.offsetParent===null) return;
-        if(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
-        el.focus();
-      }catch(_){}
-    },700);
+    /* باز شدن اپ: فوکوس روی «طول» + باز شدن کیبورد عددی. وب‌ویو/مرورگر موبایل بدون لمس کاربر کیبورد را باز نمی‌کند؛
+       پس علاوه بر فوکوس خودکار، اولین لمس روی جای خالی صفحه هم کیبورد را باز می‌کند (و پلاگین کیبوردِ اپ، اگر باشد، صدا زده می‌شود). */
+    let touched=false, kbDone=false;
+    const lenEl=()=>document.getElementById('c2-length-1');
+    const canFocus=()=>{
+      const el=lenEl(); if(!el||el.offsetParent===null) return null;
+      const a=document.activeElement;
+      if(a&&a!==el&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return null;
+      if(document.getElementById('knife-modal')||document.getElementById('qk-blank')) return null;
+      return el;
+    };
+    const focusLen=(selectIt)=>{
+      const el=canFocus(); if(!el) return false;
+      try{ el.focus({preventScroll:true}); if(selectIt&&el.select) el.select(); }catch(_){}
+      try{ const K=(typeof capPlugin==='function')?capPlugin('Keyboard'):null; if(K&&K.show) K.show(); }catch(_){}
+      return document.activeElement===el;
+    };
+    const markTouched=()=>{ touched=true; };
+    document.addEventListener('pointerdown',markTouched,true);
+    document.addEventListener('keydown',markTouched,true);
+    [700,1600,2800].forEach((t,i)=>setTimeout(()=>{ if(!touched&&!kbDone) focusLen(i===0); },t));
+    const firstTap=e=>{
+      if(kbDone) return;
+      const t=e.target;
+      kbDone=true; document.removeEventListener('click',firstTap,true);
+      if(t&&t.closest&&t.closest('input,textarea,select,button,a,label,summary,[onclick],[role="button"],#tabbar,nav')) return;   /* روی دکمه/فیلد زده: دخالت نکن */
+      focusLen(true);
+    };
+    document.addEventListener('click',firstTap,true);
   });
 })();
 function calc2RowTemplate(id){
@@ -3288,7 +3353,7 @@ function calc2RowTemplate(id){
   return`<div class="calc2-row" data-id="${id}" style="position:relative">
     <div class="calc2-row-num" style="position:absolute;top:-8px;right:-6px;margin:0;z-index:2"><span class="c2-num" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:.75rem;box-shadow:0 1px 3px rgba(0,0,0,.3);line-height:1;padding:0;text-align:center"></span></div>
     <div class="form-grid">
-      <div class="full c2-dims4" style="display:grid;grid-template-columns:40px 40px 40px 58px;justify-content:start;gap:5px">
+      <div class="full c2-dims4" style="display:grid;grid-template-columns:40px 40px 40px 44px auto;justify-content:start;align-items:center;gap:5px">
         <div class="field">
           <label for="c2-length-${id}" style="color:var(--danger)">L</label>
           <input type="number" id="c2-length-${id}" min="1" value="${vL}" oninput="clearError(this)" style="background:#2563eb;border-color:#1d4ed8;color:#fff;font-weight:700"/>
@@ -3305,6 +3370,7 @@ function calc2RowTemplate(id){
           <label for="c2-qty-${id}" style="color:var(--danger)">N</label>
           <input type="number" id="c2-qty-${id}" min="1" value="${vN}" oninput="clearError(this)" style="background:#1c1917;border-color:#000;color:#fff;font-weight:700"/>
         </div>
+        <button type="button" id="c2-sq-${id}" onclick="applySuggestQty(${id})" title="تعداد پیشنهادی بدون پرت ورق" style="display:none;background:none;border:none;box-shadow:none;padding:0 2px;margin:0;width:auto;min-width:0;font-family:inherit;font-size:.8rem;font-weight:600;color:#000;opacity:.55;cursor:pointer"></button>
       </div>
       <div class="full" style="display:flex;gap:6px 6px;align-items:end;flex-wrap:wrap">
         <div class="field" style="flex:0 0 auto;align-items:flex-start">
@@ -3545,8 +3611,16 @@ function c2PairLayout(){
     row.style.marginTop=(k===0)?'auto':'';   /* کادرها پایین صفحه می‌مانند (مثل قبل) */
     row.classList.toggle('c2-joined',!!c);
     if(c){ c.style.order=base+1; c.classList.add('c2-joined'); }
-    if(p){ p.style.order=base+2; }
+    if(p){
+      const slot=c2GetSlot(row), ex=slot.querySelector(':scope>.c2-rowprofit');
+      if(ex&&ex.dataset.id===id) p.remove(); else { if(ex) ex.remove(); slot.appendChild(p); }
+    }
   });
+  rows.forEach(row=>{   /* پاک‌کردن سود جدای ردیف‌هایی که دیگر نتیجه ندارند */
+    const ex=row.querySelector(':scope>.c2-profit-slot>.c2-rowprofit');
+    if(ex&&!(calc2LastResults||[]).some(r=>String(r.id)===String(row.dataset.id))){ const sl=ex.parentElement; ex.remove(); if(sl&&!sl.children.length) sl.remove(); }
+  });
+  try{ c2SyncRowPrices(rows,cards); c2PlaceProfitStepper(); c2RowProfitSync(); }catch(e){ console.error(e); }
 }
 (function(){
   let raf=0; const go=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ try{c2PairLayout();}catch(_){} }); };
@@ -3645,15 +3719,56 @@ function updateCalc2DeleteBtns(){
   const show=calc2RowIds.length>1;
   document.querySelectorAll('.c2-del-btn').forEach(b=>b.style.display=show?'':'none');
 }
+/* کنترل درصد سود (− / عدد / +) داخل کارت ابعادِ اول؛ قبل از پاک‌شدن کارت‌ها به انبارک پنهان برمی‌گردد تا از بین نرود */
+function c2ParkProfitStepper(){
+  const st=document.getElementById('c2-profit-stepper'), h=document.getElementById('c2-profit-holder');
+  if(st&&h&&st.parentElement!==h) h.appendChild(st);
+}
+function c2GetSlot(row){
+  let slot=row.querySelector(':scope>.c2-profit-slot');
+  if(!slot){ slot=document.createElement('div'); slot.className='c2-profit-slot'; slot.style.cssText='flex:0 0 100%;display:flex;justify-content:flex-start;align-items:flex-start;margin-top:8px'; row.appendChild(slot); }
+  return slot;
+}
+/* قیمت‌های فروش / تخفیف / پایه از کادر نتایجِ هر کارت به همان ردیفِ کارت ابعاد (سمت چپ، هم‌خط درصد سود) می‌آیند تا فضای کمتری بگیرند */
+function c2SyncRowPrices(rows,cards){
+  rows.forEach(row=>{
+    const c=cards[row.dataset.id], stats=c&&c.querySelector('.inv-card-stats');
+    const old=row.querySelector(':scope>.c2-profit-slot>.c2-prices');
+    if(stats&&stats.firstElementChild){
+      const slot=c2GetSlot(row);
+      let box=old; if(!box){ box=document.createElement('div'); box.className='c2-prices'; slot.appendChild(box); }
+      box.innerHTML=stats.outerHTML; if(box.firstElementChild) box.firstElementChild.style.display='';
+      stats.style.display='none'; c.classList.add('c2-prices-moved');
+    } else if(old){ old.remove(); const sl=row.querySelector(':scope>.c2-profit-slot'); if(sl&&!sl.children.length) sl.remove(); }
+    /* دکمه‌های ♻️ شیت بهینه، 🏭 تولید و ✏️ ویرایش قیمت: از ردیف پایین کارت به بالا، بین درصد سود و قیمت فروش می‌آیند */
+    const acts=c?[...c.querySelectorAll('.card-action-row button')].filter(b=>/^(پرت|شیت بهینه|پیشنهاد ورق|تولید|روش برش و خط‌ها|ویرایش قیمت فروش)$/.test(b.getAttribute('aria-label')||'')):[];
+    const sl0=row.querySelector(':scope>.c2-profit-slot');
+    if(c&&acts.length){
+      const slot=c2GetSlot(row); slot.querySelectorAll(':scope>.c2-acts').forEach(x=>x.remove());
+      const box=document.createElement('div'); box.className='c2-acts'; box.setAttribute('onclick','event.stopPropagation()');
+      const _rk=['روش برش و خط‌ها','شیت بهینه','پیشنهاد ورق','تولید','پرت','ویرایش قیمت فروش']; acts.sort((a,b)=>_rk.indexOf(a.getAttribute('aria-label'))-_rk.indexOf(b.getAttribute('aria-label'))); acts.forEach(b=>box.appendChild(b)); slot.appendChild(box);
+    } else if(!c&&sl0){ sl0.querySelectorAll(':scope>.c2-acts').forEach(x=>x.remove()); if(!sl0.children.length) sl0.remove(); }
+  });
+}
+function c2PlaceProfitStepper(){
+  const st=document.getElementById('c2-profit-stepper'); if(!st) return;
+  const first=document.querySelector('#calc2-carton-list>.calc2-row');
+  if(!first){ c2ParkProfitStepper(); return; }
+  const slot=c2GetSlot(first);
+  if(st.parentElement!==slot) slot.appendChild(st);
+  document.querySelectorAll('#calc2-carton-list>.calc2-row>.c2-profit-slot').forEach(x=>{ if(x!==slot&&!x.children.length) x.remove(); });
+}
 function updateCalc2RowNumbers(){
   document.querySelectorAll('#calc2-carton-list .calc2-row').forEach((row,idx)=>{
     const num=row.querySelector('.c2-num');
     if(num) num.textContent=idx+1;
   });
   try{ c2RowProfitSync(); }catch(_){}
+  try{ c2PlaceProfitStepper(); }catch(e){ console.error(e); }
 }
 function renderCartonRows2(){
   const wrap=$('calc2-carton-list'); if(!wrap) return;
+  c2ParkProfitStepper();
   wrap.innerHTML=calc2RowIds.map(calc2RowTemplate).join('');
   try{ calc2RowIds.forEach(id=>c2SyncPaperButtons(id)); }catch(_){}
   updateCalc2DeleteBtns();
@@ -3738,6 +3853,7 @@ function removeCartonRow2(id){
   if(calc2RowIds.length<=1) return;
   calc2RowIds=calc2RowIds.filter(i=>i!==id);
   delete c2RowProfit[id];
+  c2ParkProfitStepper();
   document.querySelector(`.calc2-row[data-id="${id}"]`)?.remove();
   updateCalc2DeleteBtns();
   updateCalc2RowNumbers();
@@ -3834,7 +3950,7 @@ function updateRialTier(k,val){
   if(rialTierActive()) calc2ProfitChanged();
 }
 function getProfitAmt(){ const rp=c2RP(); if(rp&&rp.v!=null&&!isNaN(rp.v)) return rp.v; return getProfitMode()==='rial'?getProfitDefault('rial'):(getNum('calc2-profit')||0); }
-function getProfitMode(){ const m=invoiceSettings.profitMode; return m==='percent'||m==='rial'?m:'meter'; }
+function getProfitMode(){ const m=invoiceSettings.profitMode; return m==='meter'||m==='rial'?m:'percent'; }
 /* قیمت نقدی (بدون سود چک) و قیمت فروش نهایی از روی قیمت پایه (با ضایعات) و مساحت کارتن (m²) */
 /* سود پله‌ای (در هر حالتی): سود کل ردیف = مبلغ پله‌ی تعداد (مثلاً ۶۰ عدد = ۶٬۰۰۰٬۰۰۰ ریال)؛ حالت نمایش (متری/درصدی) همان می‌ماند
    و کادر سود فقط مقیاس می‌دهد: مقدار کادر ÷ پیش‌فرض آن حالت (پیش‌فرض = ۱٫۰ → دقیقاً مبلغ پله؛ + و − بالا/پایینش می‌کنند) */
@@ -3866,14 +3982,16 @@ function applyProfitModeUI(){
   const el=$('calc2-profit'); if(!el) return;
   const meter=getProfitMode()!=='percent', rial=getProfitMode()==='rial';
   const cur=rial?NaN:parseFloat((el.value||'').replace(/,/g,''));
-  el.readOnly=rial;
+  el.readOnly=true;   /* فقط با + و − تغییر می‌کند، نه با کیبورد */
   if(rial) el.value='';
   el.type=meter?'text':'number';          /* حالت متری: متن با جداکننده‌ی هزارگان مثل بقیه‌ی قیمت‌ها */
   el.setAttribute('inputmode','decimal');
   el.placeholder=rial?'٪':meter?'200,000':'20';
   if(meter) el.removeAttribute('max'); else el.max='100';
-  if(el.parentElement) el.parentElement.style.flex=meter&&!rial?'0 0 84px':'0 0 34px';   /* درصدی و ریالی: هم‌اندازه‌ی کادر چک */
+  if(el.parentElement) el.parentElement.style.flex='0 0 auto';   /* عرض کادر = عرض خود عدد، تا + و − بچسبند */
+  try{ c2FitProfit(); }catch(_){}
   el.title=rial?'درصد معادل سود (مبلغ ریالی از تنظیمات)':meter?'سود هر متر مربع (ریال)':'درصد سود';
+  { const lb=$('c2-profit-lbl'); if(lb) lb.textContent=rial?'سود ریالی':meter?'سود متری':'درصد سود'; }
   if(!isNaN(cur)) el.value=meter?formatNum(cur):String(cur);
 }
 /* مقدار پیش‌فرض سود برای هر حالت — قابل تنظیم توسط کاربر (پیش‌فرض اولیه: 20% و 5000 برای متری) */
@@ -4131,6 +4249,8 @@ function calc2ComputeOne(c,checkPct,grain){
     const tp=!!(ov&&ov.sig===calc2OverrideSig(c)&&ov.twoPiece);   // حالت برش دوتکه (اعمال‌شده از پیشنهاد دوتکه)
     const pieceLen=c.length+c.width+c.glue, pieceHt=totalWidth;
     let sheets;
+    const _mixPrev=window.__c2Mix; window.__c2Mix=tp?{bw:pieceHt,bh:pieceLen,single:totalLength}:null;
+    try{
     if(ov&&ov.sig===calc2OverrideSig(c)){
       const real=ov.sheetId!=null?inventory.find(x=>x.id===ov.sheetId):null;
       const base=real||{id:-1,sw:ov.sw,sh:ov.sh,layer:c.layer,flute:c.flute,paperType:c.paperType,virtual:true};
@@ -4143,11 +4263,19 @@ function calc2ComputeOne(c,checkPct,grain){
       if(ov) delete calc2SheetOverride[c.id];
       sheets=inventory.length?matchSheets(totalWidth,totalLength,c.qty,grain,c.layer,c.flute,c.paperType,c.cls).slice(0,1):[];
     }
+    }finally{ window.__c2Mix=_mixPrev; }
+    /* چیدمان ترکیبی: چند کارتن از بلانک‌های یک‌تکه و بقیه دوتکه (فقط وقتی لایهٔ ترکیبی انتخاب شده) */
+    let mixInfo=null, mixAreaM2=null;
+    { const e0=sheets[0]; if(tp&&e0&&e0.layout&&e0.layout.mix&&e0.usedSheets>0&&c.qty>0){
+        const mx=e0.layout.mix, singlesAvail=e0.usedSheets*mx.a*e0.layout.cols, S=Math.min(c.qty,singlesAvail);
+        mixInfo={a:mx.a,b:mx.b,single:mx.single,cols:e0.layout.cols,singles:S,pairs:c.qty-S};
+        mixAreaM2=(S*areaM2+(c.qty-S)*2*((pieceLen*pieceHt)/10000))/c.qty;
+    } }
     /* برش دوتکه: لپ چسب اضافه (g × عرض بلانک برای هر کارتن) هم در درصد پرت نمایش‌داده‌شده حساب می‌شود */
-    if(tp&&sheets[0]&&sheets[0].usedSheets>0){ const e0=sheets[0]; e0.waste=Math.round((e0.waste+(c.qty*c.glue*totalWidth)/(e0.usedSheets*e0.sw*e0.sh)*100)*10)/10; }
+    if(tp&&sheets[0]&&sheets[0].usedSheets>0){ const e0=sheets[0]; e0.waste=Math.round((e0.waste+((mixInfo?mixInfo.pairs:c.qty)*c.glue*totalWidth)/(e0.usedSheets*e0.sw*e0.sh)*100)*10)/10; }
     const best=sheets[0]||null;
     const pricePerM2=sheetPricePerM2(c.layer,c.paperType,c.flute,best?.sw,c.cls);   // قیمت بر اساس دسته‌ی عرض (A/T) ورق انتخاب‌شده
-    const basePrice=tp?2*((pieceLen*pieceHt)/10000)*pricePerM2:areaM2*pricePerM2;
+    const basePrice=tp?(mixAreaM2!=null?mixAreaM2:2*((pieceLen*pieceHt)/10000))*pricePerM2:areaM2*pricePerM2;
     let wasteCostPerUnit=(best?.perSheet>0)?(((best.wasteArea/10000)*pricePerM2)/best.perSheet)*(tp?2:1):0;
     /* هزینه‌ی کل ورق مصرفی: تعداد ورق کامل (بالا‌گرد) × قیمت یک ورق، تقسیم بر تعداد کارتن.
        اگر روی آخرین ورق جای خالی بماند (مثلاً ۳ کارتن روی ورق دوکارتنی ← ۲ ورق)، پولِ آن قسمتِ پرت‌شده هم روی مشتری حساب می‌شود. */
@@ -4160,14 +4288,14 @@ function calc2ComputeOne(c,checkPct,grain){
     }
     const wasteCostTotal=wasteCostPerUnit*c.qty;
     const basePriceWithWaste=basePrice+wasteCostPerUnit;
-    const priceAreaM2=tp?2*((pieceLen*pieceHt)/10000):areaM2;   // مساحت مبنای سود در حالت متری
+    const priceAreaM2=tp?(mixAreaM2!=null?mixAreaM2:2*((pieceLen*pieceHt)/10000)):areaM2;   // مساحت مبنای سود در حالت متری
     const finalPrice=calc2SalePrice(basePriceWithWaste,priceAreaM2,c.qty);
     const cashPrice=calc2CashPrice(basePriceWithWaste,priceAreaM2,c.qty);   // قیمت نقدی (بدون سود چک)
     const profitPerUnit=finalPrice-basePriceWithWaste;
     const totalProfit=profitPerUnit*c.qty;
     const totalPrice=finalPrice*c.qty;
     return{...c,twoPiece:tp,pieceLen,pieceHt,totalLength,totalWidth,areaM2,basePrice,wasteCostPerUnit,wasteCostTotal,
-      basePriceWithWaste,finalPrice,cashPrice,isCheck:checkPct>0,profitPerUnit,totalProfit,totalPrice,sheets};
+      basePriceWithWaste,finalPrice,cashPrice,isCheck:checkPct>0,profitPerUnit,totalProfit,totalPrice,sheets,mix:mixInfo,mixPairs:mixInfo?mixInfo.pairs:null,mixAreaM2};
 }
 /* ✏️ ویرایش دستی قیمت فروش (هر کارتن): تا وقتی ابعاد/لایه همان است می‌ماند؛ با تغییر تعداد هم همان قیمت واحد می‌ماند */
 /* ══ رند کردن به بالا: قیمت تکی هر کارتن و/یا مبلغ کل (هرکدام جدا فعال/غیرفعال و با مضرب دلخواه) ══ */
@@ -4328,6 +4456,8 @@ function runCalc2(opts){
   });
 
   calc2LastResults=results;
+  document.querySelectorAll('[id^="c2-sq-"]').forEach(b=>{b.style.display='none';b.textContent='';});
+  results.forEach(r=>{ const b=$('c2-sq-'+r.id); if(!b) return; const q=c2SuggestQty(r); if(q>0){ b.textContent=q; b.style.display=''; } });
   /* نمایش تشخیص خودکار A/T: وقتی کاربر دستی انتخاب نکرده، دسته‌ی ورق انتخاب‌شده کم‌رنگ علامت می‌خورد */
   results.forEach(r=>{
     const box=$('c2-cls-'+r.id)?.parentElement; if(!box) return;
@@ -4355,7 +4485,7 @@ function calc2CardHtml(r,idx){
               <span style="font-weight:700;font-size:.78rem;color:${wz?'var(--green-d)':'var(--gold)'}">${wz?'✔ پرت صفر':'پرت '+s.waste+'%'}</span>
             </div>
             <div class="inv-detail-grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px">
-              <div class="inv-detail-box" style="display:flex;flex-direction:column;justify-content:center"><div class="dl">${r.twoPiece?'تکه':'کارتن'} در هر ورق: <b style="color:var(--tx)">${s.perSheet}</b></div><div class="dl" style="margin-top:2px">ورق مصرفی: <b style="color:var(--tx)">${s.sheetsNeed===Infinity?'—':s.sheetsNeed}</b></div>${s.canFulfill?'':`<div class="dl" style="margin-top:2px;color:var(--danger)">✘ موجودی ناکافی (${s.qty})</div>`}</div>
+              <div class="inv-detail-box" style="display:flex;flex-direction:column;justify-content:center"><div class="dl">${(s.layout&&s.layout.mix)?'در هر ورق':(r.twoPiece?'تکه':'کارتن')+' در هر ورق'}: <b style="color:var(--tx)">${(s.layout&&s.layout.mix)?(s.layout.mix.a*s.layout.cols)+' کارتن'+(s.layout.mix.b>0?' + '+(s.layout.mix.b*s.layout.cols)+' تکه':''):s.perSheet}</b></div><div class="dl" style="margin-top:2px">ورق مصرفی: <b style="color:var(--tx)">${s.sheetsNeed===Infinity?'—':s.sheetsNeed}</b></div>${s.canFulfill?'':`<div class="dl" style="margin-top:2px;color:var(--danger)">✘ موجودی ناکافی (${s.qty})</div>`}</div>
               <div class="inv-detail-box"><div class="dv"><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${Math.round(blkLen*10)/10}</span><span style="color:#000">×</span><span style="color:var(--danger)">${Math.round(blkHt*10)/10}</span></bdi></div><div class="dl">ابعاد هر تکه</div></div>
               <div style="display:flex;align-items:center;justify-content:center"><button type="button" title="پیشنهاد دوتکه" aria-label="پیشنهاد دوتکه" style="background:none;border:none;box-shadow:none;padding:4px 10px;font-size:1.5rem;line-height:1;cursor:pointer" onclick="if(calc2Accordion(${r.id},'twopiece'))renderCalc2SuggestSheet(${r.id})">✂️</button></div>
             </div>
@@ -4372,7 +4502,7 @@ function calc2CardHtml(r,idx){
           _savedMid=window.__getMid();
           window.__setMid(1000*(r.id+1)+k*300);
           window.resetArrowCache();
-          svg=window.svgSheetCutOnly(sh.sh,sh.sw,blankLen,blankHt,0,0,true,0,0,true,(sh.reuseW>0)?{cols:sh.layout.cols,reuseW:sh.reuseW}:null);
+          svg=window.svgSheetCutOnly(sh.sh,sh.sw,blankLen,blankHt,0,0,true,0,0,true,((sh.reuseW>0)||(sh.layout&&sh.layout.mix))?{cols:sh.layout.cols,reuseW:sh.reuseW||0,mix:(sh.layout&&sh.layout.mix)||null}:null);
         }catch(e){ console.error('c2 sheet F image',e); svg=`<div class="empty-state" style="padding:14px">⚠️ ساخت تصویر شیت ممکن نشد</div>`; }
         finally{ try{ window.__setMid(_savedMid); window.resetArrowCache(); }catch(_){} }
         return svg;
@@ -4432,16 +4562,15 @@ function calc2CardHtml(r,idx){
       <span style="display:none!important;position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--red-600);color:#fff;font-weight:800;font-size:.66rem;line-height:1;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.28);z-index:2">${idx+1}</span>
       <div class="inv-card-header" style="cursor:pointer" onclick="openCalc2Sheet(${r.id})">
         <div class="inv-card-main" style="padding-top:6px;padding-right:20px">
-          <div class="inv-card-meta" style="font-weight:700;margin-top:2px"><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${r.length}</span><span style="color:#000">×</span><span style="color:var(--danger)">${r.width}</span><span style="color:#000">×</span><span style="color:#16a34a">${r.height}</span></bdi> · <span style="color:#000">${r.qty} کارتن</span>${(()=>{const q=c2SuggestQty(r);return q?` <span style="color:#000;opacity:.5;font-weight:600;margin-right:6px">${q}</span>`:'';})()}</div>
-          <div class="inv-card-meta" style="color:#9c7b56;font-weight:700;margin-top:4px">${r.sheets[0]?`<div style="display:flex;justify-content:flex-end;align-items:baseline;gap:2px;direction:ltr"><span dir="rtl" style="color:#000">${r.sheets[0].sheetsNeed} ورق</span><span>·</span><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${r.sheets[0].sh}</span><span style="color:#000">×</span><span style="color:var(--danger)">${r.sheets[0].sw}</span></bdi><span style="color:#000">${clsD(widthClassOf(r.sheets[0].sw))}</span></div>`:'—'}</div>
-          ${r.sheets[0]?`<div class="inv-card-meta" style="font-weight:700;margin-top:4px;display:flex;align-items:baseline;gap:10px"><span style="color:${r.sheets[0].waste<=0.05?'var(--green-d)':'var(--gold)'}">${r.sheets[0].waste<=0.05?'✔ پرت صفر':'پرت '+r.sheets[0].waste+'%'}</span>${r.sheets[0].reuseW>0?`<span title="نوار قابل استفاده مجدد" style="color:var(--green-d)">♻️ ${r.sheets[0].reuseW}</span>`:''}<bdi dir="ltr" style="unicode-bidi:isolate;color:#7c3aed">${catLabel(priceCategoryOf(r.paperType,r.flute),r.layer,widthClassOf(r.sheets[0].sw))}</bdi></div>`:''}
+                    <div class="inv-card-meta" style="color:#9c7b56;font-weight:700;margin-top:4px">${r.sheets[0]?`<div style="display:flex;justify-content:flex-end;align-items:baseline;gap:2px;direction:ltr"><span dir="rtl" style="color:#000">${r.sheets[0].sheetsNeed} ورق</span><span>·</span><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${r.sheets[0].sh}</span><span style="color:#000">×</span><span style="color:var(--danger)">${r.sheets[0].sw}</span></bdi><span style="color:#000">${clsD(widthClassOf(r.sheets[0].sw))}</span></div>`:'—'}</div>
+          
           ${(r.split&&r.sheets[1])?`<div class="inv-card-meta" style="color:#9c7b56;font-weight:700;margin-top:6px"><div style="display:flex;justify-content:flex-end;align-items:baseline;gap:2px;direction:ltr"><span dir="rtl" style="color:#000">${r.sheets[1].sheetsNeed} ورق</span><span>·</span><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${r.sheets[1].sh}</span><span style="color:#000">×</span><span style="color:var(--danger)">${r.sheets[1].sw}</span></bdi><span style="color:#000">${clsD(widthClassOf(r.sheets[1].sw))}</span></div></div><div class="inv-card-meta" style="font-weight:700;margin-top:4px"><span style="color:${r.sheets[1].waste<=0.05?'var(--green-d)':'var(--gold)'}">${r.sheets[1].waste<=0.05?'✔ پرت صفر':'پرت '+r.sheets[1].waste+'%'}</span></div>`:''}
         </div>
         <div class="inv-card-stats"><div class="inv-stat" style="display:flex;flex-direction:column;align-items:flex-end;gap:0px">
           ${r.isCheck?`<div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-bottom:4px"><span class="il" style="color:#7c3aed;font-weight:800">چکی</span><span class="iv" style="color:#7c3aed">${formatNum(r.finalPrice)}</span></div>`:''}
-          <div style="display:flex;align-items:baseline;gap:6px;line-height:1"><span class="il" style="color:var(--blue);font-weight:800">فروش</span><span class="iv" style="color:var(--green-d)">${formatNum(r.isCheck?r.cashPrice:r.finalPrice)}</span></div>
-          <div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:4px"><span class="il" style="color:var(--blue);font-weight:800">تخفیف</span><span class="iv" style="color:#f97316">${formatNum(r.finalPrice-(r.scrapWastePricePerCarton||0))}</span></div>
-          <div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:4px"><span class="il" style="color:var(--blue);font-weight:800">پایه</span><span class="iv" style="color:var(--danger)">${formatNum(r.basePriceWithWaste)}</span></div>
+          <div style="display:flex;align-items:baseline;gap:6px;line-height:1"><span class="iv" style="color:var(--green-d)">${formatNum(r.isCheck?r.cashPrice:r.finalPrice)}</span></div>
+          <div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:4px"><span class="iv" style="color:#f97316">${formatNum(r.finalPrice-(r.scrapWastePricePerCarton||0))}</span></div>
+          <div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:4px"><span class="iv" style="color:var(--danger)">${formatNum(r.basePriceWithWaste)}</span></div>
           ${r.invExtra||''}
         </div></div>
         <div class="card-action-row" style="flex:0 0 100%;margin-top:-18px;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap" onclick="if(event.target.closest('button'))event.stopPropagation()">
@@ -4621,6 +4750,10 @@ function c2InvCandidates(r,bw,bh,need){
    اگر ctx={r,need,p0} داده شود و در انبار ورق مناسبی باشد، فقط بین ورق‌های موجود در انبار جابه‌جا می‌شود
    (id = شناسه‌ی ورق انبار)؛ در غیر این صورت از عرض‌های تنظیمات و بیشترین طول ورق استفاده می‌شود. */
 function c2StepSheet(sw0,sh0,bw,bh,dir,ctx){
+  const _mp=window.__c2Mix; window.__c2Mix=(ctx&&ctx.r&&ctx.r.twoPiece&&!ctx.r.split)?c2MixCtxFor(ctx.r):null;
+  try{ return c2StepSheet0(sw0,sh0,bw,bh,dir,ctx); } finally{ window.__c2Mix=_mp; }
+}
+function c2StepSheet0(sw0,sh0,bw,bh,dir,ctx){
   let byP=null;
   if(ctx&&ctx.r){ const inv=c2InvCandidates(ctx.r,bw,bh,ctx.need); if(Object.keys(inv).length) byP=inv; }
   const p0=(ctx&&ctx.p0>0)?ctx.p0:Math.max(0,evalSheet({virtual:true,sw:sw0,sh:sh0,qty:1e9},bw,bh,1e6,'horizontal').perSheet);
@@ -4689,7 +4822,7 @@ function c2DefaultSheetFor(r,ht,len,need,minWaste,stockOnly){
 /* ساخت override برای یک نوع برش ('2' دوتکه، 'o'/'g' سه‌تکه) با کم‌پرت‌ترین ورق‌های انبار؛ null اگر ورق مناسبی نباشد */
 function c2BuildModeOverride(r,mode,sig,stockOnly){
   if(mode==='2'){
-    const sp=c2DefaultSheetFor(r,r.totalWidth,r.length+r.width+r.glue,r.qty*2,true,stockOnly);
+    const sp=c2WithMix(c2MixCtxFor(r),()=>c2DefaultSheetFor(r,r.totalWidth,r.length+r.width+r.glue,r.qty*2,true,stockOnly));
     return sp?{sig,sheetId:sp.sheetId,sw:sp.sw,sh:sp.sh,twoPiece:true}:null;
   }
   const pcs=c2SplitPieces(r,mode);
@@ -4703,7 +4836,7 @@ function c2ResultWaste(r){
   let waste=0,area=0,ok=true;
   r.sheets.forEach(e=>{ waste+=e.totalWasteArea; area+=e.usedSheets*e.sw*e.sh; if(!e.canFulfill) ok=false; });
   /* برش دو/سه‌تکه یک لپ چسب اضافه دارد (g × عرض بلانک برای هر کارتن) — این مصرف اضافه هم پرت حساب می‌شود */
-  if(r.twoPiece||r.split) waste+=r.qty*r.glue*r.totalWidth;
+  if(r.twoPiece||r.split) waste+=((r.mixPairs!=null)?r.mixPairs:r.qty)*r.glue*r.totalWidth;
   return{w:area>0?waste/area*100:Infinity,ok};
 }
 /* هنگام محاسبه: بین یک‌تکه، دوتکه و دو حالت سه‌تکه، حالتی که کمترین پرت را دارد خودکار انتخاب و اول نمایش داده می‌شود
@@ -4713,17 +4846,23 @@ function c2ResultWaste(r){
 /* ══ سود جدا برای هر کادر ابعاد (از کادر دوم به بعد): درصد/متری/ریالی + پله‌ای + N کم‌پرت فقط برای همان کارتن ══
    مقدار خالی = مثل سود کلی پایین صفحه. با عوض شدن حالت (متری/درصدی/ریالی) سودهای جدا دوباره مثل کلی می‌شوند. */
 function c2RowProfitHtml(id){
-  return`<div class="c2-rowprofit" data-id="${id}" dir="rtl" style="display:flex;align-items:center;justify-content:flex-start;gap:6px;margin:8px 0 6px;flex-wrap:nowrap"><div dir="ltr" style="display:flex;align-items:center;gap:4px;flex:0 0 auto">
-      <button type="button" aria-label="کاهش سود این کارتن" onclick="c2RowProfitStep(${id},-1)" style="background:none;border:1.5px solid var(--border);border-radius:10px;box-shadow:none;width:30px;height:34px;padding:0;font-size:1.1rem;font-weight:800;line-height:1;cursor:pointer;color:var(--tx);flex:0 0 auto;margin:0">−</button>
-      <input type="text" id="c2p-val-${id}" inputmode="decimal" oninput="c2RowProfitInput(${id},this)" style="color:var(--danger);font-weight:700;text-align:center;padding:4px 2px;font-size:.8rem;height:34px;width:84px;flex:0 0 auto;box-sizing:border-box;margin:0" />
-      <button type="button" aria-label="افزایش سود این کارتن" onclick="c2RowProfitStep(${id},1)" style="background:none;border:1.5px solid var(--border);border-radius:10px;box-shadow:none;width:30px;height:34px;padding:0;font-size:1.1rem;font-weight:800;line-height:1;cursor:pointer;color:var(--tx);flex:0 0 auto;margin:0">+</button>
-      </div>
-      <button type="button" id="c2p-tier-${id}" title="سود پله‌ای این کارتن" onclick="c2RowTier(${id})" style="display:none;background:none;border:1.5px solid #7c3aed;border-radius:10px;box-shadow:none;height:34px;padding:0 6px;font-family:inherit;font-size:.68rem;font-weight:700;line-height:1.1;color:#7c3aed;cursor:pointer;flex:0 0 auto;margin:0">سود<br>پله‌ای</button>
-      <button type="button" title="تعداد کم‌پرت برای همین کارتن" onclick="applyBestQty(${id})" style="background:none;border:1.5px solid #1c1917;border-radius:10px;box-shadow:none;height:34px;padding:0 6px;font-family:inherit;font-size:.68rem;font-weight:700;line-height:1.1;color:#1c1917;cursor:pointer;flex:0 0 auto;margin:0">N<br>کم‌پرت</button>
-    </div>`;
+  const bs='background:none!important;border:none!important;box-shadow:none!important;width:32px;height:44px;padding:0;margin:0;font-size:2.8rem;font-weight:300;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx)!important;touch-action:none;user-select:none;-webkit-user-select:none';
+  const ev=(d)=>`onpointerdown="c2RowHoldStart(event,${id},${d})" onpointerup="calc2HoldStop()" onpointerleave="calc2HoldStop()" onpointercancel="calc2HoldStop()" oncontextmenu="return false" onclick="if(event.detail===0)c2RowProfitStep(${id},${d})"`;
+  return`<div class="c2-rowprofit" data-id="${id}" style="display:flex;align-items:center;justify-content:center;margin-top:2px" onclick="event.stopPropagation()"><div style="display:flex;align-items:center;gap:0;flex:0 0 auto" dir="ltr">
+      <button type="button" aria-label="کاهش سود این کارتن" style="${bs}" ${ev(-1)}>−</button>
+      <input type="text" id="c2p-val-${id}" readonly inputmode="none" tabindex="-1" style="color:var(--danger)!important;font-weight:800;text-align:center;padding:0;margin:0;width:3ch;min-width:0;font-size:.95rem;background:transparent!important;border:none!important;box-shadow:none!important;outline:none;height:32px;min-height:0;pointer-events:none" />
+      <button type="button" aria-label="افزایش سود این کارتن" style="${bs}" ${ev(1)}>+</button>
+    </div></div>`;
 }
+function c2RowHoldStart(e,id,d){
+  if(e&&e.button>0) return;
+  calc2HoldStop(); c2RowProfitStep(id,d);
+  _c2HoldT=setTimeout(()=>{ _c2HoldI=setInterval(()=>c2RowProfitStep(id,d),140); },350);
+}
+document.addEventListener('pointerup',()=>{ try{ calc2HoldStop(); }catch(_){} },true);
+document.addEventListener('pointercancel',()=>{ try{ calc2HoldStop(); }catch(_){} },true);
 function c2RowProfitSync(){
-  document.querySelectorAll('#calc2-result-list .c2-rowprofit').forEach(box=>{
+  document.querySelectorAll('.c2-rowprofit').forEach(box=>{
     const id=+box.dataset.id, rp=c2RowProfit[id]||{v:null,tier:null,adj:0};
     const m=getProfitMode(), inp=document.getElementById('c2p-val-'+id), tb=document.getElementById('c2p-tier-'+id);
     const tierOn=rialTierEnabled()&&(rp.tier!=null?!!rp.tier:!!invoiceSettings.rialTierOn);
@@ -4733,8 +4872,8 @@ function c2RowProfitSync(){
       const tierRial=(m==='rial'&&tierOn);
       inp.value=tierRial?'':(m==='percent'?String(eff):formatNum(eff));
       inp.placeholder=tierRial?'پله‌ای':(m==='percent'?'٪':'ریال');
-      inp.readOnly=tierRial;
-      inp.style.width=m==='percent'?'46px':'84px';
+      inp.readOnly=true;   /* فقط با + و − */
+      inp.style.width=(Math.max(3,(inp.value||inp.placeholder||'').length)+1)+'ch';
       inp.style.opacity=(rp.v==null&&!tierRial)?'.6':'1';
     }
     if(tb){
@@ -4772,6 +4911,24 @@ function c2RowTier(id){
   rp.tier=!cur; rp.adj=0;
   c2RowProfitSync(); calc2ProfitRerun();
 }
+
+/* عرض کادر سود = عرض خود عدد (تا دکمه‌های + و − به عدد بچسبند) */
+function c2FitProfit(){
+  const el=document.getElementById('calc2-profit'); if(!el) return;
+  const len=Math.max(2,String(el.value||el.placeholder||'').length);
+  el.style.width=(len+0.6)+'ch';
+  if(el.parentElement) el.parentElement.style.flex='0 0 auto';
+}
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#c2-profit-stepper input[type=number]{-moz-appearance:textfield;appearance:textfield}#c2-profit-stepper input::-webkit-outer-spin-button,#c2-profit-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}#c2-profit-stepper input,.c2-rowprofit input{caret-color:transparent;-webkit-user-select:none;user-select:none}';
+  document.head.appendChild(st);
+  ['calc2ProfitRerun','setProfitFieldValue','applyProfitModeUI'].forEach(n=>{
+    const o=window[n]; if(typeof o!=='function') return;
+    window[n]=function(){ const r=o.apply(this,arguments); try{ c2FitProfit(); }catch(_){} return r; };
+  });
+  window.addEventListener('load',()=>setTimeout(()=>{ try{ c2FitProfit(); }catch(_){} },300));
+})();
 (function(){   /* هر تابعی که قیمت یک کارتن را حساب می‌کند، با سود همان ردیف اجرا شود */
   const wrap=(name,idOf)=>{ const f=window[name]; if(typeof f!=='function') return;
     window[name]=function(){ const prev=_c2Row, id=idOf.apply(null,arguments); _c2Row=(id!=null?id:prev);
@@ -4800,6 +4957,8 @@ function applyBestQty(onlyId){
   }catch(e){ console.error(e); }
 }
 window.applyBestQty=applyBestQty;
+function applySuggestQty(id){ try{ const b=document.getElementById('c2-sq-'+id), el=document.getElementById('c2-qty-'+id); const q=b?Number(b.textContent):0; if(q>0&&el){ el.value=q; el.dispatchEvent(new Event('input',{bubbles:true})); runCalc2(); } }catch(e){ console.error(e); } }
+window.applySuggestQty=applySuggestQty;
 function c2SuggestQty(r){
   try{
     if(!r||!r.sheets||!r.sheets[0]) return 0;
@@ -5057,7 +5216,7 @@ function computeTwoPieceSuggestion(r){
   const pieceLen=r.length+r.width+r.glue;   // (L+W) + لپ چسب اضافه برای اتصال مجدد
   const pieceHt=r.totalWidth;               // H+W — عرض بلانک بدون تغییر
   const piecesNeeded=r.qty*2;               // هر کارتن به 2 تکه نیاز دارد
-  const matches=matchSheets(pieceHt,pieceLen,piecesNeeded,grain,r.layer,r.flute,r.paperType,r.cls);
+  const matches=c2WithMix(c2MixCtxFor(r),()=>matchSheets(pieceHt,pieceLen,piecesNeeded,grain,r.layer,r.flute,r.paperType,r.cls));
   const best=matches[0]||null;
   const pricePerM2=sheetPricePerM2(r.layer,r.paperType,r.flute,best?.sw,r.cls);
   const singleBest=r.twoPiece?null:(r.sheets[0]||null); // ممکن است null باشد — یعنی اصلاً راه یک‌تکه‌ای برای این کارتن روی موجودی فعلی وجود ندارد
@@ -5072,7 +5231,9 @@ function computeTwoPieceSuggestion(r){
     const pieceAreaM2=(pieceLen*pieceHt)/10000;
     const pieceBasePrice=pieceAreaM2*pricePerM2; // هزینه خام هر تکه بدون پرت
     const pieceWasteCostPerUnit=(best.perSheet>0)?((best.wasteArea/10000)*pricePerM2)/best.perSheet:0;
-    costPerCartonTwo=2*(pieceBasePrice+pieceWasteCostPerUnit); // 2 تکه به‌ازای هر کارتن — همیشه قابل محاسبه
+    let areaCartonT=2*pieceAreaM2;   /* چیدمان ترکیبی: بخشی از کارتن‌ها یک‌تکه‌اند (مساحت کمتر، بدون لپ چسب اضافه) */
+    if(best.layout&&best.layout.mix&&r.qty>0&&best.usedSheets>0){ const S=Math.min(r.qty,best.usedSheets*best.layout.mix.a*best.layout.cols); areaCartonT=(S*((r.totalLength*r.totalWidth)/10000)+(r.qty-S)*2*pieceAreaM2)/r.qty; }
+    costPerCartonTwo=areaCartonT*pricePerM2+2*pieceWasteCostPerUnit; // 2 تکه به‌ازای هر کارتن (یا یک‌تکه در چیدمان ترکیبی) — همیشه قابل محاسبه
     /* ورق‌های کامل مصرفی (بالا‌گرد): پولِ جای خالیِ آخرین ورق هم حساب می‌شود (هم‌سان با محاسبه‌ی اصلی) */
     if(best.perSheet>0&&r.qty>0) costPerCartonTwo=Math.max(costPerCartonTwo,(Math.ceil(piecesNeeded/best.perSheet)*((best.sw*best.sh-(best.reuseArea||0))/10000)*pricePerM2)/r.qty);
     if(singleBest){
@@ -5089,10 +5250,16 @@ function computeTwoPieceSuggestion(r){
   const pm2W=widthBest?sheetPricePerM2(r.layer,r.paperType,r.flute,widthBest.sw):0;
   if(widthBest&&pm2W>0&&widthBest.count>0){
     const pieceAreaM2=(pieceLen*pieceHt)/10000;
-    const wasteAreaW=Math.max(0,widthBest.sw*widthBest.sh-widthBest.count*pieceLen*pieceHt);
-    const wasteCostW=((wasteAreaW/10000)*pm2W)/widthBest.count;
-    costPerCartonTwoWidth=2*(pieceAreaM2*pm2W+wasteCostW);
-    if(r.qty>0) costPerCartonTwoWidth=Math.max(costPerCartonTwoWidth,(Math.ceil(piecesNeeded/widthBest.count)*(widthBest.sw*widthBest.sh/10000)*pm2W)/r.qty);
+    const adjW=c2MixAdjust(r,widthBest);
+    if(adjW){
+      costPerCartonTwoWidth=adjW.areaCarton*pm2W+2*(((adjW.wasteArea/10000)*pm2W)/adjW.count);
+      costPerCartonTwoWidth=Math.max(costPerCartonTwoWidth,(adjW.sheetsNeed*(widthBest.sw*widthBest.sh/10000)*pm2W)/r.qty);
+    } else {
+      const wasteAreaW=Math.max(0,widthBest.sw*widthBest.sh-widthBest.count*pieceLen*pieceHt);
+      const wasteCostW=((wasteAreaW/10000)*pm2W)/widthBest.count;
+      costPerCartonTwoWidth=2*(pieceAreaM2*pm2W+wasteCostW);
+      if(r.qty>0) costPerCartonTwoWidth=Math.max(costPerCartonTwoWidth,(Math.ceil(piecesNeeded/widthBest.count)*(widthBest.sw*widthBest.sh/10000)*pm2W)/r.qty);
+    }
   }
 
   return{pieceLen:Math.round(pieceLen*10)/10,pieceHt:Math.round(pieceHt*10)/10,piecesNeeded,best,singleBest,
@@ -5115,15 +5282,17 @@ function computeCartonSuggestionPricing(c,r){
 
   const pieceLen=c.L+c.W+r.glue;
   const pieceHt=c2BlankHt(c.W,c.H,r.type);
-  const matches=matchSheets(pieceHt,pieceLen,r.qty*2,'horizontal',r.layer,r.flute,r.paperType,r.cls);
+  const oneLenC=2*(c.L+c.W)+r.glue;
+  const matches=c2WithMix({bw:pieceHt,bh:pieceLen,single:oneLenC},()=>matchSheets(pieceHt,pieceLen,r.qty*2,'horizontal',r.layer,r.flute,r.paperType,r.cls));
   const best=matches[0]||null;
   let twoPrice=null;
   if(best){
     const pieceAreaM2=(pieceLen*pieceHt)/10000;
     const pm2Two=sheetPricePerM2(r.layer,r.paperType,r.flute,best.sw,r.cls)||pricePerM2;
-    const pieceBasePrice=pieceAreaM2*pm2Two;
+    let areaCartonC=2*pieceAreaM2;
+    if(best.layout&&best.layout.mix&&r.qty>0&&best.usedSheets>0){ const S=Math.min(r.qty,best.usedSheets*best.layout.mix.a*best.layout.cols); areaCartonC=(S*((oneLenC*pieceHt)/10000)+(r.qty-S)*2*pieceAreaM2)/r.qty; }
     const pieceWasteCostPerUnit=(best.perSheet>0)?((best.wasteArea/10000)*pm2Two)/best.perSheet:0;
-    twoPrice=2*(pieceBasePrice+pieceWasteCostPerUnit);
+    twoPrice=areaCartonC*pm2Two+2*pieceWasteCostPerUnit;
     if(best.perSheet>0&&r.qty>0) twoPrice=Math.max(twoPrice,(Math.ceil(r.qty*2/best.perSheet)*((best.sw*best.sh-(best.reuseArea||0))/10000)*pm2Two)/r.qty);
   }
 
@@ -5148,16 +5317,23 @@ function computeTwoPieceByClass(r,cls){
   if(!o) return null;
   const pm2=sheetPricePerM2(r.layer,r.paperType,r.flute,o.sw);
   let base=null,fin=null;
+  const adj=c2MixAdjust(r,o);
   if(pm2>0&&o.count>0){
     const pieceAreaM2=(pieceLen*pieceHt)/10000;
-    const wasteArea=Math.max(0,o.sw*o.sh-o.count*pieceLen*pieceHt-(o.reuseArea||0));
-    const wasteCost=((wasteArea/10000)*pm2)/o.count;
-    base=2*(pieceAreaM2*pm2+wasteCost);
-    if(r.qty>0) base=Math.max(base,(Math.ceil(r.qty*2/o.count)*((o.sw*o.sh-(o.reuseArea||0))/10000)*pm2)/r.qty);
-    fin=calc2SalePrice(base,2*pieceAreaM2,r.qty);
+    if(adj){
+      base=adj.areaCarton*pm2+2*(((adj.wasteArea/10000)*pm2)/adj.count);
+      base=Math.max(base,(adj.sheetsNeed*((o.sw*o.sh)/10000)*pm2)/r.qty);
+      fin=calc2SalePrice(base,adj.areaCarton,r.qty);
+    } else {
+      const wasteArea=Math.max(0,o.sw*o.sh-o.count*pieceLen*pieceHt-(o.reuseArea||0));
+      const wasteCost=((wasteArea/10000)*pm2)/o.count;
+      base=2*(pieceAreaM2*pm2+wasteCost);
+      if(r.qty>0) base=Math.max(base,(Math.ceil(r.qty*2/o.count)*((o.sw*o.sh-(o.reuseArea||0))/10000)*pm2)/r.qty);
+      fin=calc2SalePrice(base,2*pieceAreaM2,r.qty);
+    }
   }
   return Object.assign({},o,{cls,pieceLen:Math.round(pieceLen*10)/10,pieceHt:Math.round(pieceHt*10)/10,
-    sheetsNeed:Math.ceil(r.qty*2/o.count),base,fin});
+    sheetsNeed:adj?adj.sheetsNeed:Math.ceil(r.qty*2/o.count),count:adj?adj.count:o.count,mix:adj?adj.mix:null,base,fin});
 }
 /* 🖼️ تصویر شیت پیشنهادی (همان تصویر برش بخش «شیت») — فقط هنگام کلیک ساخته می‌شود */
 function toggleZeroSheetImage(rowId,idx,cls){
@@ -5182,13 +5358,13 @@ function toggleZeroSheetImage(rowId,idx,cls){
 }
 /* باز/بسته کردن پنل دوتکهٔ هر کارت پیشنهاد ورق */
 /* تصویر بلانک روی ورق (همان سبک بخش شیت) — برای پیشنهادهای دوتکه */
-function calc2BlankSvg(seed,sh,sw,blankLen,blankHt){
+function calc2BlankSvg(seed,sh,sw,blankLen,blankHt,ropt){
   let svg='', savedMid=0;
   try{
     savedMid=window.__getMid();
     window.__setMid(1000*(seed+1));
     window.resetArrowCache();
-    svg=window.svgSheetCutOnly(sh,sw,blankLen,blankHt,0,0,true,0,0,true);
+    svg=window.svgSheetCutOnly(sh,sw,blankLen,blankHt,0,0,true,0,0,true,ropt||null);
   }catch(e){ console.error('c2 blank svg',e); svg='<div class="empty-state" style="padding:14px">⚠️ ساخت تصویر ممکن نشد</div>'; }
   finally{ try{ window.__setMid(savedMid); window.resetArrowCache(); }catch(_){} }
   return '<div style="max-width:58%;margin:0 auto">'+svg+'</div>';
@@ -5202,7 +5378,7 @@ function toggleZeroTwoPiece(rowId,cls){
     const d=box.dataset;
     requestAnimationFrame(()=>{
       const cv=$('c2zero-tp-svg-'+rowId+'-'+cls); if(!cv) return;
-      cv.innerHTML=calc2BlankSvg(rowId+7,+d.sh,+d.sw,+d.pl,+d.pw);
+      cv.innerHTML=calc2BlankSvg(rowId+7,+d.sh,+d.sw,+d.pl,+d.pw,c2MixRopt(c2FindRes(rowId),{sw:+d.sw,sh:+d.sh,reuseW:0}));
     });
   }
 }
@@ -5366,10 +5542,10 @@ function renderCalc2SuggestSheet(rowId){
     requestAnimationFrame(()=>{
       const box=$('c2-twopiece-svg-'+rowId);
       if(!box) return;
-      box.innerHTML=calc2BlankSvg(rowId+3,twoPiece.best.sh,twoPiece.best.sw,twoPiece.pieceLen,twoPiece.pieceHt);
+      box.innerHTML=calc2BlankSvg(rowId+3,twoPiece.best.sh,twoPiece.best.sw,twoPiece.pieceLen,twoPiece.pieceHt,(twoPiece.best.layout&&twoPiece.best.layout.mix)?{cols:twoPiece.best.layout.cols,reuseW:twoPiece.best.reuseW||0,mix:twoPiece.best.layout.mix}:null);
       const wb=twoPiece.widthBest, boxW=$('c2-twopiece-w-canvas-'+rowId);
       if(wb&&boxW){
-        boxW.outerHTML='<div>'+calc2BlankSvg(rowId+5,wb.sh,wb.sw,twoPiece.pieceLen,twoPiece.pieceHt)+'</div>';
+        boxW.outerHTML='<div>'+calc2BlankSvg(rowId+5,wb.sh,wb.sw,twoPiece.pieceLen,twoPiece.pieceHt,c2MixRopt(r,wb))+'</div>';
       }
     });
   }
@@ -5704,7 +5880,7 @@ function c2AutoModelLines(r){
   return lines;
 }
 /* مساحت مبنای سود (در حالت دوتکه 2×تکه) — همان مقداری که در محاسبه‌ی اصلی استفاده می‌شود */
-function c2PriceAreaM2(r){ if(r.split) return r.splitAreaM2; return r.twoPiece?2*((r.pieceLen*r.pieceHt)/10000):r.areaM2; }
+function c2PriceAreaM2(r){ if(r.split) return r.splitAreaM2; return r.twoPiece?((r.mixAreaM2!=null)?r.mixAreaM2:2*((r.pieceLen*r.pieceHt)/10000)):r.areaM2; }
 /* قیمت پیامک بر اساس «پیشنهاد ورق» (کمترین پرت) — فقط برای کارتن‌هایی که نوع ورق ندارند: برای هر کارتن، بهترین ورق پیشنهادی (پرت کم یا نزدیک صفر)
    انتخاب می‌شود و قیمت با همان ورق حساب می‌شود. اگر کاربر خودش ورقی را «اعمال» کرده باشد یا پیشنهادی نباشد،
    همان قیمت محاسبه‌شده‌ی خود کارتن می‌ماند. */
@@ -10867,26 +11043,37 @@ const pxW=sW*sc,pxL=sL*sc;
 const SHIFT_RIGHT=130;
 const SHIFT_UP=112;
 const ox=ML+(dW-pxW)/2+SHIFT_RIGHT,oy=MT+(dH-pxL)/2-SHIFT_UP;
-const nWmax=rpCols(sW,bHt), nL=Math.floor(sL/bLen);
+const nWmax=rpCols(sW,bHt);
+/* افزودنی عرض (w، سانتی‌متر): هر ستون تکه عملاً (عرض + w) جا می‌گیرد؛ در اجرای موقت کریز عرض از قبل افزوده شده */
+const _wE=(pieceMode&&!(window.__rpWx>0))?rpWAddCm():0;
+bHt=bHt+_wE;
+/* چیدمان ترکیبی: mA ردیف بالا بلانک کامل (یک‌تکه، طول mS) و mB ردیف پایین تکه (طول bLen) */
+const mixO=(ropt&&ropt.mix&&ropt.mix.a>0&&ropt.mix.single>0)?ropt.mix:null;
+const mA=mixO?mixO.a:0, mB=mixO?mixO.b:0, mS=mixO?mixO.single:0;
+const nL=mixO?(mA+mB):Math.floor(sL/bLen);
+const usedL=mixO?(mA*mS+mB*bLen):nL*bLen;
+const rowTop=r=>mixO?(r<=mA?r*mS:mA*mS+(r-mA)*bLen):r*bLen;
+const rowHt=r=>mixO?(r<mA?mS:bLen):bLen;
 const nW=(ropt&&ropt.cols>0)?Math.min(ropt.cols,nWmax):nWmax;
-const reuseW=(ropt&&ropt.reuseW>0)?Math.min(ropt.reuseW,sW-nW*bHt):0;
-const wasteW=sW-nW*bHt-reuseW, wasteL=sL-nL*bLen;
+const reuseW=(ropt&&ropt.reuseW>0)?Math.max(0,Math.min(ropt.reuseW,sW-nW*bHt)):0;
+const wasteW=Math.max(0,sW-nW*bHt-reuseW), wasteL=sL-usedL;
 const s=[];
 s.push(`<rect x="${ox}" y="${oy}" width="${pxW}" height="${pxL}" fill="#fffbf0" stroke="#374151" stroke-width="${pieceMode?1.4:2.5}" rx="3"/>`);
 addWave(s,ox,oy,pxW,pxL,uid(),5,2.2,'#c08010',0.55,0.9,false);
+if(mixO&&nW>0&&mA>0) s.push(`<rect x="${ox}" y="${oy}" width="${nW*bHt*sc}" height="${mA*mS*sc}" fill="rgba(37,99,235,.10)"/>`);
 if(nL>0&&nW>0){
 for(let c=0;c<=nW;c++){
-const xp=ox+c*bHt*sc;
-s.push(`<line x1="${xp}" y1="${oy}" x2="${xp}" y2="${oy+Math.min(nL*bLen*sc,pxL)}" stroke="#dc2626" stroke-width="${pieceMode?1.1:2}"/>`);
+const xp=Math.min(ox+c*bHt*sc,ox+pxW);
+s.push(`<line x1="${xp}" y1="${oy}" x2="${xp}" y2="${oy+Math.min(usedL*sc,pxL)}" stroke="#dc2626" stroke-width="${pieceMode?1.1:2}"/>`);
 }
 for(let r=0;r<=nL;r++){
-const yp=oy+r*bLen*sc;
+const yp=oy+rowTop(r)*sc;
 s.push(`<line x1="${ox}" y1="${yp}" x2="${ox+Math.min(nW*bHt*sc,pxW)}" y2="${yp}" stroke="#dc2626" stroke-width="${pieceMode?1.1:2}"/>`);
 }
 for(let r=0;r<nL;r++){
 for(let c=0;c<nW;c++){
-const bx=ox+c*bHt*sc,by=oy+r*bLen*sc;
-const bw=bHt*sc,bh=bLen*sc;
+const bx=ox+c*bHt*sc,by=oy+rowTop(r)*sc;
+const bw=bHt*sc,bh=rowHt(r)*sc;
 if(!pieceMode&&bw>24&&bh>16)
 s.push(`<text x="${bx+bw/2}" y="${by+bh/2+(pieceMode?Math.min(10,bw/5.5,bh/4)*0.9:5)}" text-anchor="middle" font-size="${Math.min(11,bw/6,bh/3.5)}" font-weight="800" fill="#b91c1c" opacity="0.7">${r*nW+c+1}</text>`);
 }
@@ -10903,7 +11090,7 @@ const hid=hatchDefs(s);
 s.push(`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#${hid})" stroke="#ef4444" stroke-width="${pieceMode?1:1.5}" stroke-dasharray="5,3"/>`);
 }
 if(wasteL>0.1){
-const wx=ox,wy=oy+nL*bLen*sc;
+const wx=ox,wy=oy+usedL*sc;
 const ww=Math.min((nW*bHt+(!(reuseW>0.1)&&wasteW>0.1?wasteW:0))*sc,pxW),wh=wasteL*sc;
 const hid2=hatchDefs(s);
 s.push(`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#${hid2})" stroke="#ef4444" stroke-width="${pieceMode?1:1.5}" stroke-dasharray="5,3"/>`);
@@ -10914,15 +11101,16 @@ const axL=ox-(pieceMode?41:28);
 bigDimV(s,axL,oy,oy+pxL,pieceMode?'':`طول شیت = ${sL} سانت`,pieceMode?{col:'#2563eb',fs:11,sw:1.1,hl:6,cap:3}:undefined);
 if(pieceMode) s.push(`<text x="${axL-6}" y="${oy+pxL/2+4}" text-anchor="end" font-size="11" font-weight="800" fill="#2563eb">${sL}</text>`);
 if(nL>0&&nW>0){
-const bw=bHt*sc,bh=bLen*sc;
+const bw=bHt*sc,bh=rowHt(0)*sc;
 if(pieceMode){
 /* برش دوتکه: مثل «ابعاد هر تکه» در پیشنهاد شیت — طول (آبی) × عرض (قرمز) */
 const fs=Math.max(8,Math.min(14,bw/4.2,bh/3));
 const f1=v=>(Math.round(v*10)/10);
 const f2=v=>String(Math.round(v*100)/100);
 /* عرض بلانک با افزودنی کریز (مثلاً 30.3)؛ در اجرای موقت کریز عرض از قبل افزوده شده */
-const _wA=(window.__rpWx>0)?0:rpWAddCm();
-s.push(`<text x="${ox+bw/2}" y="${oy+bh/2+fs*0.35}" text-anchor="middle" font-size="${fs}" font-weight="800" direction="ltr"><tspan fill="#2563eb">${f1(bLen)}</tspan><tspan fill="#000">×</tspan><tspan fill="#dc2626">${_wA>0?f2(bHt+_wA):f1(bHt)}</tspan></text>`);
+/* (w از قبل در bHt اعمال شده) */
+s.push(`<text x="${ox+bw/2}" y="${oy+bh/2+fs*0.35}" text-anchor="middle" font-size="${fs}" font-weight="800" direction="ltr"><tspan fill="#2563eb">${f1(rowHt(0))}</tspan><tspan fill="#000">×</tspan><tspan fill="#dc2626">${_wE>0?f2(bHt):f1(bHt)}</tspan></text>`);
+if(mixO&&mB>0){ const by2=oy+rowTop(mA)*sc, bh2=bLen*sc, fs2=Math.max(8,Math.min(14,bw/4.2,bh2/3)); s.push(`<text x="${ox+bw/2}" y="${by2+bh2/2+fs2*0.35}" text-anchor="middle" font-size="${fs2}" font-weight="800" direction="ltr"><tspan fill="#2563eb">${f1(bLen)}</tspan><tspan fill="#000">×</tspan><tspan fill="#dc2626">${_wE>0?f2(bHt):f1(bHt)}</tspan></text>`); }
 }else
 s.push(`<text x="${ox+bw/2}" y="${oy+bh/2}" text-anchor="middle" font-size="9" fill="#1e40af" opacity="0.8">${bHt.toFixed(1)}×${bLen.toFixed(1)}</text>`);
 }
@@ -10930,7 +11118,7 @@ if(pieceMode&&nL>0&&nW>0){
 /* عرض تکه ورق: فقط یک فلش افقی بالای ورق (روی ستون اول تکه‌ها) + مقدار — قرمز مثل W */
 const pc2='#dc2626', ayp=oy-10, px1=ox, px2=ox+bHt*sc;
 bigDimH(s,px1,px2,ayp,'',{col:pc2,sw:1,hl:4,hw:2});
-s.push(`<text x="${(px1+px2)/2}" y="${ayp-5}" text-anchor="middle" font-size="10" font-weight="800" fill="${pc2}">${(window.__rpWx>0||rpWAddCm()<=0)?Math.round(bHt*10)/10:Math.round((bHt+rpWAddCm())*100)/100}</text>`);
+s.push(`<text x="${(px1+px2)/2}" y="${ayp-5}" text-anchor="middle" font-size="10" font-weight="800" fill="${pc2}">${_wE>0?Math.round(bHt*100)/100:Math.round(bHt*10)/10}</text>`);
 }
 let exR=0,exB=0;
 if(pieceMode){
@@ -10938,13 +11126,14 @@ const fm=v=>(Math.round(v*10)/10);
 const wc='#b91c1c';
 if(nL>0&&nW>0){
 /* طول تکه ورق: فلش عمودی سمت راست (هم‌راستا با ردیف اول تکه‌ها) + مقدار — آبی مثل L */
-const pc='#2563eb', axp=ox-12, py1=oy, py2=oy+bLen*sc;
+const pc='#2563eb', axp=ox-12, py1=oy, py2=oy+rowHt(0)*sc;
 bigDimV(s,axp,py1,py2,'',{col:pc,sw:1,hl:4,cap:2});
-s.push(`<text x="${axp-6}" y="${(py1+py2)/2+3.5}" text-anchor="end" font-size="10" font-weight="800" fill="${pc}">${fm(bLen)}</text>`);
+s.push(`<text x="${axp-6}" y="${(py1+py2)/2+3.5}" text-anchor="end" font-size="10" font-weight="800" fill="${pc}">${fm(rowHt(0))}</text>`);
+if(mixO&&mB>0){ const q1=oy+rowTop(mA)*sc, q2=q1+bLen*sc; bigDimV(s,axp,q1,q2,'',{col:pc,sw:1,hl:4,cap:2}); s.push(`<text x="${axp-6}" y="${(q1+q2)/2+3.5}" text-anchor="end" font-size="10" font-weight="800" fill="${pc}">${fm(bLen)}</text>`); }
 }
 if(wasteL>0.1){
 /* پرت پایین ورق: فلش کوچک عمودی سمت راست + مقدار */
-const ax=ox+pxW+12, y1=oy+nL*bLen*sc, y2=oy+pxL;
+const ax=ox+pxW+12, y1=oy+usedL*sc, y2=oy+pxL;
 bigDimV(s,ax,y1,y2,'',{col:wc,sw:1,hl:4,cap:2});
 s.push(`<text x="${ax+7}" y="${(y1+y2)/2+3.5}" text-anchor="start" font-size="10" font-weight="800" fill="${wc}">${fm(wasteL)}</text>`);
 exR=34;
@@ -11004,9 +11193,10 @@ const FITW=490;
 const sc=(fitX!==undefined)?Math.min(FITW/sL,dH/sW):Math.min(dW/sL,dH/sW);
 const pxL=sL*sc,pxW=sW*sc;
 const ox=(fitX!==undefined)?fitX+60+(FITW-pxL)/2:ML+(dW-pxL)/2,oy=MT+(dH-pxW)/2;
-const nX=Math.floor(sL/bLen);
+const _G=prodMixGeom(sL,bLen,v1,v2,v3,v4), _mixOn=_G.on;
+const nX=_G.n;
 const nY=rpCols(sW,bHt);
-const wX=sL-nX*bLen;
+const wX=sL-_G.top(nX);
 const wY=sW-nY*bHt;
 const s=[];
 s.push(`<rect x="${ox}" y="${oy}" width="${pxL}" height="${pxW}" fill="#fffbf0" stroke="#374151" stroke-width="2.5" rx="3"/>`);
@@ -11016,9 +11206,9 @@ s.push(`<defs><clipPath id="${clipAll}"><rect x="${ox}" y="${oy}" width="${pxL}"
 if(nX>0&&nY>0){
 for(let r=0;r<nY;r++){
 for(let c=0;c<nX;c++){
-const bx0=ox+c*bLen*sc;
+const bx0=ox+_G.top(c)*sc;
 const by0=oy+r*bHt*sc;
-const bw=bLen*sc;
+const bw=_G.len(c)*sc; const [v1,v2,v3,v4]=_G.V(c);
 s.push(`<rect x="${bx0}" y="${by0}" width="${bw}" height="${flapH*sc}" fill="${CLR.F}" opacity="0.5" clip-path="url(#${clipAll})"/>`);
 s.push(`<rect x="${bx0}" y="${by0+flapH*sc}" width="${bw}" height="${H*sc}" fill="${CLR.L}" opacity="0.5" clip-path="url(#${clipAll})"/>`);
 s.push(`<rect x="${bx0}" y="${by0+(flapH+H)*sc}" width="${bw}" height="${(bHt-flapH-H)*sc}" fill="${CLR.F}" opacity="0.5" clip-path="url(#${clipAll})"/>`);
@@ -11027,14 +11217,14 @@ s.push(`<rect x="${bx0+v4*sc}" y="${by0}" width="${glue*sc}" height="${bHt*sc}" 
 }
 }
 if(nX>0&&nY>0){
-const x2=ox+Math.min(nX*bLen*sc,pxL);
+const x2=ox+Math.min(_G.top(nX)*sc,pxL);
 const y2all=oy+Math.min(nY*bHt*sc,pxW);
 for(let r=0;r<=nY;r++){
 const yp=oy+r*bHt*sc;
 s.push(`<line x1="${ox}" y1="${yp}" x2="${x2}" y2="${yp}" stroke="${CLR.cut}" stroke-width="2.2"/>`);
 }
 for(let c=0;c<=nX;c++){
-const xp=ox+c*bLen*sc;
+const xp=ox+_G.top(c)*sc;
 s.push(`<line x1="${xp}" y1="${oy}" x2="${xp}" y2="${y2all}" stroke="${CLR.cut}" stroke-width="2.2"/>`);
 }
 for(let r=0;r<nY;r++){
@@ -11044,7 +11234,7 @@ s.push(`<line x1="${ox}" y1="${by0+p*sc}" x2="${x2}" y2="${by0+p*sc}" stroke="${
 });
 }
 for(let c=0;c<nX;c++){
-const bx0=ox+c*bLen*sc;
+const bx0=ox+_G.top(c)*sc; const [v1,v2,v3,v4]=_G.V(c);
 [v1,v2,v3].filter((q,i,a)=>a.indexOf(q)===i).forEach(p=>{
 const xp=bx0+p*sc;
 s.push(`<line x1="${xp}" y1="${oy}" x2="${xp}" y2="${y2all}" stroke="${CLR.fold}" stroke-width="1.8" stroke-dasharray="8,4"/>`);
@@ -11054,13 +11244,13 @@ s.push(`<line x1="${xg}" y1="${oy}" x2="${xg}" y2="${y2all}" stroke="${CLR.cut}"
 }
 }
 if(wX>0.1){
-const wx=ox+nX*bLen*sc,wy=oy,ww=wX*sc,wh=pxW;
+const wx=ox+_G.top(nX)*sc,wy=oy,ww=wX*sc,wh=pxW;
 const hid=hatchDefs(s);
 s.push(`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#${hid})" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>`);
 }
 if(wY>0.1){
 const wx=ox,wy=oy+nY*bHt*sc;
-const ww=Math.min(nX*bLen*sc+(wX>0.1?wX*sc:0),pxL),wh=wY*sc;
+const ww=Math.min(_G.top(nX)*sc+(wX>0.1?wX*sc:0),pxL),wh=wY*sc;
 const hid2=hatchDefs(s);
 s.push(`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#${hid2})" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>`);
 }
@@ -11072,9 +11262,9 @@ const axL=ox-(AR?84:28);
 bigDimV(s,axL,oy,oy+pxW,'',{col:'#dc2626',fs:11,sw:1.1,hl:6,cap:3});
 s.push(`<text x="${axL-6}" y="${oy+pxW/2+4}" text-anchor="end" font-size="11" font-weight="800" fill="#dc2626">${sW}</text>`);
 if(AR&&nX>0&&nY>0) addBlankArrows(s,{k:1.5,fs:14,ox,oy,pxA:pxL,pxB:pxW,
- hCol:'#2563eb',hFirst:bLen*sc,hVal:bLen, vCol:'#dc2626',vFirst:bHt*sc,vVal:bHt,
+ hCol:'#2563eb',hFirst:_G.len(0)*sc,hVal:_G.len(0), vCol:'#dc2626',vFirst:bHt*sc,vVal:bHt,
  wVval:(nY>0?wY:0),wVy1:oy+nY*bHt*sc,wVy2:oy+pxW,
- wHval:wX,wHx1:ox+nX*bLen*sc,wHx2:ox+pxL});
+ wHval:wX,wHx1:ox+_G.top(nX)*sc,wHx2:ox+pxL});
 const rulerTop=oy;
 const rulerH=pxW;
 var _cp=[];
@@ -11118,6 +11308,15 @@ for(let r=0;r<nY;r++){ [flapH,flapH+H].forEach(p=>{ const pos=r*bHt+p; if(rulerT
 window.__rl={cut:_cA,fold:_fA};}
 return `<svg class="d" viewBox="0 0 ${SVG_W} ${SVG_H}">${s.join('')}</svg>`;
 }
+/* هندسهٔ ردیف‌های بلانک در تولید: چیدمان ترکیبی (بالا بلانک کامل یک‌تکه — بدون برش وسط، فقط خط‌تا؛ پایین تکه‌ها) */
+function prodMixGeom(sL,bLen,v1,v2,v3,v4){
+  const m=window.__prodMix, on=!!(m&&m.a>0&&m.single>0&&Math.abs(m.piece-bLen)<1e-6);
+  const n=on?(m.a+m.b):Math.floor(sL/bLen);
+  return {on,n,
+    top:r=>on?(r<=m.a?r*m.single:m.a*m.single+(r-m.a)*bLen):r*bLen,
+    len:r=>on?(r<m.a?m.single:bLen):bLen,
+    V:r=>(on&&r<m.a)?[m.L,m.L+m.W,2*m.L+m.W,2*(m.L+m.W)]:[v1,v2,v3,v4]};
+}
 function svgBlankArzi(sL,sW,bLen,bHt,nL,nW,_bAL,wasteL,wasteW,L,W,H,v1,v2,v3,v4,glue,flapH,shiftX,withArrows){
 const SVG_W=1300,SVG_H=680,ML=80,MR=350,MT=(withArrows?110:60),MB=80;
 const dW=SVG_W-ML-MR,dH=SVG_H-MT-MB;
@@ -11127,9 +11326,10 @@ pxL=sL*sc;
 const _maxShift=SVG_W-10-(ML+(dW-pxW)/2+pxW+340);
 const ox=ML+(dW-pxW)/2+(shiftX===undefined?80:Math.min(shiftX,_maxShift)), oy=MT+(dH-pxL)/2;
 nW=rpCols(sW,bHt);
-nL=Math.floor(sL/bLen);
+const _G=prodMixGeom(sL,bLen,v1,v2,v3,v4), _mixOn=_G.on;
+nL=_G.n;
 wasteW=sW-nW*bHt;
-wasteL=sL-nL*bLen;
+wasteL=sL-_G.top(nL);
 const totalBoxes=nL*nW;
 const s=[];
 s.push(`<rect x="${ox}" y="${oy}" width="${pxW}" height="${pxL}" fill="#fffbf0" stroke="#374151" stroke-width="2.5" rx="3"/>`);
@@ -11140,8 +11340,8 @@ if(nL>0&&nW>0){
 for(let r=0;r<nL;r++){
 for(let c=0;c<nW;c++){
 const bx0=ox+c*bHt*sc;
-const by0=oy+r*bLen*sc;
-const bw=bHt*sc, bh=bLen*sc;
+const by0=oy+_G.top(r)*sc;
+const bw=bHt*sc, bh=_G.len(r)*sc; const [v1,v2,v3,v4]=_G.V(r);
 s.push(`<rect x="${bx0}" y="${by0}" width="${bw}" height="${v1*sc}" fill="${CLR.L}" opacity="0.4" clip-path="url(#${clipAll})"/>`);
 s.push(`<rect x="${bx0}" y="${by0+v1*sc}" width="${bw}" height="${W*sc}" fill="${CLR.W}" opacity="0.4" clip-path="url(#${clipAll})"/>`);
 s.push(`<rect x="${bx0}" y="${by0+v2*sc}" width="${bw}" height="${(v3-v2)*sc}" fill="${CLR.L}" opacity="0.4" clip-path="url(#${clipAll})"/>`);
@@ -11155,18 +11355,18 @@ s.push(`<rect x="${bx0+(flapH+H)*sc}" y="${by0}" width="${(bHt-flapH-H)*sc}" hei
 if(nL>0&&nW>0){
 const xEnd=ox+Math.min(nW*bHt*sc,pxW);
 for(let r=0;r<=nL;r++){
-const yp=oy+r*bLen*sc;
+const yp=oy+_G.top(r)*sc;
 if(yp>oy+pxL+1) break;
 s.push(`<line x1="${ox}" y1="${yp}" x2="${xEnd}" y2="${yp}" stroke="#dc2626" stroke-width="2"/>`);
 }
-const yEndAll=oy+Math.min(nL*bLen*sc,pxL);
+const yEndAll=oy+Math.min(_G.top(nL)*sc,pxL);
 for(let c=0;c<=nW;c++){
 const xp=ox+c*bHt*sc;
 if(xp>ox+pxW+1) break;
 s.push(`<line x1="${xp}" y1="${oy}" x2="${xp}" y2="${yEndAll}" stroke="#dc2626" stroke-width="2"/>`);
 }
 for(let r=0;r<nL;r++){
-const by0=oy+r*bLen*sc;
+const by0=oy+_G.top(r)*sc; const [v1,v2,v3,v4]=_G.V(r);
 [v1,v2,v3].filter((q,i,a)=>a.indexOf(q)===i).forEach(p=>{
 const yp=by0+p*sc;
 if(yp>oy+pxL+1) return;
@@ -11177,14 +11377,14 @@ if(yg<=oy+pxL+1) s.push(`<line x1="${ox}" y1="${yg}" x2="${xEnd}" y2="${yg}" str
 }
 for(let c=0;c<nW;c++){
 const bx0=ox+c*bHt*sc;
-const yEnd=oy+Math.min(nL*bLen*sc,pxL);
+const yEnd=oy+Math.min(_G.top(nL)*sc,pxL);
 [flapH,flapH+H].forEach(p=>{
 s.push(`<line x1="${bx0+p*sc}" y1="${oy}" x2="${bx0+p*sc}" y2="${yEnd}" stroke="${CLR.cut}" stroke-width="1.4" stroke-dasharray="6,3" opacity="0.85"/>`);
 });
 }
 }
 if(wasteL>0.1){
-const wx=ox, wy=oy+nL*bLen*sc, ww=Math.min(nW*bHt*sc+(wasteW>0.1?wasteW*sc:0),pxW), wh=wasteL*sc;
+const wx=ox, wy=oy+_G.top(nL)*sc, ww=Math.min(nW*bHt*sc+(wasteW>0.1?wasteW*sc:0),pxW), wh=wasteL*sc;
 const hid=hatchDefs(s);
 s.push(`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#${hid})" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,3"/>`);
 }
@@ -11205,8 +11405,8 @@ bigDimH(s,ox,ox+pxW,ay0,`عرض شیت = ${sW} سانت`);
 bigDimV(s,axL,oy,oy+pxL,`طول شیت = ${sL} سانت ← جهت ورود به دستگاه`);
 }
 if(withArrows&&nL>0&&nW>0) addBlankArrows(s,{k:2,fs:20,ox,oy,pxA:pxW,pxB:pxL,
- hCol:'#dc2626',hFirst:bHt*sc,hVal:bHt, vCol:'#2563eb',vFirst:bLen*sc,vVal:bLen,
- wVval:wasteL,wVy1:oy+nL*bLen*sc,wVy2:oy+pxL,
+ hCol:'#dc2626',hFirst:bHt*sc,hVal:bHt, vCol:'#2563eb',vFirst:_G.len(0)*sc,vVal:_G.len(0),
+ wVval:wasteL,wVy1:oy+_G.top(nL)*sc,wVy2:oy+pxL,
  wHval:wasteW,wHx1:ox+nW*bHt*sc,wHx2:ox+pxW});
 if(nL>0&&nW>0){
 const rxC=ox+pxW+55+80;
@@ -11216,38 +11416,39 @@ var _cp=[];
 s.push(`<text x="${rxC}" y="${rulerTop-16}" text-anchor="middle" font-size="10" font-weight="800" fill="#111">خط برش</text>`);
 s.push(`<line x1="${rxC}" y1="${rulerTop}" x2="${rxC}" y2="${rulerTop+rulerH}" stroke="#111" stroke-width="3.5"/>`);
 for(let r=0;r<=nL;r++){
-if(_kS()&&r>1) continue;
-const yp=rulerTop+r*bLen*sc;
+if((_kS()&&!_mixOn)&&r>1) continue;
+const yp=rulerTop+_G.top(r)*sc;
 if(yp>rulerTop+rulerH+1) break;
 s.push(`<line x1="${rxC-18}" y1="${yp}" x2="${rxC+18}" y2="${yp}" stroke="${CLR.cut}" stroke-width="2.5"/>`);
-_cp.push(r*bLen+gCut());
-if(!_kS()||r<=1) s.push(`<text x="${rxC+22}" y="${yp+4}" font-size="10" font-weight="700" fill="${CLR.cut}">${(r*bLen+gCut()).toFixed(1)}</text>`);
+_cp.push(_G.top(r)+gCut());
+if(!(_kS()&&!_mixOn)||r<=1) s.push(`<text x="${rxC+22}" y="${yp+4}" font-size="10" font-weight="700" fill="${CLR.cut}">${(_G.top(r)+gCut()).toFixed(1)}</text>`);
 }
 for(let r=1;r<=nL;r++){
-if(_kS()) break;
-const y1=rulerTop+(r-1)*bLen*sc, y2=rulerTop+r*bLen*sc;
+if((_kS()&&!_mixOn)) break;
+const y1=rulerTop+_G.top(r-1)*sc, y2=rulerTop+_G.top(r)*sc;
 if(y2>rulerTop+rulerH+1) break;
-s.push(`<text x="${rxC+14}" y="${(y1+y2)/2+4}" text-anchor="start" font-size="10" font-weight="800" fill="#16a34a">${Math.round(bLen*10)/10}</text>`);
+s.push(`<text x="${rxC+14}" y="${(y1+y2)/2+4}" text-anchor="start" font-size="10" font-weight="800" fill="#16a34a">${Math.round(_G.len(r-1)*10)/10}</text>`);
 }
 s.push(`<text x="${rxF}" y="${rulerTop-16}" text-anchor="middle" font-size="10" font-weight="800" fill="#111">خط تا</text>`);
 s.push(`<line x1="${rxF}" y1="${rulerTop}" x2="${rxF}" y2="${rulerTop+rulerH}" stroke="#111" stroke-width="3.5"/>`);
 var _fp=[];
 for(let r=0;r<nL;r++){
-[v1,v2,v3,v4].filter((q,i,a)=>a.indexOf(q)===i).forEach(p=>{
-const pos=r*bLen+p;
+_G.V(r).filter((q,i,a)=>a.indexOf(q)===i).forEach(p=>{
+const pos=_G.top(r)+p;
 const yp=rulerTop+pos*sc;
 if(yp>rulerTop+rulerH+1) return;
-if(_kS()&&_fp.length>=4) return;
+if((_kS()&&!_mixOn)&&_fp.length>=4) return;
 s.push(`<line x1="${rxF-18}" y1="${yp}" x2="${rxF+18}" y2="${yp}" stroke="${CLR.fold}" stroke-width="2.5"/>`);
-if(!_kS()||_fp.length<4) s.push(`<text x="${rxF+22}" y="${yp+4}" font-size="10" font-weight="700" fill="${CLR.fold}">${(pos+gCut()).toFixed(1)}</text>`);
+if(!(_kS()&&!_mixOn)||_fp.length<4) s.push(`<text x="${rxF+22}" y="${yp+4}" font-size="10" font-weight="700" fill="${CLR.fold}">${(pos+gCut()).toFixed(1)}</text>`);
 _fp.push([pos,yp]);
 });
 }
-for(let _i=0;_i<(_kS()?Math.min(_fp.length,4)-1:_fp.length-1);_i++){const _d=Math.round((_fp[_i+1][0]-_fp[_i][0])*10)/10;const _ym=(_fp[_i][1]+_fp[_i+1][1])/2;
+for(let _i=0;_i<((_kS()&&!_mixOn)?Math.min(_fp.length,4)-1:_fp.length-1);_i++){const _d=Math.round((_fp[_i+1][0]-_fp[_i][0])*10)/10;const _ym=(_fp[_i][1]+_fp[_i+1][1])/2;
 s.push(`<text x="${rxF+14}" y="${_ym+4}" text-anchor="start" font-size="10" font-weight="800" fill="#16a34a">${_d}</text>`);}
 {const _cA=[],_fA=[];
-for(let r=0;r<=nL;r++){ if(rulerTop+r*bLen*sc>rulerTop+rulerH+1) break; _cA.push(r*bLen+gCut()); }
-for(let r=0;r<nL;r++){ [v1,v2,v3,v4].filter((q,i,a)=>a.indexOf(q)===i).forEach(p=>{ const pos=r*bLen+p; if(rulerTop+pos*sc>rulerTop+rulerH+1) return; _fA.push(pos+gCut()); }); }
+for(let r=0;r<=nL;r++){ if(rulerTop+_G.top(r)*sc>rulerTop+rulerH+1) break; _cA.push(_G.top(r)+gCut()); }
+for(let r=0;r<nL;r++){ _G.V(r).filter((q,i,a)=>a.indexOf(q)===i).forEach(p=>{ const pos=_G.top(r)+p; if(rulerTop+pos*sc>rulerTop+rulerH+1) return; _fA.push(pos+gCut()); }); }
+if(_mixOn){_cA.mix=true;_fA.mix=true;}
 window.__rl={cut:_cA,fold:_fA};}
 }
 return `<svg class="d" viewBox="0 0 ${SVG_W} ${SVG_H}">${s.join('')}</svg>`;
@@ -11844,6 +12045,8 @@ function toggleKnifeFull(){
 function qkSetGonya(v,rowId){ const n=parseFloat(v); invoiceSettings.qkGonya=isFinite(n)?n:9.7; saveState(); showCalc2Details(rowId); }
 function qkToggleWAdd(rowId){ invoiceSettings.qkWAddOn=!invoiceSettings.qkWAddOn; saveState(); showCalc2Details(rowId); }
 function qkSetWAddMm(v,rowId){ const n=parseFloat(v); invoiceSettings.qkWAddMm=(isFinite(n)&&n>=0)?n:0; saveState(); showCalc2Details(rowId); }
+/* ورودی w به سانتی‌متر (مثلاً 0.3)؛ داخل تنظیمات همان qkWAddMm (میل) ذخیره می‌شود تا داده‌های قبلی خراب نشود */
+function qkSetWAddCm(v,rowId){ const n=parseFloat(String(v).replace(',','.')); invoiceSettings.qkWAddMm=(isFinite(n)&&n>=0)?Math.round(n*100)/10:0; saveState(); showCalc2Details(rowId); }
 /* بلانک هر بخش (کریز/۴ خط/چاک) تمام‌صفحه؛ ✕ پایین سمت راست */
 let _qbRot=false;
 function qkOpenBlank(key){
@@ -11897,7 +12100,7 @@ function qkOpenBlank(key){
   c.addEventListener('touchend',e=>{ if(e.touches.length<2) pinching=false; });
   c.addEventListener('wheel',e=>{ if(e.ctrlKey||e.metaKey){ e.preventDefault(); applyZ(sc*(e.deltaY<0?1.15:1/1.15),true); } },{passive:false});
 }
-window.qkOpenBlank=qkOpenBlank; window.qkSetGonya=qkSetGonya; window.qkToggleWAdd=qkToggleWAdd; window.qkSetWAddMm=qkSetWAddMm;
+window.qkOpenBlank=qkOpenBlank; window.qkSetGonya=qkSetGonya; window.qkToggleWAdd=qkToggleWAdd; window.qkSetWAddMm=qkSetWAddMm; window.qkSetWAddCm=qkSetWAddCm;
 function showCalc2Details(rowId){
   const r=c2FindRes(rowId); if(!r) return;
   const sh=r.sheets&&r.sheets[0];
@@ -11949,14 +12152,14 @@ function showCalc2Details(rowId){
   const _r1=v=>Math.round(v*1000)/1000;
   /* حالت ساده: تعداد نمایش‌داده‌شده دقیقاً برابر تنظیمات است؛ اگر ورق به‌اندازه‌ی کافی بلانک نداشته باشد، الگوی همان بلانک‌ها ادامه داده می‌شود */
   const _pitch=cp=>(cp&&cp.length>1)?(cp[1]-cp[0]):0;
-  const _cutsN=(rawCut,n)=>{ const raw=(rawCut||[]).slice(), pt=_pitch(raw), _gv=qkGonya();
+  const _cutsN=(rawCut,n)=>{ const _mixd=!!(rawCut&&rawCut.mix), raw=(rawCut||[]).slice(), pt=_pitch(raw), _gv=qkGonya();
     let pp=raw.slice(); if(pp.length&&Math.abs(pp[0]-_gv)<0.05) pp.shift();
-    if(!_kS()||n==null) return pp;
+    if(_mixd||!_kS()||n==null) return pp;
     const out=pp.slice(0,n);
     if(pt>0&&out.length&&out.length<n){ while(out.length<n) out.push(_r1(out[out.length-1]+pt)); }
     else if(pt>0&&!out.length&&n>0){ for(let i=1;i<=n;i++) out.push(_r1(raw[0]+i*pt)); }
     return out; };
-  const _foldsN=(rawFold,rawCut,n)=>{ const fo=(rawFold||[]).slice(); if(!_kS()||n==null) return fo;
+  const _foldsN=(rawFold,rawCut,n)=>{ const fo=(rawFold||[]).slice(); if((rawFold&&rawFold.mix)||!_kS()||n==null) return fo;
     const pt=_pitch(rawCut), c0=(rawCut||[])[0];
     if(!(pt>0)) return fo;
     const k=fo.filter(v=>v<c0+pt-0.001).length;      /* خط‌تای هر بلانک: از خود ورق/دوتکه/کامل تشخیص داده می‌شود */
@@ -11995,7 +12198,7 @@ function showCalc2Details(rowId){
   </div>`;
   const inpSt='width:44px;height:24px;margin:0;padding:0 3px;font-size:.8rem;font-weight:700;text-align:center;border:1px solid #d1d5db;border-radius:6px;background:#fff;box-shadow:none';
   m.insertAdjacentHTML('beforeend',`<div dir="ltr" style="position:fixed;left:10px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;gap:4px" title="گونیا (سانتی‌متر) — فقط کریز و ۴ خط"><span style="font-size:1rem;line-height:1">📐</span><input type="number" inputmode="decimal" step="0.1" id="qk-gonya" value="${qkGonya()}" onchange="qkSetGonya(this.value,${rowId})" style="${inpSt}"></div>
-  <div dir="ltr" style="position:fixed;right:58px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;gap:4px" title="افزودن به عرض کارتن (میل) — فقط کریز؛ صفر = بدون افزودن"><b style="font-size:.9rem;color:#6b7280">w</b><input type="number" inputmode="decimal" step="0.5" min="0" id="qk-wadd" value="${WA.mm}" onchange="qkSetWAddMm(this.value,${rowId})" style="${inpSt}"></div>
+  <div dir="ltr" style="position:fixed;right:58px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;gap:4px" title="افزودن به عرض کارتن (سانتی‌متر) — فقط کریز؛ صفر = بدون افزودن"><b style="font-size:.9rem;color:#6b7280">w</b><input type="number" inputmode="decimal" step="0.1" min="0" id="qk-wadd" value="${+(WA.mm/10).toFixed(2)}" onchange="qkSetWAddCm(this.value,${rowId})" style="${inpSt}"></div>
   <button type="button" onclick="document.getElementById('knife-modal').remove()" style="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:3;margin:0;width:auto;min-width:0;padding:8px 14px;font-size:1.8rem;line-height:1;border:none;background:transparent;color:#111;box-shadow:none;cursor:pointer">✕</button>`);
   document.body.appendChild(m);
   const _z=(displaySettings&&displaySettings.zoom?displaySettings.zoom:100)/100;
@@ -12161,54 +12364,68 @@ function prodLineRow(title,color,pos,skipFirst){
     ${gaps.length?`<div dir="ltr" style="font-size:.82rem;font-weight:700;color:#16a34a;text-align:center;line-height:1.7;margin-top:2px">${_seqHtmlC(gaps,'#16a34a')}</div>`:''}
   </div>`;
 }
-function prodTwoPieceLinesHtml(sL,sW,L,W,H,pieceLen,pieceHt,top,nL,nW){
+function prodTwoPieceLinesHtml(sL,sW,L,W,H,pieceLen,pieceHt,top,nL,nW,mix){
   const g=gOff(), gc=gCut(), cutC=(CLR&&CLR.cut)||'#dc2626', foldC=(CLR&&CLR.fold)||'#2563eb';
   /* محور عرض ورق: چاک افقی هر ستون تکه (top و top+H) و برش بین ستون‌ها */
   const wCut=[gc], wFold=[];
   for(let c=0;c<nW;c++){ wCut.push(gc+(c+1)*pieceHt); const b=c*pieceHt; if(top>0.01) wFold.push(g+b+top); wFold.push(g+b+top+H); }
   /* محور طول ورق: خط‌تای عمودی هر تکه (L و L+W) و برش بین ردیف‌ها */
   const lCut=[gc], lFold=[];
-  for(let r=0;r<nL;r++){ lCut.push(gc+(r+1)*pieceLen); const b=r*pieceLen; lFold.push(gc+b+L); lFold.push(gc+b+L+W); }
+  const mA=mix?mix.a:0, mS=mix?mix.single:0;
+  let usedL=0;
+  for(let r=0;r<nL;r++){
+    const isOne=r<mA, len=isOne?mS:pieceLen, b=usedL;
+    lFold.push(gc+b+L); lFold.push(gc+b+L+W);
+    if(isOne){ lFold.push(gc+b+L+W+L); lFold.push(gc+b+L+W+L+W); }   /* بلانک یک‌تکه: چهار خط‌تا L ، L+W ، 2L+W ، 2L+2W */
+    usedL+=len; lCut.push(gc+usedL);
+  }
   return `<div class="sec-lbl">④ نحوه‌ی خط‌ها روی ورق ${_fmtN(sL)} × ${_fmtN(sW)}</div>
 <div style="font-size:.76rem;line-height:1.9;color:var(--tx2);margin-bottom:8px">اعداد از گونیا${(g||gc)?` (اختلاف گونیا: برش و خط‌تا ${gc>0?'+':''}${gc} · چاک ${g>0?'+':''}${g})`:''} حساب شده‌اند. ردیف بالای هر کادر موقعیت خط از لبه، و ردیف سبز فاصله‌ی بین خط‌هاست. <b>ترتیب کار:</b> اول همه‌ی خط‌تاها روی ورق کامل، آخر برش‌ها.</div>
 <div style="font-size:.8rem;font-weight:800;margin:6px 0">الف) در جهت عرض ورق (${_fmtN(sW)} سانت) — ${nW} ستون تکه</div>
 ${prodLineRow('خط تا / چاک (درب بالا و پایین)',foldC,wFold,false)}
 ${prodLineRow('خط برش بین ستون‌ها',cutC,wCut,true)}
-<div style="font-size:.8rem;font-weight:800;margin:10px 0 6px">ب) در جهت طول ورق (${_fmtN(sL)} سانت) — ${nL} ردیف تکه</div>
+<div style="font-size:.8rem;font-weight:800;margin:10px 0 6px">ب) در جهت طول ورق (${_fmtN(sL)} سانت) — ${mix?`${mA} ردیف بلانک یک‌تکه (بالا)${nL-mA>0?` + ${nL-mA} ردیف تکه (پایین)`:''}`:`${nL} ردیف تکه`}</div>
 ${prodLineRow('خط تا روی هر تکه (بین L و W و لپ)',foldC,lFold,false)}
 ${prodLineRow('خط برش بین ردیف‌ها',cutC,lCut,true)}
-<div style="font-size:.74rem;line-height:1.9;color:var(--tx2);margin-top:4px">• خط تای ${_fmtN(L)} (پایان L) و ${_fmtN(L+W)} (پایان W) روی هر تکه: بین L (طول)، W (عرض) و لپ چسب (لپ ${_fmtN(pieceLen-L-W)} سانت آخر هر تکه).<br>• بعد از آخرین برش، حاشیه‌ی باقی‌مانده پرت است (طول ${_fmtN(sL-nL*pieceLen)} · عرض ${_fmtN(sW-nW*pieceHt)} سانت).</div>`;
+<div style="font-size:.74rem;line-height:1.9;color:var(--tx2);margin-top:4px">• خط تای ${_fmtN(L)} (پایان L) و ${_fmtN(L+W)} (پایان W) روی هر تکه: بین L (طول)، W (عرض) و لپ چسب (لپ ${_fmtN(pieceLen-L-W)} سانت آخر هر تکه).<br>${mix?`<br>• ${mA} ردیف اول (بالای ورق) بلانک کامل یک‌تکه به طول ${_fmtN(mS)} است: خط‌تاها روی ${_fmtN(L)} ، ${_fmtN(L+W)} ، ${_fmtN(L+W+L)} و ${_fmtN(L+W+L+W)} سانت از لبه‌ی بلانک و لپ چسب ${_fmtN(pieceLen-L-W)} سانت آخر آن؛ ردیف‌های بعدی تکه‌های دوتکه‌اند (طول ${_fmtN(pieceLen)}).`:''}<br>• بعد از آخرین برش، حاشیه‌ی باقی‌مانده پرت است (طول ${_fmtN(sL-usedL)} · عرض ${_fmtN(sW-nW*pieceHt)} سانت).</div>`;
 }
 function prodRenderTwoPiece(sL,sW,L,W,H,glue,keepView){
   const f1=v=>Math.round(v*10)/10;
   const geo=c2BoxGeom(W,H,_boxType);
   const pieceLen=L+W+glue, pieceHt=geo.ht;
-  const nL=Math.floor(sL/pieceLen+1e-9), nW=rpCols(sW,pieceHt);
-  const per=nL*nW, fits=per>0;
+  const oneLen=2*(L+W)+glue;
+  const nLp=Math.floor(sL/pieceLen+1e-9), nW=rpCols(sW,pieceHt);
+  /* چیدمان ترکیبی (همان قاعدهٔ تب قیمت): بالای ورق چند ردیف بلانک یک‌تکه، پایین ورق ردیف‌های تکه */
+  const plan=(nW>0&&nLp>=0&&oneLen>0)?c2MixPlan(sL,pieceLen,oneLen):null;
+  const mixOn=!!(plan&&plan.a>0&&plan.eq>=nLp);
+  const mA=mixOn?plan.a:0, mB=mixOn?plan.b:nLp, nL=mA+mB;
+  const per=nW*(mixOn?plan.eq:nLp), fits=per>0;   /* تکه‌معادل: بلانک یک‌تکه = ۲ */
   const cartonsPer=per/2;
-  const waste=fits?(1-per*pieceLen*pieceHt/(sL*sW))*100:100;
+  const usedHt=mA*oneLen+mB*pieceLen;
+  const waste=fits?(1-nW*usedHt*pieceHt/(sL*sW))*100:100;
   const qty=Math.round(gv('bQty'))||0;
   /* یک‌تکه هم جا می‌شود؟ (برای مقایسه) */
-  const oneLen=2*(L+W)+glue, oneCnt=Math.floor(sL/oneLen+1e-9)*rpCols(sW,pieceHt);
+  const oneCnt=Math.floor(sL/oneLen+1e-9)*nW;
   let h='<div class="card"><div class="c-body">';
   h+=prodPiecesToggleHtml();
-  h+=`<div style="margin-bottom:10px;font-size:.8rem;font-weight:800;color:var(--brand)">✂️ کارتن دوتکه — هر کارتن از <b>۲ تکه‌ی کاملاً یکسان</b> ساخته می‌شود${_boxType?` · نوع ${_boxType}`:''}</div>`;
+  h+=`<div style="margin-bottom:10px;font-size:.8rem;font-weight:800;color:var(--brand)">${mixOn?`✂️ چیدمان ترکیبی — بالای ورق <b>${mA} ردیف بلانک کامل (یک‌تکه)</b>${mB>0?` و پایین ورق <b>${mB} ردیف تکه (دوتکه)</b>`:' (کل ورق بلانک کامل؛ نیازی به دوتکه نیست)'}`:`✂️ کارتن دوتکه — هر کارتن از <b>۲ تکه‌ی کاملاً یکسان</b> ساخته می‌شود`}${_boxType?` · نوع ${_boxType}`:''}</div>`;
   if(!fits){
     h+=`<div class="alrt">⚠️ از این ورق هیچ تکه‌ای درنمی‌آد. حداقل ورق لازم: <strong>${f1(pieceLen)} × ${f1(pieceHt)} سانت</strong> (طول ورق ≥ ${f1(pieceLen)} و عرض ورق ≥ ${f1(pieceHt)}).</div>`;
   }
   h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.8rem;margin-bottom:12px">`;
   const cell=(a,b,c)=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:9px 11px"><div style="color:var(--tx2);font-size:.7rem">${a}</div><div style="font-weight:800;margin-top:2px;${c||''}">${b}</div></div>`;
   h+=cell('ابعاد هر تکه (طول × عرض)',`${f1(pieceLen)} × ${f1(pieceHt)} سانت`);
-  h+=cell('تعداد تکه‌ی هر کارتن','۲ تکه (یکسان)');
+  h+=cell('تعداد تکه‌ی هر کارتن',mixOn?'یک‌تکه (بالا) یا ۲ تکه (پایین)':'۲ تکه (یکسان)');
   if(fits){
-    h+=cell('تکه از هر ورق',`${per} تکه (${nL} ردیف × ${nW} ستون)`);
+    h+=cell(mixOn?'از هر ورق':'تکه از هر ورق',mixOn?`${mA*nW} کارتن یک‌تکه (${mA} ردیف × ${nW} ستون)${mB>0?` + ${mB*nW} تکه (${mB} ردیف × ${nW} ستون)`:''}`:`${per} تکه (${nL} ردیف × ${nW} ستون)`);
     h+=cell('کارتن از هر ورق',per===1?'هر کارتن ۲ ورق می‌خواهد':(Number.isInteger(cartonsPer)?`${cartonsPer} کارتن`:`${Math.floor(cartonsPer)} کارتن + ۱ تکه‌ی اضافه`),(per===1||!Number.isInteger(cartonsPer))?'color:#b45309':'');
     h+=cell('پرت ورق',`${waste.toFixed(1)}٪`,waste>25?'color:#dc2626':'color:#16a34a');
     h+=cell('لپ چسب',`${glue} سانت — روی هر تکه یک لپ (جمعاً ۲ خط چسب)`);
     if(qty>0){
       const sheets=Math.ceil(2*qty/per), made=Math.floor(sheets*per/2);
       h+=cell(`ورق لازم برای ${qty} کارتن`,`${sheets} ورق`+(made>qty?` (${made-qty} کارتن اضافه)`:''),'color:var(--brand)');
-      h+=cell('تعداد کل تکه',`${2*qty} تکه`);
+      if(mixOn){ const singles=Math.min(qty,sheets*mA*nW), pairs=qty-singles; h+=cell('کارتن یک‌تکه / دوتکه',`${singles} یک‌تکه · ${pairs} دوتکه`); h+=cell('تعداد کل تکه',`${2*pairs} تکه + ${singles} بلانک کامل`); }
+      else h+=cell('تعداد کل تکه',`${2*qty} تکه`);
     }
   }
   h+=`</div>`;
@@ -12217,7 +12434,7 @@ function prodRenderTwoPiece(sL,sW,L,W,H,glue,keepView){
   /* ① برش ورق */
   if(fits){
     h+=`<div class="sec-lbl" style="margin-top:6px">① برش ورق به تکه‌ها</div>
-<div style="max-width:70%;margin:0 auto">${svgSheetCutOnly(sL,sW,pieceLen,pieceHt,0,0,true,0,0,true)}</div>
+<div style="max-width:70%;margin:0 auto">${svgSheetCutOnly(sL,sW,pieceLen,pieceHt,0,0,true,0,0,true,mixOn?{cols:nW,reuseW:0,mix:{a:mA,b:mB,single:oneLen}}:null)}</div>
 <div style="font-size:.74rem;color:var(--tx2);text-align:center;margin:4px 0 12px">عرض تکه (${f1(pieceHt)}) در جهت عرض ورق، طول تکه (${f1(pieceLen)}) در جهت طول ورق</div>`;
   }
   /* ② خط‌تا و چاک هر تکه */
@@ -12227,13 +12444,14 @@ function prodRenderTwoPiece(sL,sW,L,W,H,glue,keepView){
 <b>خط‌تای عمودی (آبی):</b> ${f1(L)} و ${f1(L+W)} سانت از لبه‌ی تکه${gCut()?` — روی متر دستگاه با اختلاف گونیا (${gCut()>0?'+':''}${gCut()}): ${f1(L+gCut())} و ${f1(L+W+gCut())}`:''} · لپ چسب ${glue} سانت بعد از آخرین خط‌تا<br>
 <b>چاک افقی (قرمز):</b> ${geo.top>0.01?`${f1(geo.top)} و `:''}${f1(geo.top+H)} سانت از لبه‌ی بالای تکه${geo.top>0.01?'':' (بدون درب بالا)'}
 </div>`;
-  if(fits) h+=prodTwoPieceLinesHtml(sL,sW,L,W,H,pieceLen,pieceHt,geo.top,nL,nW);
+  if(fits) h+=prodTwoPieceLinesHtml(sL,sW,L,W,H,pieceLen,pieceHt,geo.top,nL,nW,mixOn?{a:mA,b:mB,single:oneLen}:null);
   /* ③ چسب */
   h+=`<div class="sec-lbl">⑤ چسب‌کاری و مونتاژ</div>
 <ol style="font-size:.8rem;line-height:2.1;margin:6px 18px 4px 0;padding-right:18px">
 <li>لپ چسب تکه‌ی ۱ را به ابتدای (لبه‌ی چپ) تکه‌ی ۲ بچسبانید (نقطه‌ی ۱).</li>
 <li>لپ چسب تکه‌ی ۲ را به ابتدای (لبه‌ی چپ) تکه‌ی ۱ بچسبانید (نقطه‌ی ۲).</li>
 <li>هر دو تکه یکسان‌اند؛ به‌ترتیب دور هم می‌چرخند: طول ← عرض ← طول ← عرض.</li>
+${mixOn?`<li>بلانک‌های کامل (ردیف‌های بالای ورق) یک‌تکه‌اند و نیازی به چسباندن تکه‌ی دوم ندارند: فقط لپ چسب همان بلانک را به ابتدای خودش بچسبانید.</li>`:''}
 </ol>
 <div style="font-size:.72rem;color:var(--tx2);margin-top:6px">${gonyaFieldHtml().replace('margin-top:10px','margin-top:8px')}</div>`;
   h+=`</div></div>`;
@@ -12275,6 +12493,8 @@ const bestNL=Math.floor(sL/blankLen), bestNW=rpCols(sW,blankHt);
 const bestCount=bestNL*bestNW;
 const fits=bestCount>0&&(!_three||_pcs3().every(q=>Math.floor(q.sL/q.bLen)*rpCols(q.sW,blankHt)>0));
 window.__lastPieces=_three?_pcs3():[{sL,sW,bLen:blankLen,v1,v2,v3,v4}]; window.__lastBlankHt=blankHt;
+window.__prodMix=null;
+if(_two&&!_three){ const _nWm=rpCols(sW,blankHt), _nLm=Math.floor(sL/blankLen+1e-9), _one=2*(L+W)+glue; const _pl=(_nWm>0&&_one>0)?c2MixPlan(sL,blankLen,_one):null; if(_pl&&_pl.a>0&&_pl.eq>=_nLm) window.__prodMix={a:_pl.a,b:_pl.b,single:_one,piece:blankLen,L,W}; }   /* چیدمان ترکیبی در بلانک‌های تولید */
 let html='';
 if(machine==='m'){
 html+=`<div class="card">
