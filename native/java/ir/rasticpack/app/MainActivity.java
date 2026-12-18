@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CardWidgetPlugin.class);
         registerPlugin(RestikWidgetPlugin.class);
         registerPlugin(RpSmsPlugin.class);
+        registerPlugin(RpLinkPlugin.class);
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }

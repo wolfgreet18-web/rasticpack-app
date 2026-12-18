@@ -25,6 +25,7 @@ recv += '''
 # so SEND_SMS is deliberately NOT requested.
 perm = ''.join(f'\n    <uses-permission android:name="android.permission.{x}" />' for x in
     ['READ_SMS','RECEIVE_SMS','READ_CALL_LOG','READ_CONTACTS','POST_NOTIFICATIONS'])
+perm += '\n    <queries><package android:name="ir.divar" /><intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent></queries>'
 m = m.replace('<application', perm.strip('\n') + '\n    <application', 1)
 assert '</application>' in m
 m = m.replace('</application>', recv + '    </application>', 1)

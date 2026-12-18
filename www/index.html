@@ -2030,6 +2030,7 @@ function divarSaveUrl(v){ invoiceSettings.divarAdUrl=String(v||'').trim(); try{ 
 function openDivar(){
   let u=(invoiceSettings.divarAdUrl||'').trim();
   if(!/^https?:\/\/(www\.)?divar\.ir\//i.test(u)) u=DIVAR_MY_POSTS;
+  try{ const lk=capPlugin('RpLink'); if(lk){ lk.openUrl({url:u,package:'ir.divar'}).catch(e=>alert('دیوار باز نشد: '+((e&&e.message)||e))); return; } }catch(_){}
   try{ if(window.Capacitor&&(!Capacitor.isNativePlatform||Capacitor.isNativePlatform())){ window.location.href=u; return; } }catch(_){}
   window.open(u,'_blank');
 }
