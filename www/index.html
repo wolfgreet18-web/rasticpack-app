@@ -623,13 +623,6 @@ html body main.card>#panel-calc2:has(#calc2-results:not([style*="display: none"]
         <button type="button" id="c2-calc-btn" aria-label="محاسبه" title="محاسبه" onclick="runCalc2()" style="background:var(--brand);border:none;border-radius:var(--r-md);width:28px;height:34px;padding:0;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 6px rgba(185,28,28,.24)"></button>
         <div class="calc2-section-tinted tint-blue" id="c2sec-invoice-all" style="margin-top:0"></div>
       </div>
-      <div id="c2-ai-box" dir="rtl">
-        <div id="c2-ai-log"></div>
-        <div id="c2-ai-row">
-          <input type="text" id="c2-ai-input" autocomplete="off" placeholder="دستور بده؛ مثلاً: برو ببین فرهاد در پیام‌ها چی گفته، قیمتش رو آماده کن" onkeydown="if(event.key==='Enter'){event.preventDefault();aiSend();}" />
-          <button type="button" id="c2-ai-send" aria-label="ارسال دستور" onclick="aiSend()">↑</button>
-        </div>
-      </div>
       <div id="c2-reset-wrap" style="order:101;display:flex;justify-content:flex-end;margin-top:10px">
 <button type="button" aria-label="ریلود" title="پاک کردن همه و شروع از اول" onclick="resetCalc2Cards()" style="background:var(--surf-alt);border:1.5px solid var(--border);border-radius:50%;width:32px;height:32px;padding:0;font-size:1rem;line-height:1;cursor:pointer;color:var(--tx2);display:flex;align-items:center;justify-content:center">↻</button>
       </div>
@@ -975,6 +968,9 @@ html body main.card>#panel-calc2:has(#calc2-results:not([style*="display: none"]
         <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('widget-panel')">
           ویجت
         </button>
+        <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('divar-panel')">
+          📣 دیوار
+        </button>
         <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('net-panel')">
           🌐 اینترنت
         </button>
@@ -1105,6 +1101,10 @@ html body main.card>#panel-calc2:has(#calc2-results:not([style*="display: none"]
           <p style="font-size:.74rem;color:var(--tx2);line-height:1.7;margin:0 0 10px">وقتی مشتری پیامک ابعاد بدهد، اعلان می‌آید؛ ابعاد و تعداد را در برنامه می‌گذارد، قیمت را حساب می‌کند و پیامک پاسخ را با تأیید تو می‌فرستد. هیچ پیامکی بدون تأیید تو نمی‌رود.</p>
           <div id="agent-perm" style="font-size:.78rem;margin-bottom:10px"></div>
           <button type="button" onclick="rpSmsCheck(true)" style="margin:0 0 10px;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">🔄 بررسی پیامک‌های ۳ روز اخیر</button>
+          <label style="display:flex;align-items:center;gap:10px;margin:0 0 10px;cursor:pointer;font-weight:700;font-size:.82rem">
+            <input type="checkbox" id="agent-direct" onchange="agentSet('agentDirect',this.checked)" style="width:20px;height:20px;margin:0;flex:0 0 auto"/>
+            <span>ابعاد پیامک مستقیم در کادرهای قیمت گذاشته شود (بدون پنجره)</span>
+          </label>
           <div class="field full"><label>ترتیب ابعاد در پیامک مشتری</label>
             <select id="agent-order" onchange="agentSet('agentOrder',this.value)"><option value="LWH">طول × عرض × ارتفاع</option><option value="HWL">ارتفاع × عرض × طول</option></select></div>
           <div class="field full"><label>نوع قیمت در پیامک پاسخ</label>
@@ -1294,6 +1294,35 @@ html body main.card>#panel-calc2:has(#calc2-results:not([style*="display: none"]
           <div id="net-time" style="font-size:.78rem;line-height:1.9;margin:10px 0"></div>
           <button type="button" onclick="netTimeSync(true)" style="margin:0 0 10px;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">🕒 همگام‌سازی تاریخ و ساعت با اینترنت</button>
           <p style="font-size:.74rem;color:var(--tx2);line-height:1.7;margin:0">با خاموش‌کردن، برنامه هیچ درخواستی به اینترنت (موبایل یا وای‌فای) نمی‌فرستد و فقط آفلاین کار می‌کند. حالت پیش‌فرض: فعال. این گزینه فقط دسترسی همین برنامه را کنترل می‌کند، نه اینترنت کل گوشی را.</p>
+        </div>
+      </div>
+
+      <div id="divar-panel" style="display:none;margin-top:14px">
+        <div style="padding:12px;border:1.5px solid var(--border);border-radius:var(--r-md)">
+          <div id="divar-auto" style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--border)">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span id="divar-dot" style="width:30px;height:30px;min-width:30px;border-radius:50%;background:#9ca3af;box-shadow:0 0 0 4px #9ca3af40"></span>
+              <div style="min-width:0"><div id="divar-acc-text" style="font-weight:800;font-size:.86rem">بررسی سرویس نردبان خودکار…</div>
+                <div id="divar-acc-sub" style="font-size:.72rem;color:var(--tx2);margin-top:2px"></div></div>
+            </div>
+            <button type="button" id="divar-acc-btn" onclick="divarOpenAccess()" style="display:none;margin:10px 0 0;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">⚙️ باز کردن تنظیمات دسترسی‌پذیری</button>
+            <div class="field full" style="margin-top:10px"><label>مراحل (هر خط یک دکمه‌ی دیوار، به ترتیب)</label>
+              <textarea id="divar-steps" rows="9" onchange="divarStepsSave(this.value)" style="width:100%;box-sizing:border-box;font-size:.8rem;line-height:1.9"></textarea></div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button type="button" id="divar-start" onclick="divarAutoStart()" style="flex:2;padding:13px 8px;font-size:.92rem;font-weight:800;border:none;border-radius:12px;background:#16a34a;color:#fff;cursor:pointer">▶️ شروع نردبان خودکار</button>
+              <button type="button" onclick="divarAutoStop()" style="flex:1;padding:13px 8px;font-size:.85rem;font-weight:800;border:none;border-radius:12px;background:#dc2626;color:#fff;cursor:pointer">⏹ توقف</button>
+            </div>
+            <div id="divar-progress" style="font-size:.78rem;font-weight:700;margin-top:8px;line-height:1.9"></div>
+            <div style="font-size:.7rem;color:var(--tx2);margin-top:4px;line-height:1.8">بعد از آخرین مرحله می‌ایستد؛ پرداخت نهایی را خودت بزن.</div>
+          </div>
+          <button type="button" onclick="openDivar()" style="width:100%;padding:14px 10px;font-size:.95rem;font-weight:800;border:none;border-radius:12px;background:var(--brand);color:#fff;cursor:pointer">📣 فقط باز کردن دیوار (آگهی من)</button>
+          <div class="field full" style="margin-top:12px"><label>لینک آگهی من (اختیاری، مستقیم صفحه‌ی خود آگهی باز شود)</label>
+            <input type="text" id="divar-ad-url" inputmode="url" dir="ltr" placeholder="https://divar.ir/v/..." onchange="divarSaveUrl(this.value)" style="text-align:left"/></div>
+          <div style="font-size:.78rem;line-height:2;margin:10px 0 4px;font-weight:800">مراحل بعد از باز شدن:</div>
+          <ol style="font-size:.76rem;line-height:2;margin:0;padding-right:18px;color:var(--tx2)">
+            <li>روی آگهی خودت بزن</li><li>افزایش بازدید آگهی</li><li>نردبان</li><li>تکمیل خرید</li><li>پرداخت آنلاین بازاری</li><li>پرداخت ← کیف پول</li><li>پرداخت آخر را خودت بزن ✅</li>
+          </ol>
+          <p style="font-size:.72rem;color:var(--tx2);line-height:1.8;margin:10px 0 0">این دکمه دیوار را مستقیم روی «آگهی‌های من» باز می‌کند (سه مرحله‌ی اول: دیوار من ← مدیریت آگهی‌ها ← آگهی من حذف می‌شود). لمس خودکار دکمه‌های داخل دیوار فقط وقتی کار می‌کند که APK با «سرویس نردبان خودکار» ساخته شده و دسترسی‌پذیری گوشی برایش روشن باشد (راهنما: README داخل پکیج divar-auto-android).</p>
         </div>
       </div>
 
@@ -1960,6 +1989,51 @@ function netTimeRender(msg){
   if(navigator.sendBeacon){ const sb=navigator.sendBeacon.bind(navigator); navigator.sendBeacon=function(u,d){ if(!allowed()&&external(u)) return false; return sb(u,d); }; }
   window.netAllowed=allowed;
 })();
+
+/* میان‌بر دیوار: صفحه‌ی «آگهی‌های من» (یا لینک آگهی ذخیره‌شده) را باز می‌کند؛ اگر برنامه‌ی دیوار نصب باشد خودش باز می‌شود */
+
+/* نردبان خودکار دیوار: از طریق سرویس دسترسی‌پذیری داخل APK (پلاگین DivarAuto). مراحل قابل ویرایش‌اند؛ پرداخت نهایی با کاربر است. */
+const DIVAR_STEPS_DEFAULT=['دیوار من','مدیریت آگهی‌ها','آگهی من','افزایش بازدید آگهی','نردبان','تکمیل خرید','پرداخت آنلاین بازاری','پرداخت','کیف پول'];
+const divarPlugin=()=>capPlugin('DivarAuto');
+const divarSteps=()=>{ const a=invoiceSettings.divarSteps; return (Array.isArray(a)&&a.length)?a:DIVAR_STEPS_DEFAULT.slice(); };
+function divarStepsSave(v){ invoiceSettings.divarSteps=String(v||'').split('\n').map(x=>x.trim()).filter(Boolean); try{ saveState(); }catch(_){} }
+let _divarTimer=null;
+async function divarAutoRefresh(){
+  const dot=document.getElementById('divar-dot'), tx=document.getElementById('divar-acc-text'), sub=document.getElementById('divar-acc-sub'), btn=document.getElementById('divar-acc-btn'), pr=document.getElementById('divar-progress'), st=document.getElementById('divar-start');
+  if(!dot||!tx) return;
+  const set=(c,t,sb)=>{ dot.style.background=c; dot.style.boxShadow='0 0 0 4px '+c+'40'; tx.textContent=t; tx.style.color=c; if(sub) sub.textContent=sb||''; };
+  const ta=document.getElementById('divar-steps'); if(ta&&document.activeElement!==ta&&!ta.dataset.init){ ta.value=divarSteps().join('\n'); ta.dataset.init='1'; }
+  const p=divarPlugin();
+  if(!p){ set('#9ca3af','⚪ این نسخه سرویس نردبان خودکار ندارد','فقط در APK ساخته‌شده با پلاگین DivarAuto کار می‌کند؛ فعلاً دکمه‌ی «فقط باز کردن دیوار» را بزن.'); if(btn) btn.style.display='none'; if(st) st.disabled=true, st.style.opacity='.5'; return; }
+  if(st){ st.disabled=false; st.style.opacity='1'; }
+  try{
+    const r=await p.status();
+    if(!r.installed) set('#dc2626','🔴 برنامه‌ی دیوار روی گوشی نصب نیست','');
+    else if(!r.enabled) set('#dc2626','🔴 دسترسی‌پذیری روشن نیست','در تنظیمات گوشی «کمک‌دست نردبان دیوار» را روشن کن.');
+    else set('#16a34a','🟢 آماده','سرویس نردبان خودکار فعال است.');
+    if(btn) btn.style.display=(r.installed&&!r.enabled)?'block':'none';
+    if(pr) pr.textContent=(r.running||/^[✅❌]/.test(r.message||''))?((r.running?'⏳ ':'')+(r.message||'')+(r.running&&r.total?`  (${r.step}/${r.total})`:'')):'';
+  }catch(e){ set('#dc2626','🔴 پاسخی از سرویس نیامد',String((e&&e.message)||e)); }
+}
+async function divarOpenAccess(){ try{ await divarPlugin().openAccessibilitySettings(); }catch(e){ alert('باز نشد: '+((e&&e.message)||e)); } }
+async function divarAutoStart(){
+  const p=divarPlugin(); if(!p){ alert('این نسخه‌ی برنامه سرویس نردبان خودکار ندارد. فقط دکمه‌ی «فقط باز کردن دیوار» کار می‌کند.'); return; }
+  const ta=document.getElementById('divar-steps'); if(ta) divarStepsSave(ta.value);
+  try{ await p.start({steps:divarSteps(),timeoutMs:15000}); }
+  catch(e){ const m=String((e&&e.message)||e); alert(m.includes('ACCESSIBILITY_OFF')?'اول دسترسی‌پذیری «کمک‌دست نردبان دیوار» را در تنظیمات گوشی روشن کن.':m.includes('DIVAR_NOT_INSTALLED')?'برنامه‌ی دیوار روی گوشی نصب نیست.':'شروع نشد: '+m); }
+  divarAutoRefresh();
+}
+async function divarAutoStop(){ try{ await divarPlugin()?.stop(); }catch(_){} divarAutoRefresh(); }
+setInterval(()=>{ const pn=document.getElementById('divar-panel'); if(pn&&pn.style.display!=='none'&&!document.hidden) divarAutoRefresh(); },1200);
+const DIVAR_MY_POSTS='https://divar.ir/my-divar/my-posts';
+function divarSaveUrl(v){ invoiceSettings.divarAdUrl=String(v||'').trim(); try{ saveState(); }catch(_){} }
+function openDivar(){
+  let u=(invoiceSettings.divarAdUrl||'').trim();
+  if(!/^https?:\/\/(www\.)?divar\.ir\//i.test(u)) u=DIVAR_MY_POSTS;
+  try{ if(window.Capacitor&&(!Capacitor.isNativePlatform||Capacitor.isNativePlatform())){ window.location.href=u; return; } }catch(_){}
+  window.open(u,'_blank');
+}
+window.addEventListener('load',()=>{ const e=document.getElementById('divar-ad-url'); if(e) e.value=invoiceSettings.divarAdUrl||''; });
 function setNetAllowed(on){ invoiceSettings.netAllowed=!!on; try{ saveState(); }catch(_){} renderNetPanel(); if(on) netTimeSync(false); }
 function renderNetPanel(){
   const on=(typeof netAllowed==='function')?netAllowed():true;
@@ -2000,7 +2074,7 @@ window.addEventListener('online',()=>{ try{ netCheck(false); }catch(_){} });
 window.addEventListener('offline',()=>{ try{ netCheck(false); }catch(_){} });
 setInterval(()=>{ const pn=$('net-panel'); if(pn&&pn.style.display!=='none'&&!document.hidden) netCheck(false); },8000);
 window.addEventListener('load',()=>{ try{ renderNetPanel(); }catch(_){} });
-const SETTINGS_PANEL_IDS=['opt-panel','widget-panel','widths-panel','pm-panel','sw-panel','profit-panel','chk-panel','glue-off-panel','round-panel','lock-panel','agent-panel','tasks-panel','knife-panel','wp-panel','status-panel','sms-panel','invset-panel','drivers-panel','display-panel','backup-panel','ocrp-panel','net-panel'];
+const SETTINGS_PANEL_IDS=['opt-panel','widget-panel','widths-panel','pm-panel','sw-panel','profit-panel','chk-panel','glue-off-panel','round-panel','lock-panel','agent-panel','tasks-panel','knife-panel','wp-panel','status-panel','sms-panel','invset-panel','drivers-panel','display-panel','backup-panel','ocrp-panel','net-panel','divar-panel'];
 
 const toggleSection = id => {
   const el=$(id); if(!el) return;
@@ -2023,6 +2097,7 @@ const toggleSection = id => {
   if(opening&&id==='widget-panel') applyWidgetUI();
   if(opening&&id==='drivers-panel') renderDriversList();
   if(opening&&id==='net-panel') renderNetPanel();
+  if(opening&&id==='divar-panel'){ const e=document.getElementById('divar-ad-url'); if(e) e.value=invoiceSettings.divarAdUrl||''; const t=document.getElementById('divar-steps'); if(t) delete t.dataset.init; divarAutoRefresh(); }
   if(opening&&id==='agent-panel'&&typeof renderAgentPanel==='function') renderAgentPanel();
   if(opening&&id==='tasks-panel'&&typeof rpTkRender==='function') rpTkRender();
   if(opening&&id==='lock-panel'&&typeof rpLockRender==='function') rpLockRender();
@@ -6511,6 +6586,7 @@ function agentSet(k,v){
 async function renderAgentPanel(){
   const g=id=>document.getElementById(id);
   if(g('agent-on')) g('agent-on').checked=agentOn();
+  if(g('agent-direct')) g('agent-direct').checked=agentDirect();
   if(g('agent-order')) g('agent-order').value=agentOrder();
   if(g('agent-mode')) g('agent-mode').value=agentMode();
   if(g('agent-send')) g('agent-send').value=agentSend();
@@ -6716,6 +6792,37 @@ function rpSmsReplyUI(item,reply,noSheet){
     }catch(e){ alert('ارسال نشد: '+(e&&e.message||e)); b.disabled=false; b.textContent='✅ تأیید و ارسال'; }
   };
 }
+
+/* ابعاد پیامک مستقیم در کادرهای تب قیمت گذاشته می‌شود (بدون پنجره)؛ فقط یک نوار کوچک با دکمه‌ی «پیامک پاسخ» می‌آید */
+const agentDirect=()=>invoiceSettings.agentDirect!==false;
+function rpPlaceToastClose(){ const t=document.getElementById('rp-place-toast'); if(t) t.remove(); }
+async function rpSmsPlace(item){
+  const parsed=rpSmsParse(item.body);
+  if(agentOrder()==='HWL') parsed.items.forEach(r=>{ const t=r.L; r.L=r.H; r.H=t; });
+  const vals=parsed.items; if(!vals.length){ showIncomingSms(item); return; }
+  try{
+    resetCalc2Cards();
+    for(let i=1;i<vals.length;i++) addCartonRow2();
+    calc2RowIds.forEach((id,i)=>{ const v=vals[i];
+      $('c2-length-'+id).value=v.L; $('c2-width-'+id).value=v.W; $('c2-height-'+id).value=v.H; $('c2-qty-'+id).value=(v.N==null?'':v.N); });
+    try{ const ci=$('c2inv-customer'); if(ci){ const ph=String(rpSmsNorm(item.sender||'')).replace(/\D/g,'').slice(-10); const c=ph&&(customers||[]).find(x=>String(rpSmsNorm(x.phone||'')).replace(/\D/g,'').slice(-10)===ph); ci.value=c?c.name:''; } }catch(_){}
+    runCalc2();
+    try{ const b=document.querySelector(`.tab-btn[onclick*="switchTab('calc2'"]`); switchTab('calc2',b); }catch(_){}
+  }catch(e){ showIncomingSms(item); return; }
+  await rpSmsRemove(item);   /* اعلان پیامک هم برداشته می‌شود و دوباره نمی‌آید */
+  rpPlaceToastClose();
+  const t=document.createElement('div'); t.id='rp-place-toast';
+  t.style.cssText='position:fixed;left:10px;right:10px;bottom:74px;z-index:99990;background:var(--surf-alt,#fff);border:1.5px solid var(--border);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.22);padding:10px 12px;font-size:.8rem;line-height:1.8;direction:rtl';
+  const sum=vals.map(v=>`${v.L}×${v.W}×${v.H}${v.N!=null?' × '+v.N:''}`).join('، ');
+  const miss=vals.some(v=>v.N==null);
+  t.innerHTML=`<div style="font-weight:800">📨 ابعاد پیامک ${rpSmsEsc(item.sender||'')} گذاشته شد</div><div>${rpSmsEsc(sum)}${miss?'<div style="color:var(--danger)">⚠️ تعداد مشخص نبود؛ خودت بزن.</div>':''}</div><div style="margin-top:6px;display:flex;gap:8px"></div>`;
+  const row=t.lastChild;
+  const mk=(txt,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=txt; b.style.cssText='flex:1;padding:7px;font-size:.78rem;font-weight:700;border:1.5px solid var(--border);border-radius:9px;background:#fff;cursor:pointer'; b.onclick=fn; row.appendChild(b); };
+  if(!miss) mk('📩 پیامک پاسخ',()=>{ rpPlaceToastClose(); rpSmsCalc(item,vals); });
+  mk('پنجره‌ی پیامک',()=>{ rpPlaceToastClose(); showIncomingSms(item); });
+  mk('✕',()=>rpPlaceToastClose());
+  document.body.appendChild(t);
+}
 async function rpSmsCheck(force){
   if(rpSmsBusy){ if(force) alert('یک پنجره‌ی پیامک باز است؛ اول آن را ببند و دوباره بزن.'); return; }
   if(!agentOn()){ if(force) alert('ایجنت خاموش است. تیک «ایجنت پیامک» را روشن کن.'); return; }
@@ -6735,7 +6842,7 @@ async function rpSmsCheck(force){
     const hasDigits=x=>(rpSmsNorm(x.body).match(/\d+/g)||[]).length>=3 || /کارتن|ابعاد|ورق/.test(String(x.body||''));
     const it=list.find(x=>(force||!rpSmsSeen.has(x.id))&&!done.has(rpKey(x))&&hasDigits(x)&&rpSmsParse(x.body).items.length>0);
     list.forEach(x=>{ if(!rpSmsParse(x.body).items.length) rpSmsSeen.add(x.id); });
-    if(it){ rpSmsSeen.add(it.id); showIncomingSms(it); }
+    if(it){ rpSmsSeen.add(it.id); if(agentDirect()) rpSmsPlace(it); else showIncomingSms(it); }
     else if(force){
       if(errs.length&&!list.length) alert('خواندن پیامک ممکن نشد:\n'+errs.join('\n')+'\n\nمجوز پیامک را در همین بخش چک کن؛ اگر خطا «not implemented» است، APK بدون پلاگین RpSms ساخته شده.');
       else{
@@ -6781,202 +6888,6 @@ function aiBridgeApply(){
   showIncomingSms({id:'test_ai_'+Date.now(),sender:'',body,time:Date.now()});
 }
 
-/* ══ دستیار دستوری (زیر خط محاسبه): دستور فارسی ← پیدا کردن مشتری ← خواندن پیامک‌ها ← استخراج ابعاد ← قیمت در کادرهای محاسبه.
-   بدون API: موتور قاعده‌محور داخل برنامه؛ به همان تشخیص ایجنت (rpSmsParse) و محاسبه‌ی تب قیمت وصل است. ══ */
-(function(){ const st=document.createElement('style'); st.textContent=`
-#c2-ai-box{order:9990;margin:10px 0 4px;border:1.5px solid var(--border);border-radius:16px;background:var(--surf-alt,#fff);padding:8px;display:flex;flex-direction:column;gap:6px}
-#c2-ai-log{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-#c2-ai-log:empty{display:none}
-#c2-ai-log .ai-b{max-width:92%;padding:7px 10px;border-radius:12px;font-size:.8rem;line-height:1.8;word-break:break-word;white-space:pre-wrap}
-#c2-ai-log .ai-u{align-self:flex-start;background:var(--brand,#b91c1c);color:#fff}
-#c2-ai-log .ai-a{align-self:flex-end;background:#fff;border:1px solid var(--border);color:var(--tx)}
-#c2-ai-log .ai-a button{margin:4px 3px 0 0;padding:5px 10px;font-size:.74rem;font-weight:700;border:1.5px solid var(--border);border-radius:9px;background:var(--surf-alt,#f6f1e7);cursor:pointer}
-#c2-ai-row{display:flex;gap:6px;align-items:center}
-#c2-ai-input{flex:1;min-width:0;height:38px;border:1.5px solid var(--border);border-radius:19px;padding:0 14px;font-size:.82rem;background:#fff}
-#c2-ai-send{flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:none;background:var(--brand,#b91c1c);color:#fff;font-size:1.2rem;font-weight:800;line-height:1;cursor:pointer;padding:0;margin:0}
-`; document.head.appendChild(st); })();
-const aiNorm=t=>rpSmsNorm(String(t||'')).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200f\u200e]/g,' ').replace(/\s+/g,' ').trim();
-const aiLast10=x=>String(rpSmsNorm(x||'')).replace(/\D/g,'').slice(-10);
-let _aiBtns=[];
-function aiAdd(role,html,btns){
-  const log=document.getElementById('c2-ai-log'); if(!log) return;
-  const d=document.createElement('div'); d.className='ai-b '+(role==='u'?'ai-u':'ai-a'); d.innerHTML=html;
-  (btns||[]).forEach(b=>{ const k=_aiBtns.push(b.fn)-1; const e=document.createElement('button'); e.type='button'; e.textContent=b.label; e.onclick=()=>_aiBtns[k](); d.appendChild(e); });
-  log.appendChild(d); while(log.children.length>24) log.removeChild(log.firstChild); log.scrollTop=log.scrollHeight;
-}
-const aiEsc=t=>escapeHtml(String(t==null?'':t));
-function aiFindCustomer(n){
-  const q=n.toLowerCase(); let best=null,score=0;
-  (customers||[]).forEach(c=>{
-    const nm=aiNorm(c.name||'').toLowerCase(), co=aiNorm(c.company||'').toLowerCase(); if(!nm&&!co) return;
-    let sc=0; if(nm&&q.includes(nm)) sc=nm.length+10;
-    else nm.split(' ').filter(w=>w.length>=3).forEach(w=>{ if(q.includes(w)) sc=Math.max(sc,w.length); });
-    if(!sc&&co&&q.includes(co)) sc=co.length;
-    if(sc>score){ score=sc; best=c; }
-  });
-  return best;
-}
-function aiGuessName(n){
-  let m=/(?:ببین|چک\s*کن|بخون|ببینم|بررسی\s*کن|بگیر)\s+(?:آقای|اقای|خانم|اقا|دکتر|مهندس|حاج\s*آقا|حاج)?\s*([\u0600-\u06FF]{2,}(?:\s[\u0600-\u06FF]{2,})?)\s+(?:در|توی|تو|از|چی|چه)/.exec(n);
-  if(!m) m=/(?:آقای|اقای|خانم|مهندس|دکتر)\s+([\u0600-\u06FF]{2,}(?:\s[\u0600-\u06FF]{2,})?)/.exec(n);
-  if(!m) m=/پیام(?:ک)?(?:\s?ها|‌ها)?(?:ی)?\s+([\u0600-\u06FF]{2,})/.exec(n);
-  const bad=new Set(['در','توی','تو','پیام','پیامک','پیامها','ها','های','مشتری','آخرین','امروز','دیروز','چی','چه','همه','رو','را','ببین','نشونم','نشان','بده','بدی','کن','لیست','هفته','اخیر','جدید','جدیدا','قدیمی']);
-  const w=m&&m[1].split(' ').filter(x=>!bad.has(x)).join(' '); return w||'';
-}
-async function aiReadMessages(sinceMs){
-  const p=capPlugin('RpSms'); if(!p) return {noPlugin:true,list:[]};
-  let list=[];
-  try{ const r=await p.getPending(); list=list.concat((r&&r.items)||[]); }catch(_){}
-  try{ const r=await p.readInbox({since:sinceMs,limit:400}); list=list.concat((r&&r.items)||[]); }catch(e){ if(!list.length) return {err:(e&&e.message)||String(e),list:[]}; }
-  const seen=new Set(); list=list.filter(x=>{ const k=x.id+'|'+x.time; if(seen.has(k)) return false; seen.add(k); return true; });
-  list.sort((a,b)=>b.time-a.time); return {list};
-}
-
-/* ── تماس‌ها و پیش‌نویس پیامک (ارسال فقط با خود کاربر در برنامه‌ی پیامک گوشی) ── */
-async function aiReadCalls(sinceMs){
-  const p=capPlugin('RpSms'); if(!p) return {noPlugin:true,list:[]};
-  try{ const r=await p.readCalls({since:sinceMs,limit:300}); const list=(r&&r.items)||[]; list.sort((a,b)=>b.time-a.time); return {list}; }
-  catch(e){ return {err:(e&&e.message)||String(e),list:[]}; }
-}
-const aiCallType={1:'📥 دریافتی',2:'📤 خروجی',3:'❌ بی‌پاسخ',4:'🎙️ پیام صوتی',5:'🚫 ردشده',6:'⛔ مسدود'};
-function aiSinceOf(n,def){
-  const day=86400000; let since=Date.now()-def*day, txt=def+' روز گذشته';
-  if(/امروز/.test(n)){ const d=new Date(); d.setHours(0,0,0,0); since=d.getTime(); txt='امروز'; }
-  else if(/دیروز/.test(n)){ since=Date.now()-2*day; txt='دیروز و امروز'; }
-  else if(/هفته/.test(n)){ since=Date.now()-7*day; txt='هفته‌ی گذشته'; }
-  return {since,txt};
-}
-async function aiOpenSms(to,text){
-  const p=capPlugin('RpSms');
-  try{ if(p){ await p.sendSms({to,text}); return; } }catch(e){ aiAdd('a','⚠️ باز کردن برنامه‌ی پیامک ممکن نشد: '+aiEsc((e&&e.message)||e)); return; }
-  location.href='sms:'+to+'?body='+encodeURIComponent(text);
-}
-function aiDraftSms(to,text,who){
-  aiAdd('a','✍️ پیش‌نویس پیامک برای '+aiEsc(who||to)+' ('+aiEsc(to)+'):\n«'+aiEsc(text)+'»\nدکمه‌ی زیر برنامه‌ی پیامک را با همین متن باز می‌کند؛ ارسال را خودت می‌زنی.',
-    [{label:'✉️ باز کردن در برنامه‌ی پیامک',fn:()=>aiOpenSms(to,text)}]);
-}
-async function aiCallsCmd(n,cust,guess,phoneIn){
-  const {since,txt}=aiSinceOf(n,30);
-  const r=await aiReadCalls(since);
-  if(r.noPlugin){ aiAdd('a','خواندن تماس‌ها فقط در برنامه‌ی نصب‌شده (APK) ممکن است.'); return; }
-  if(r.err){ aiAdd('a','خواندن تماس‌ها ممکن نشد: '+aiEsc(r.err)+'\nمجوز تماس‌ها را در تنظیمات ← ایجنت بدهید.'); return; }
-  const missedOnly=/بی\s*پاسخ|از\s*دست|نگرفت|جواب\s*ندادم|رد\s*شده/.test(n);
-  let list=r.list;
-  const who=cust?cust.name:(guess||phoneIn||'');
-  if(cust||guess||phoneIn){
-    const phones=new Set(); if(cust&&cust.phone) phones.add(aiLast10(cust.phone)); if(phoneIn) phones.add(aiLast10(phoneIn));
-    const toks=aiNorm(who).toLowerCase().split(' ').filter(w=>w.length>=3);
-    list=list.filter(x=>{ const d=aiLast10(x.number||''); if(d&&phones.has(d)) return true; const nm=aiNorm(x.name||'').toLowerCase(); return !!nm&&toks.some(w=>nm.includes(w)); });
-  }
-  if(missedOnly) list=list.filter(x=>x.type===3||x.type===5);
-  if(!list.length){ aiAdd('a','در '+txt+(who?' از «'+aiEsc(who)+'»':'')+(missedOnly?' تماس بی‌پاسخ':' تماسی')+' پیدا نشد.'); return; }
-  const top=list.slice(0,8);
-  const fmt=x=>{ const d=new Date(x.time); return d.toLocaleDateString('fa-IR-u-nu-latn')+' '+d.toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit'}); };
-  const seen=new Set(), btns=[];
-  top.forEach(x=>{ const d=aiLast10(x.number||''); if(!x.number||seen.has(d)||btns.length>=3) return; seen.add(d);
-    const nm=x.name||x.number; const pre=(x.type===3||x.type===5)?'سلام، تماس شما را دیدم؛ در خدمتم.':'سلام';
-    btns.push({label:'✉️ پیامک به '+nm,fn:()=>aiDraftSms(x.number,pre,nm)}); });
-  aiAdd('a','📞 تماس‌های '+txt+(who?' ('+aiEsc(who)+')':'')+' — '+list.length+' مورد:\n'+top.map((x,i)=>`${i+1}) ${aiEsc(x.name||x.number||'؟')} — ${aiCallType[x.type]||'تماس'} — ${fmt(x)}`+((x.duration>0)?` — ${Math.round(x.duration/60*10)/10} دقیقه`:'')).join('\n'),btns);
-}
-function aiFillCalc(vals,customerName){
-  resetCalc2Cards();
-  for(let i=1;i<vals.length;i++) addCartonRow2();
-  calc2RowIds.forEach((id,i)=>{ const v=vals[i];
-    $('c2-length-'+id).value=v.L; $('c2-width-'+id).value=v.W; $('c2-height-'+id).value=v.H; $('c2-qty-'+id).value=(v.N==null?'':v.N); });
-  if(customerName){ const ci=$('c2inv-customer'); if(ci) ci.value=customerName; }
-  runCalc2();
-}
-function aiSummary(){
-  const res=calc2LastResults||[]; if(!res.length) return 'نتیجه‌ای محاسبه نشد (تعداد یا ابعاد کامل نیست).';
-  return res.map((r,i)=>`${i+1}) ${r.length}×${r.width}×${r.height} — ${formatNum(r.qty)} عدد\n   قیمت واحد: ${formatNum(r.finalPrice)} ریال · جمع: ${formatNum(r.totalPrice)} ریال`+((r.sheets&&r.sheets.length)?'':'\n   ⚠️ ورق مناسب در انبار نیست')).join('\n');
-}
-function aiApplyOrder(items){ return items.map(o=>agentOrder()==='HWL'?{L:o.H,W:o.W,H:o.L,N:o.N}:{L:o.L,W:o.W,H:o.H,N:o.N}); }
-function aiQuote(items,custName,srcItem,srcLabel){
-  const vals=aiApplyOrder(items);
-  aiFillCalc(vals,custName||'');
-  const miss=vals.some(v=>v.N==null);
-  const btns=[];
-  if(srcItem&&vals.every(v=>v.N!=null)) btns.push({label:'📩 پیامک پاسخ',fn:()=>rpSmsCalc(srcItem,vals)});
-  btns.push({label:'🧾 ثبت فاکتور',fn:()=>{
-    const ci=$('c2inv-customer'); if(ci&&!ci.value&&custName) ci.value=custName;
-    if(!ci||!ci.value){ aiAdd('a','مشتری مشخص نیست؛ نام مشتری را در کادر نام بنویسید و دوباره بزنید.'); return; }
-    if(!(calc2LastResults||[]).length){ aiFillCalc(vals,ci.value); }
-    const n0=invoices.length; submitCalc2Invoice();
-    aiAdd('a',invoices.length>n0?'✅ فاکتور برای «'+aiEsc(ci.value)+'» ثبت شد.':'ℹ️ فاکتور ثبت نشد؛ پیام بالای کادر را بررسی کنید (مثلاً موجودی ورق).');
-  }});
-  aiAdd('a',(srcLabel?srcLabel+'\n':'')+aiSummary()+(miss?'\n⚠️ تعداد مشخص نبود؛ کادر ابعاد پر شد، تعداد را خودتان بزنید.':'')+'\n✅ در کادرهای بالا آماده شد.',btns);
-}
-async function aiHandle(raw){
-  const n=aiNorm(raw), low=n.toLowerCase();
-  if(!n) return;
-  if(/^(کمک|راهنما|help|\?)$/.test(n)){ aiAdd('a','می‌توانید بنویسید:\n• برو ببین فرهاد در پیام‌ها چی گفته، قیمتش رو آماده کن\n• آخرین پیام‌ها رو نشونم بده\n• تماس‌های بی‌پاسخ امروز رو نشونم بده\n• تماس‌های فرهاد رو ببین\n• برای فرهاد پیامک بنویس: سفارشتان فردا آماده است\n• قیمت کارتن 40*30*25 تعداد 500\n• کادرها رو پاک کن'); return; }
-  if(/(پاک|خالی|ریست)\s*(کن|کردن)?/.test(n)&&/(کادر|محاسبه|همه)/.test(n)){ resetCalc2Cards(); aiAdd('a','✅ کادرهای محاسبه پاک شد.'); return; }
-  const forMsg=/پیام|پیامک|sms|اس\s*ام\s*اس/i.test(n);
-  const parsedDirect=rpSmsParse(n).items;
-  const cust=aiFindCustomer(n), phoneIn=(n.match(/09\d{9}/)||[])[0]||'';
-  const guess=cust?'':aiGuessName(n);
-  /* ۰) پیش‌نویس پیامک: «برای فرهاد پیامک بنویس: ...» ← برنامه‌ی پیامک باز می‌شود، ارسال با خودت */
-  if(/(?:پیام(?:ک)?|اس\s*ام\s*اس)\s*(?:بده|بفرست|بنویس|بزن|آماده\s*کن)|(?:بنویس|بفرست)\s+(?:برای|به)|پیش\s*نویس/.test(n)){
-    const to=phoneIn?phoneIn:(cust&&cust.phone?rpTkPhone(cust.phone):'');
-    const who=cust?cust.name:(guess||phoneIn||'');
-    if(!to){ aiAdd('a',cust?('برای «'+aiEsc(cust.name)+'» شماره ثبت نشده؛ شماره را در دستور بنویسید.'):'گیرنده مشخص نیست؛ نام مشتری ثبت‌شده یا شماره را بنویسید.\nمثلاً: «برای فرهاد پیامک بنویس: سفارشتان فردا آماده است»'); return; }
-    const mt=/[:：]\s*([\s\S]+)$/.exec(raw)||/\sکه\s+([\s\S]+)$/.exec(raw);
-    const text=mt?mt[1].trim():'';
-    if(!text){ aiAdd('a','متن پیامک را بعد از «:» بنویسید.\nمثلاً: «برای '+aiEsc(who||to)+' پیامک بنویس: سفارشتان فردا آماده است»'); return; }
-    aiDraftSms(to,text,who); return;
-  }
-  /* ۰.۵) تماس‌ها */
-  if(/تماس|زنگ|مکالمه/.test(n)&&!parsedDirect.length){ await aiCallsCmd(n,cust,guess,phoneIn); return; }
-  /* ۱) ابعاد مستقیم در همین دستور (و ربطی به خواندن پیام ندارد) */
-  if(parsedDirect.length&&!(forMsg&&(cust||guess||phoneIn))){
-    const fakeItem={id:'test_ai_'+Date.now(),sender:'',body:n,time:Date.now()};
-    aiQuote(parsedDirect,cust?cust.name:'',fakeItem,'🔎 ابعاد از متن دستور خوانده شد.'); return;
-  }
-  /* ۲) لیست آخرین پیام‌ها */
-  const day=86400000; let since=Date.now()-30*day, sinceTxt='۳۰ روز گذشته';
-  if(/امروز/.test(n)){ const d=new Date(); d.setHours(0,0,0,0); since=d.getTime(); sinceTxt='امروز'; }
-  else if(/دیروز/.test(n)){ since=Date.now()-2*day; sinceTxt='دیروز و امروز'; }
-  else if(/هفته/.test(n)){ since=Date.now()-7*day; sinceTxt='هفته‌ی گذشته'; }
-  if(!(cust||guess||phoneIn)&&/(آخرین|لیست|نشون|نشان|نمایش)/.test(n)&&forMsg){
-    const r=await aiReadMessages(since); if(r.noPlugin){ aiAdd('a','خواندن پیامک فقط در برنامه‌ی نصب‌شده (APK) ممکن است. متن پیامک را همین‌جا بچسبانید یا ابعاد را در دستور بنویسید.'); return; }
-    if(r.err){ aiAdd('a','خواندن پیامک ممکن نشد: '+aiEsc(r.err)); return; }
-    const withDims=r.list.map(x=>({x,it:rpSmsParse(x.body).items})).filter(o=>o.it.length).slice(0,5);
-    if(!withDims.length){ aiAdd('a','در '+sinceTxt+' پیامی با ابعاد کارتن پیدا نشد.'); return; }
-    aiAdd('a',withDims.map((o,i)=>`${i+1}) ${aiEsc(o.x.name||o.x.sender||'؟')} — ${new Date(o.x.time).toLocaleDateString('fa-IR-u-nu-latn')}\n   `+o.it.map(t=>`${t.L}×${t.W}×${t.H}${t.N!=null?' × '+t.N:''}`).join('، ')).join('\n'),
-      withDims.map((o,i)=>({label:'محاسبه '+(i+1),fn:()=>aiQuote(o.it,'',o.x,'📨 پیام '+(o.x.sender||'')+':')})));
-    return;
-  }
-  /* ۳) پیام‌های یک مشتری مشخص */
-  if(cust||guess||phoneIn||forMsg){
-    const name=cust?cust.name:guess;
-    if(!cust&&!guess&&!phoneIn){ aiAdd('a','نام مشتری یا شماره را هم بنویسید؛ مثلاً: «پیام‌های فرهاد رو ببین».'); return; }
-    const r=await aiReadMessages(since);
-    if(r.noPlugin){ aiAdd('a','خواندن پیامک فقط در برنامه‌ی نصب‌شده (APK) ممکن است.\nمتن پیام '+aiEsc(name||phoneIn)+' را همین‌جا بچسبانید تا ابعادش را حساب کنم.'); return; }
-    if(r.err){ aiAdd('a','خواندن پیامک ممکن نشد: '+aiEsc(r.err)+'\nمجوز پیامک را در تنظیمات ← ایجنت چک کنید.'); return; }
-    const phones=new Set(); if(cust&&cust.phone) phones.add(aiLast10(cust.phone)); if(phoneIn) phones.add(aiLast10(phoneIn));
-    const nameTokens=aiNorm(name||'').toLowerCase().split(' ').filter(w=>w.length>=3);
-    const mine=r.list.filter(x=>{
-      const sd=aiLast10(x.sender||''); if(sd&&phones.has(sd)) return true;
-      const sl=aiNorm((x.name||'')+' '+(x.sender||'')).toLowerCase(), bd=aiNorm(x.body||'').toLowerCase();
-      return nameTokens.some(w=>sl.includes(w)||bd.includes(w));
-    });
-    if(!mine.length){
-      aiAdd('a',`در ${sinceTxt} پیامی از «${aiEsc(name||phoneIn)}» پیدا نشد.`+((!cust&&!phoneIn)?'\nاین نام در لیست مشتریان نیست؛ شماره‌اش را بنویسید یا اول در تب مشتری ثبت کنید.':'')); return;
-    }
-    const cands=mine.map(x=>({x,it:rpSmsParse(x.body).items})).filter(o=>o.it.length);
-    if(!cands.length){ aiAdd('a',`${mine.length} پیام از «${aiEsc(name||phoneIn)}» بود ولی ابعاد کارتنی در آن‌ها پیدا نشد.\nآخرین پیام: «${aiEsc(String(mine[0].body||'').slice(0,120))}»`); return; }
-    const top=cands[0], dt=new Date(top.x.time).toLocaleDateString('fa-IR-u-nu-latn')+' '+faWeekdayOf(new Date(top.x.time));
-    aiQuote(top.it,cust?cust.name:(name||''),top.x,`📨 آخرین پیام ${aiEsc(name||phoneIn)} (${dt}):\n«${aiEsc(String(top.x.body||'').slice(0,140))}»`);
-    if(cands.length>1) aiAdd('a',`ℹ️ ${cands.length-1} پیام قدیمی‌تر دیگر هم با ابعاد بود.`,cands.slice(1,4).map((o,i)=>({label:'پیام '+(i+2),fn:()=>aiQuote(o.it,cust?cust.name:(name||''),o.x,'📨 پیام '+new Date(o.x.time).toLocaleDateString('fa-IR-u-nu-latn')+':')})));
-    return;
-  }
-  aiAdd('a','متوجه نشدم 🤔 «کمک» را بنویسید تا مثال‌ها را ببینید.\nمثلاً: «برو ببین فرهاد در پیام‌ها چی گفته، قیمتش رو آماده کن»');
-}
-async function aiSend(){
-  const inp=document.getElementById('c2-ai-input'); const t=(inp&&inp.value||'').trim(); if(!t) return;
-  inp.value=''; aiAdd('u',aiEsc(t));
-  try{ await aiHandle(t); }catch(e){ aiAdd('a','⚠️ خطا: '+aiEsc((e&&e.message)||e)); }
-}
 function rpSmsResetDone(){ try{ localStorage.removeItem('rpSmsDone'); }catch(_){} rpSmsSeen.clear(); alert('حافظه‌ی پیامک‌های پردازش‌شده پاک شد.'); }
 /* ══ لیست وظایف (شخصی / مشتری / ایجنت) — داخل invoiceSettings.tasks ذخیره می‌شود ══ */
 const rpTk=()=>{ if(!Array.isArray(invoiceSettings.tasks)) invoiceSettings.tasks=[]; return invoiceSettings.tasks; };
