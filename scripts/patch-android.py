@@ -4,6 +4,14 @@ app = 'android/app/src/main'
 shutil.copytree('native/java', f'{app}/java', dirs_exist_ok=True)
 shutil.copytree('native/res', f'{app}/res', dirs_exist_ok=True)
 
+if os.environ.get('RP_DIVAR','0')!='1':
+    for f in [f'{app}/java/ir/rasticpack/app/DivarAutoPlugin.java', f'{app}/java/ir/rasticpack/app/DivarAccessibilityService.java',
+              f'{app}/res/xml/divar_accessibility.xml', f'{app}/res/values/rp_divar_strings.xml']:
+        if os.path.exists(f): os.remove(f)
+    ma = f'{app}/java/ir/rasticpack/app/MainActivity.java'
+    t = open(ma, encoding='utf-8').read().replace('        registerPlugin(DivarAutoPlugin.class);\n', '')
+    open(ma, 'w', encoding='utf-8').write(t)
+
 mp = f'{app}/AndroidManifest.xml'
 m = open(mp, encoding='utf-8').read()
 recv = ''
@@ -33,6 +41,7 @@ recv += '''
 # so SEND_SMS is deliberately NOT requested.
 perm = ''.join(f'\n    <uses-permission android:name="android.permission.{x}" />' for x in
     ['READ_SMS','RECEIVE_SMS','READ_CALL_LOG','READ_CONTACTS','POST_NOTIFICATIONS'])
+perm += '\n    <queries><package android:name="ir.divar" /><intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent></queries>'
 if not SMS_ON: perm = ''
 if perm: m = m.replace('<application', perm.strip('\n') + '\n    <application', 1)
 assert '</application>' in m
