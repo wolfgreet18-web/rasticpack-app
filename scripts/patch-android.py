@@ -18,11 +18,12 @@ recv += '''
         <receiver android:name=".SmsReceiver" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
             <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
         </receiver>'''
-recv += '''
-        <service android:name=".DivarAccessibilityService" android:exported="true" android:label="@string/rp_divar_label" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
-            <meta-data android:name="android.accessibilityservice" android:resource="@xml/divar_accessibility" />
-        </service>'''
+if os.environ.get('RP_DIVAR_SERVICE')=='1':
+    recv += '''
+            <service android:name=".DivarAccessibilityService" android:exported="true" android:label="@string/rp_divar_label" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+                <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+                <meta-data android:name="android.accessibilityservice" android:resource="@xml/divar_accessibility" />
+            </service>'''
 recv += '''
         <activity android:name=".CopyActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 '''
@@ -30,7 +31,6 @@ recv += '''
 # so SEND_SMS is deliberately NOT requested.
 perm = ''.join(f'\n    <uses-permission android:name="android.permission.{x}" />' for x in
     ['READ_SMS','RECEIVE_SMS','READ_CALL_LOG','READ_CONTACTS','POST_NOTIFICATIONS'])
-perm += '\n    <queries><package android:name="ir.divar" /><intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent></queries>'
 m = m.replace('<application', perm.strip('\n') + '\n    <application', 1)
 assert '</application>' in m
 m = m.replace('</application>', recv + '    </application>', 1)

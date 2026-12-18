@@ -1,7 +1,6 @@
 package ir.rasticpack.app;
 
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -22,10 +21,13 @@ public class RpLinkPlugin extends Plugin {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             boolean viaApp = false;
             if (!pkg.isEmpty()) {
-                Intent j = new Intent(i).setPackage(pkg);
-                if (j.resolveActivity(getContext().getPackageManager()) != null) { i = j; viaApp = true; }
+                try {
+                    Intent j = new Intent(i).setPackage(pkg);
+                    getContext().startActivity(j);
+                    viaApp = true;
+                } catch (android.content.ActivityNotFoundException ignored) {}
             }
-            getContext().startActivity(i);
+            if (!viaApp) getContext().startActivity(i);
             JSObject r = new JSObject();
             r.put("viaApp", viaApp);
             call.resolve(r);
