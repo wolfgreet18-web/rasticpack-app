@@ -14,7 +14,9 @@ for cls, label in [('CardWidgetProvider', 'کپی شماره کارت'), ('AddrW
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/{info}" />
         </receiver>'''
-recv += '''
+SMS_ON = os.environ.get('RP_SMS','1')=='1'
+if SMS_ON:
+  recv += '''
         <receiver android:name=".SmsReceiver" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
             <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
         </receiver>'''
@@ -31,7 +33,8 @@ recv += '''
 # so SEND_SMS is deliberately NOT requested.
 perm = ''.join(f'\n    <uses-permission android:name="android.permission.{x}" />' for x in
     ['READ_SMS','RECEIVE_SMS','READ_CALL_LOG','READ_CONTACTS','POST_NOTIFICATIONS'])
-m = m.replace('<application', perm.strip('\n') + '\n    <application', 1)
+if not SMS_ON: perm = ''
+if perm: m = m.replace('<application', perm.strip('\n') + '\n    <application', 1)
 assert '</application>' in m
 m = m.replace('</application>', recv + '    </application>', 1)
 open(mp, 'w', encoding='utf-8').write(m)

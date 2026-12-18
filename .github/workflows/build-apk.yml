@@ -37,6 +37,8 @@ jobs:
           pip install pillow
           python3 scripts/make-icons.py
       - name: Native widgets and label
+        env:
+          RP_SMS: '0'
         run: python3 scripts/patch-android.py
       - run: npx cap sync android
       - name: Fixed signing key + separate app id (so updates install over each other)
@@ -72,6 +74,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v21.apk
-          gh release delete v21 --yes --cleanup-tag || true
-          gh release create v21 rasticpack-v21.apk --title "رستیک پک v21" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v22.apk
+          gh release delete v22 --yes --cleanup-tag || true
+          gh release create v22 rasticpack-v22.apk --title "رستیک پک v22" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
