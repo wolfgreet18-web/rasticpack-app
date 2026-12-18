@@ -44,6 +44,21 @@ jobs:
           mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
           grep -n 'applicationId' android/app/build.gradle
           sed -i 's/applicationId "ir.rasticpack.app"/applicationId "ir.rasticpack.app2"/' android/app/build.gradle
+          python3 - <<'PY'
+          p='android/app/build.gradle'; g=open(p).read()
+          sc='''
+              signingConfigs {
+                  debug {
+                      storeFile file("../../ci/debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          '''
+          assert 'android {' in g
+          g=g.replace('android {','android {'+sc,1); open(p,'w').write(g)
+          PY
           grep -n 'applicationId' android/app/build.gradle
       - name: Build debug APK
         working-directory: android
@@ -57,6 +72,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v17.apk
-          gh release delete v17 --yes --cleanup-tag || true
-          gh release create v17 rasticpack-v17.apk --title "رستیک پک v17" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v18.apk
+          gh release delete v18 --yes --cleanup-tag || true
+          gh release create v18 rasticpack-v18.apk --title "رستیک پک v18" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
