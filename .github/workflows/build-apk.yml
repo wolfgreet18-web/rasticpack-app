@@ -39,6 +39,12 @@ jobs:
       - name: Native widgets and label
         run: python3 scripts/patch-android.py
       - run: npx cap sync android
+      - name: Fixed signing key + separate app id (so updates install over each other)
+        run: |
+          mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
+          grep -n 'applicationId' android/app/build.gradle
+          sed -i 's/applicationId "ir.rasticpack.app"/applicationId "ir.rasticpack.app2"/' android/app/build.gradle
+          grep -n 'applicationId' android/app/build.gradle
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
@@ -51,6 +57,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v15.apk
-          gh release delete v15 --yes --cleanup-tag || true
-          gh release create v15 rasticpack-v15.apk --title "رستیک پک v15" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v16.apk
+          gh release delete v16 --yes --cleanup-tag || true
+          gh release create v16 rasticpack-v16.apk --title "رستیک پک v16" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
