@@ -508,6 +508,13 @@ html body .wrap.prod-app{background:transparent!important}
 html body main.card #calc2-results>.inv-result-card{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 html body main.card #calc2-results>.inv-result-card .inv-card-body,html body main.card #calc2-results>.inv-result-card>*{background:transparent!important;border:none!important;box-shadow:none!important}
 html body main.card>#panel-calc2 #calc2-result-list .calc2-section-tinted:not(#c2sec-invoice-all),html body main.card>#panel-calc2 #calc2-result-list .calc2-section-tinted.tint-green:not(#c2sec-invoice-all),html body main.card>#panel-calc2 #calc2-result-list .calc2-section-tinted.tint-yellow:not(#c2sec-invoice-all){background:transparent!important;border:none!important;box-shadow:none!important}
+/* باز شدن روان بلانک: فقط یک انیمیشن سبک (opacity/transform)، بدون انیمیشن‌های تکراری و محدودسازی بازچینی */
+#calc2-result-list .inv-card-body.open,#calc2-result-list .calc2-section-tinted{animation:none!important}
+#calc2-result-list .calc2-section-tinted{contain:layout style;transform:translateZ(0)}
+#calc2-result-list .inv-card-body{contain:layout style}
+@keyframes c2SoftOpen{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:none}}
+#calc2-result-list .calc2-section-tinted.c2-soft-open{animation:c2SoftOpen .2s cubic-bezier(.2,.7,.2,1)!important}
+#calc2-result-list .inv-result-card{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html.tabs-bottom body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 html.tabs-bottom main.card>.tab-bar{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;max-width:900px;margin:0 auto;z-index:60;border-radius:20px 20px 0 0;border:none;border-top:1.5px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 16px rgba(0,0,0,.10)}
 html.tabs-bottom .tab-btn.active{border-radius:20px 20px 0 0;margin-bottom:0;padding-top:14px;padding-bottom:12px}
@@ -517,6 +524,23 @@ html.tabs-bottom .tab-btn.active{border-radius:20px 20px 0 0;margin-bottom:0;pad
 #calc2-result-list .inv-card-header{transition:none!important}
 #calc2-result-list .inv-card-header,#calc2-result-list .inv-card-header:hover,#calc2-result-list .inv-card-header:active,#calc2-result-list .inv-card-header:focus{background:transparent!important}
 html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top:16px!important}
+/* نوار پایین: دکمه‌ی قرمز محاسبه + خط ثبت فاکتور، زیر کادر ابعاد و بالای تب‌بار */
+#c2-action-bar{order:101;display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;margin-top:8px;margin-bottom:8px}
+html body main.card>#panel-calc2 #c2-action-bar>#c2sec-invoice-all{display:none;flex:1 1 auto;min-width:0;order:0!important;margin:0!important;padding:0!important}
+#c2-action-bar>#c2sec-invoice-all>div:first-child{margin-bottom:0!important}
+#c2-action-bar #c2-sms-opts{margin:10px 0 0!important}
+#c2-action-bar #c2-sms-pick{margin:10px 0 0!important}
+#calc2-results:not([style*="display: none"]):not([style*="display:none"])~#c2-action-bar>#c2sec-invoice-all{display:block!important}
+#calc2-results.c2-enter~#c2-action-bar>#c2sec-invoice-all{animation:c2Rise .6s cubic-bezier(.22,.8,.3,1) .55s both}
+html body main.card>#panel-calc2 #c2-action-bar>#c2-calc-btn{flex:0 0 auto;background:linear-gradient(150deg,#ef4444,#b91c1c)!important;border-radius:14px!important;box-shadow:0 10px 16px -8px rgba(185,28,28,.55),inset 0 1px 0 rgba(255,255,255,.28)!important}
+#panel-calc2 #c2-action-bar button:active{transform:scale(.93)}
+/* اگر کادر ابعاد در بالای صفحه تنظیم شده باشد، این نوار باز هم به پایین صفحه، بالای تب‌بار می‌چسبد */
+#calc2-top-slot:has(#calc2-carton-list)~#c2-action-bar{margin-top:auto}
+/* وقتی نتیجه نمایش داده می‌شود: کادر نتایج پایین می‌آید و به گروه پایین (ابعاد + خط محاسبه) می‌چسبد */
+#panel-calc2>#calc2-top-slot:not(:has(#calc2-carton-list)){flex:1 1 auto}
+#calc2-results:not([style*="display: none"]):not([style*="display:none"])>.inv-result-card{margin-bottom:8px!important}
+html body main.card>#panel-calc2 #calc2-results:not([style*="display: none"]):not([style*="display:none"])~#calc2-bottom-slot .calc2-row{margin-top:8px!important}
+html body main.card>#panel-calc2:has(#calc2-results:not([style*="display: none"]):not([style*="display:none"])) #c2-profit-row{margin-top:0!important}
 </style>
 </head>
 <body>
@@ -529,8 +553,8 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
   <main class="card">
     <nav class="tab-bar" role="tablist">
       <button class="tab-btn active" role="tab" aria-selected="true"  onclick="switchTab('calc2',this)" title="قیمت">💲</button>
-      <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab('cartons',this)" title="کارتن آماده" style="font-size:1.35rem;line-height:1">📦</button>
       <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab('invoices',this)" title="فاکتور">🧾</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab('cartons',this)" title="کارتن آماده" style="font-size:1.35rem;line-height:1">📦</button>
       <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab('customers',this)" title="مشتری">👤</button>
       <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab('inventory',this)" title="ورق"><img src="data:image/webp;base64,UklGRgQQAABXRUJQVlA4WAoAAAAQAAAAdwAAdwAAQUxQSG0BAAABN0GkbRs66tAjIkYk4hHJSUSCxEiSFEmKZWZmTv11XJrprnx+s4j+TwD/l21LM0NtvfXS0ucTF1UV6UCFd2N7qNRLWGcl2A7opFT3sWyUdiOKmTJcBTBRtnkNlfcsl4EizKCnMEdJNRTrNZWqIu4kcFfUu3Ieir1a1EEGlwWsZPOzkbwO3sjw8Ummq7acM7UFlnjpSp77O/0aB09zgJMjiWdLOgJYEsj0VaaRaYydTWkGpgT4mjtqwlaGR4A8X2xJvjSwBabWwM0RQEuGz4BMo5/uqas+HUt3gIqfB2/N3Kp8ODRy4suaiyMFWjhR7DC8LYXXY9tRamAryp4GtSDBVkQTEg1nQrrrUCYk3Y5jROqVIEbkeA6gR6a93DrkW82qRd6PbBpkP86jSYTNDGpEmVqVQNcpVYi1lUyFcCtpEPOptDthD8q5EHmzhAPRF7XF4KKIDR47Xy2xWflsitXLuwVu+y8mGK5IPf43DQBWUDggcA4AALA4AJ0BKngAeAA+MRaIQyIhIRUMzYwgAwSghwAZLZ2L98wPu35M+0DaH7d+mP9z+Y20H+t5J8/foX8wD9Hf8n6UH+O9iP7j+oD+Q/379d/fk9FP/L9QD/ZdQB6AHlyftj8H/7mekZ/////27u+QduP9p/G3z1/EvmH8h/Wf2o3anU4+Qfbn915j97/4b+Xf8T+vewF+Jfx/+8f1P9rv636M+8Myv+tegF64/TP8/9yXoz6jWQB+YPrp/ePAb829gD+a/2/1Tf4//zf5f/M/tV7HfzT+4/9//E/AF/LP59/tv7n/k/2q+az2P/tB7OH7Nf+tppOJcCZi4jwjf3tjCJyplAl3XPlGwGXtSYHIKytAo1t4jyhRo/xqq+W+HIiOeV4BSMIzO5XAXBdkeHqlg+kG5hNjGdHTz5abVTFustoIoWe+7F3nzJqnnXoUf1QpRTZ3/A8Fb7svZ1cyTxlkmlZeTy8xbdo7SN+26dhjhtn84biPSrT/zq+XeXc3Y8ZH/7jbl/AJJ0kczifecTR6AcnEWasaAG4lJVlFCn34w02ythehACy+/9omCl71P85oVX//vLiV4b2QZMaS2Lg/sq0FBc9+BPR7/l2iRCqOyAD+9JMB/90lMlMPMLKikY4Rl7qprpFqw/96PoUsO/VUpD3+UJcfNyvYIXFq/xLCdkD6A3JP27s5Ct218La19vabdlYaKZH34/GjFNCcRswnbMOZEy9xZqGf6RmrKowVRMv9ysjZEvmsB07h5lNMp0X84axb2yEVFfpwMs0ICvBhq+/JoL2fpkhen0tbIdTDwt+OTrurzqIEncevYOq+0n1PhVLjmwuneAQ/hJk/6WSK89mc2RC33URMRZ+oWWM/YLrdLKHg7cXXcD1Gr6umPatiSoKAEQASUuD5ZEtxt/krMBDoj6vBiKTyX7g3SXGZc+y6rQ/Q/UCwW+WltWhFzQf8okbVrqQtujXwJyBm4wCwHYM8HNRM9aL7Dxg/o2W2frQf0wzmkBAFvKG7Va6qj6ywMfQKSSsUpRDJC1/qWmgXf7SwKP6A/CYdXgKoHym6bUkC7iPcpOaL7K4UOxTeUG3L5MhHbZNLxJXORqVdMfeVFHIPtY89+SR6WpaftysqMdhNQCgkdVWZoMxfjm3XvNEDIg6fs1xt2aftccU63H7FfndYG899GPqmxoyYpilNOTpLTYSsXBFe3I9Ffgx/XW4mFHevr+rPQ2CP+sxPQ2XO9WxkqZ9oh+LOhnCNiXbxw/+F5yzEUMSEzAazcPWGa/ur8wWMV6PKbEupxCpXsq5+d3M1bzN0i7fFC7Apzmbr0ucpz6yPkd4gSnaV2+ZEhZIFF+I3JafXvLW4TA9jg4VmQBxhxmk8BSoqp6HaKDZRU/Ph8gp2hHS3rGS5KRj/zMj5sFk9CTy4AvJ1iLQrRakGnWyDzkoplAn1v/11WdPEtxwDP00RufiuFhFep4NFYZT1pPVRieOonGzYVbAzyvfeI0+IbyGJL73xOR7m3H694ZjAn3mN86+Nufgchv/VukNhLuvK+P9KgbEl7u1o1J/5XI1HR92egIBUA6xxMN+sBBe++On98KghAXDXWupRPT2ykSPOh/ydpTH/qX0qy1jmz7fgLG6k6zMThwvt/agHHJ5N6DQnd1VchVO11L/fbxlihLtQcv7O8C1OGVXOIu3T/97JAUf+7S4P6usGEWjS3C80sGnbJ63LHN0UtR2rm5Djjnz7RraP7d0KXHOBX8ocEdS/GkfT2+ceibTX7dTS3WhUZRqJq2O3pcLy8B8zMNBfto+qoscX2CtQdNNYZ0UUt+OkVBQnAF3O1usQNo8yvXfpJMxko5uypVdrvLWeFc059WPc4eeXuSmvhu6z0IePeGGySY9TN/qhwNCFPCWgAGaah1SUeOCG8tIC72/5Oc5mYl0zp87A2sFnuLaSSq5/faTDQeEA9TkZqhknpgcXTAfYgdC2TaLe+xKEaymma3IMdA39KVmldhdnRGfg6vwapAd4hMe6wpqR8TiOHgYoZvR/EtM7gz7LKPzr36Frq9oQXynAbv+6he9+97DB9or49fjRnlbmLlyCQsuRLY5hAAz+RnZgvy5Zh/bKhBOll7BreAT0/9+d71OoYlMb/XUqShQp8lU/am+Wz1M1Td7EYcwRYMtX2H4EyJz2I8nVln7ALTxcdQ5UwAw1Yv9CoelV15/635E4hHAEZiPIC1JVIhe1sKWuaczmn2F2qjIHCUE91WXDFUwrL9oT9NoiFpyobpzzR9ubvSeWwb8+BjTqb7ThOFIJHtuANj46GzZri9h70RkfX+iEBBjVRo5TnAfkvvFFpWIy0Kkg4X/LDavHvKvTFQBn5LxHnhul221Jp/KFAJdxIwiNc5iBaKHGD1T62nGZzIDqhCM+yfzg/+G6uj6oA6SOCpHOTCP2IdcT4hTOa9koxt0T8J8cO2iafqhUcVmkOkAtyICjDvKJaHTzEAZRdeLJDVH24KzuPuQaSWFntbP++X/c+AgQ6hJ4QV/NXP+zHWSYsgKZtLtHeaSM2GoLT9EgVKv/kn/Hp0QKWqZkvJ++EsyNDNX6dj+GLTJAREG+zCLr6yq+VAK3Do5FjYqPXNIv38Ad7Q5rs6ln6egCfnqc8brPacAmk38pjXi3gkbd4KIYi2bCwXYbs9464b44SfP62JSBL83stQ0l0fFf5aMoOL8jmJdIEOVmyCcX7caizR2EaNEIThLR9nUjD6wYbLYGwyvlckNEVHyk2OJC3vCusoM8taUxCyzJAVGpcbIunxi6vOdpukCazR63eidFZLNAmVCztQblOMbc+MTROMLGSbAuuddo5U6cveys+y+VSagQ1ZIvCael6ID6vGgG97oznyIRVlfTQ/5j1/0sOMxVgNUADOqK/mWOzCdP1okmXOI5U2VkJ/IC9CZDU2QpznBZqFRs/5Zeak02VqEyVNXQN8aaZ5Y+J4BCjdM7HezzewsoBmhLdYSnkGbkDfx0X0tlWe+9yOlp8CktwN69iNHar5GtpKi0dEfoEOfoMiKPAdju9t+n3j3gjYeSXbDk8W/X+wfb8xGFOIG6Glev363Keojkrj/xynRZawbWGM1lSPugSoK6sQmZr/bso/TEUMbPUcJVQ4kJrUCr/7vePbrZ7PQlB43FV7RUq3f+2YkrdMjTjUvXJE/H+cluuipM+McoHVornjheB9l5D/5ANhMJrihki1Zc6Yn/NnX+4mKon+l1GdTm7nfFt2WqMVGR3MYbjaAfDWdfmjohtjjy2QLB99uovD0EZr3PCt6ZoaVykzw8bWjDO0lBC4i2RZ/0LE+JuSSUxwTIh9eW2QshccYxZdQGm3mWFk/7ztUQzSvidq8maxXfc5ZIdMFeWk5OWVP/sCTdOULUPA3JWe6x3nwXNFzWUG9W1gBB8vACNGqllZeOaQ3DBI0O1OPxFn0v19H3+F9Qf3sbJWTsnlLcUS62zZVuShVDmthmsO0k39/TOxEwOVjjBx3pvMX0Ac6sPGURYpnB4V6ARhQURt60u4w+pvJu/6zwGn4BRkWRDpLtgMspNhpTfydt/aghYsqBPA7DzJJ3XKv8hj2g5ux+rqf5wkS8WSLHECAG0bSZQtpj0Lbdg/IaZ0d8XXVSczG/KJS7qySA4NBdLorpGc5Cis0Ms9dYnSNPjeT/CtAYQ9VyPFL+59lNFkvvLrxrpl9GMwqVT0Q9oc878KTd1jtaw/xwUowJMVXfzVbufCJzjOJzzSfEtdYw46C5qHFwxqo+sy2CbPUpVoRpBmT5CioS+g5BjRa4+nut633nYj+xkPv/ex1Q6tQAIrUVvAvo/eTlsxk3wSHGTubfi/ZO6LYMDxXUI/i7YgJv04Q+7zYIhymQjiI9qQufpW7B7xHWZsV29UppKDP+aUTNz3DuP953H/q3DGup8FwQWn3crLS3v3SUka46YcQw6YLu9kLfCx/gvOfxp4/kyd9Lj5qXuAqhZvOaJA5hfRpzY53OL8kelSeCWwHQYYq55OVsUbg5z9zIm25xpPMAGUHcbJr+a2d4nH2t7UtxiZU4t4GP7SGWKHNYF4tCKDZc397S823B6SZpbE134GfVfkhtCfKfPoWqmmEuXEpcxmq3vlWh3zaWqv4ZMhNos8qa8Or0aOX/5/nKX9dseGyCoZliJi8NDJBcbDx5GH2ABEjk73Ypcg5Nfa8g0uKFosXmP82t/uwIM7O3cOL1Y6dhNuteldANfF59gjTu9m3wuO4ZkiouK7ZKi3k0sig83/MGdztHy2Li/SSGPHScTn+AbPVTmT+fY2g2IOonlC2K7EDtkJ3SkrsyRpM27rjxBx8Mfs7gtyhNBVZ/dIcnFq0+Fr4+HclgYGOuGFxJVufi2QK/hohyGBBqtsoeHmfuD5bRcezglgvah5q/SdaU4UnCnXoSZzHEX5LsgZcK5R5m8HpobB51nZtnMV3P8tzjXWTZwGczWo8aaC4lVqg5p0r8QTznLNRzU267WT+vNy0KoH+JbhcnspLl8ro2vIASyX1BpjL6jasbcKHIM4QxOX28FZdIUz1FmFGnAUBOn5btH5ONm7uNWHpDOODf6sjaGb73oVMRGsOYxHCKOHPDIcoUhZ8voD7XqlaqOywpimZIo6cQqUa4p4UtuLP36R0INT1JfXuikrd7OiNh/8JpCaVSn7pDpx7/MN8MP//pzf/02V//0xvvjemh1KSQ65LToU1EftpgAAGrP+RZvt56dx3Gtx+tCcfPWTDyFoYP38TTEr11Nsk4JF1JCzmu5YGsQDLtO/Kxuj3Bk5aXZY6mHYFTRXPs7Lmggx/naBKAvh8KD5pgS9VzBiUoY9Sw+iVJeCRYIqAtegPHrakvqi5HZwLyDrwRS0QwCqAS4Hl56IG0Xppe3ynlTXkTjNuY7gfM1oMZphhvNUfhQfBW4+S88lhUMIASGAAAAAAAAA==" alt="" style="width:26px;height:26px;display:block;object-fit:contain;pointer-events:none"/></button>
       <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab('production',this)" title="تولید">🏭</button>
@@ -545,7 +569,6 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
       </div>
       <div id="calc2-top-slot"></div>
       <div id="c2-profit-row" style="display:flex;gap:10px;align-items:flex-end;justify-content:flex-start;margin-top:12px">
-        <button type="button" aria-label="محاسبه" title="محاسبه" onclick="runCalc2()" style="background:var(--brand);border:none;border-radius:var(--r-md);width:34px;height:42px;padding:0;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 6px rgba(185,28,28,.24)"></button>
 
         <div id="calc2-check-wrap" style="display:flex;align-items:flex-end;gap:3px;flex:0 0 auto" dir="ltr">
           <button type="button" aria-label="کاهش مدت چک" style="background:none;border:1.5px solid #7c3aed;border-radius:var(--r-md);box-shadow:none;width:22px;height:42px;padding:0;font-size:1rem;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;color:#7c3aed" onclick="calc2CheckStep(-1)">−</button>
@@ -564,7 +587,7 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
           <div style="display:flex;align-items:center;gap:0;flex:0 0 auto" dir="ltr">
             <button type="button" aria-label="کاهش درصد سود" style="background:none!important;border:none!important;box-shadow:none!important;width:32px;height:44px;padding:0;font-size:2.8rem;font-weight:300;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx)!important;touch-action:none;user-select:none;-webkit-user-select:none" onpointerdown="calc2HoldStart(event,-1)" onpointerup="calc2HoldStop()" onpointerleave="calc2HoldStop()" onpointercancel="calc2HoldStop()" oncontextmenu="return false" onclick="if(event.detail===0)calc2ProfitStep(-1)" ontouchstart="" >−</button>
             <div class="field" style="flex:0 0 auto;margin-bottom:0">
-              <input type="number" id="calc2-profit" readonly inputmode="none" tabindex="-1" min="0" max="100" placeholder="20" oninput="if(getProfitMode()!=='percent')formatThousands(this);calc2ProfitChanged()" style="color:var(--danger)!important;font-weight:800;text-align:center;padding:0;margin:0;width:3ch;min-width:0;pointer-events:none;font-size:.95rem;background:transparent!important;border:none!important;box-shadow:none!important;outline:none;height:32px;min-height:0"/>
+              <input type="number" id="calc2-profit" readonly inputmode="none" tabindex="-1" min="0" placeholder="20" oninput="if(getProfitMode()!=='percent')formatThousands(this);calc2ProfitChanged()" style="color:var(--danger)!important;font-weight:800;text-align:center;padding:0;margin:0;width:3ch;min-width:0;pointer-events:none;font-size:.95rem;background:transparent!important;border:none!important;box-shadow:none!important;outline:none;height:32px;min-height:0"/>
             </div>
             <button type="button" aria-label="افزایش درصد سود" style="background:none!important;border:none!important;box-shadow:none!important;width:32px;height:44px;padding:0;font-size:2.8rem;font-weight:300;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx)!important;touch-action:none;user-select:none;-webkit-user-select:none" onpointerdown="calc2HoldStart(event,1)" onpointerup="calc2HoldStop()" onpointerleave="calc2HoldStop()" onpointercancel="calc2HoldStop()" oncontextmenu="return false" onclick="if(event.detail===0)calc2ProfitStep(1)" ontouchstart="" >+</button>
           </div>
@@ -574,28 +597,39 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
         <div id="calc2-result-list"></div>
         <div class="inv-result-card" style="margin-top:16px;border-color:var(--brand)">
           <div class="inv-card-body open" style="border-top:none">
-            <div class="inv-detail-grid" style="grid-template-columns:1fr 1fr">
+            <div class="inv-detail-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start">
               <div class="inv-detail-box stat-green" style="cursor:pointer" onclick="toggleCalc2TotalPriceBreakdown()">
                 <div class="dv" id="calc2-total-price" style="color:var(--green-d)">—</div>
                 <div class="dl"><span style="color:var(--red-700);font-weight:700">مبلغ</span> <span style="color:var(--blue);font-weight:700">کل</span></div>
                 <div id="calc2-total-price-breakdown" style="display:none;margin-top:10px;text-align:right;border-top:1px dashed var(--border);padding-top:8px"></div>
               </div>
+              <div class="inv-detail-box stat-yellow" style="cursor:pointer" onclick="toggleCalc2WasteBreakdown()">
+              <div class="dv" id="calc2-total-waste" style="color:#f97316;font-weight:900">—</div>
+              <div class="dl"><span style="color:var(--red-700);font-weight:700">ضایعات</span> <span style="color:var(--blue);font-weight:700">کل</span></div>
+              <div id="calc2-total-waste-breakdown" style="display:none;margin-top:10px;text-align:right;border-top:1px dashed var(--border);padding-top:8px"></div>
+            </div>
               <div class="inv-detail-box stat-red" style="cursor:pointer" onclick="toggleCalc2ProfitBreakdown()">
                 <div class="dv" id="calc2-total-profit" style="color:var(--red-700)">—</div>
                 <div class="dl"><span style="color:var(--red-700);font-weight:700">سود</span> <span style="color:var(--blue);font-weight:700">کل</span></div>
                 <div id="calc2-total-profit-breakdown" style="display:none;margin-top:10px;text-align:right;border-top:1px dashed var(--border);padding-top:8px"></div>
               </div>
             </div>
-            <div class="inv-detail-box stat-yellow" style="margin-top:10px;cursor:pointer" onclick="toggleCalc2WasteBreakdown()">
-              <div class="dv" id="calc2-total-waste" style="color:#f97316;font-weight:900">—</div>
-              <div class="dl"><span style="color:var(--red-700);font-weight:700">ضایعات</span> <span style="color:var(--blue);font-weight:700">کل</span></div>
-              <div id="calc2-total-waste-breakdown" style="display:none;margin-top:10px;text-align:right;border-top:1px dashed var(--border);padding-top:8px"></div>
-            </div>
+            
           </div>
         </div>
-        <div class="calc2-section-tinted tint-blue" id="c2sec-invoice-all" style="margin-top:16px"></div>
       </div>
       <div id="calc2-bottom-slot" style="margin-top:14px"><div id="calc2-carton-list"></div></div>
+      <div id="c2-action-bar">
+        <button type="button" id="c2-calc-btn" aria-label="محاسبه" title="محاسبه" onclick="runCalc2()" style="background:var(--brand);border:none;border-radius:var(--r-md);width:28px;height:34px;padding:0;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 6px rgba(185,28,28,.24)"></button>
+        <div class="calc2-section-tinted tint-blue" id="c2sec-invoice-all" style="margin-top:0"></div>
+      </div>
+      <div id="c2-ai-box" dir="rtl">
+        <div id="c2-ai-log"></div>
+        <div id="c2-ai-row">
+          <input type="text" id="c2-ai-input" autocomplete="off" placeholder="دستور بده؛ مثلاً: برو ببین فرهاد در پیام‌ها چی گفته، قیمتش رو آماده کن" onkeydown="if(event.key==='Enter'){event.preventDefault();aiSend();}" />
+          <button type="button" id="c2-ai-send" aria-label="ارسال دستور" onclick="aiSend()">↑</button>
+        </div>
+      </div>
       <div id="c2-reset-wrap" style="order:101;display:flex;justify-content:flex-end;margin-top:10px">
 <button type="button" aria-label="ریلود" title="پاک کردن همه و شروع از اول" onclick="resetCalc2Cards()" style="background:var(--surf-alt);border:1.5px solid var(--border);border-radius:50%;width:32px;height:32px;padding:0;font-size:1rem;line-height:1;cursor:pointer;color:var(--tx2);display:flex;align-items:center;justify-content:center">↻</button>
       </div>
@@ -923,6 +957,9 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
         <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('agent-panel')">
           ایجنت
         </button>
+        <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('tasks-panel')">
+          📋 وظایف <span id="tk-badge" style="display:none;background:#dc2626;color:#fff;border-radius:10px;padding:0 6px;font-size:.7rem;margin-right:4px"></span>
+        </button>
         <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('knife-panel')">
           نمایش عددهای تیغ
         </button>
@@ -937,6 +974,9 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
         </button>
         <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('widget-panel')">
           ویجت
+        </button>
+        <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('net-panel')">
+          🌐 اینترنت
         </button>
         <button type="button" class="btn btn-primary" style="margin-top:0;flex:1;min-width:100px;padding:12px 8px;font-size:.82rem" onclick="toggleSection('ocrp-panel')">
           لیست قیمت
@@ -1073,6 +1113,50 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
             <select id="agent-send" onchange="agentSet('agentSend',this.value)"><option value="direct">ارسال مستقیم با تأیید</option><option value="app">باز کردن در برنامه‌ی پیامک</option></select></div>
           <div class="field full"><label>متن ابتدای پاسخ (اختیاری)</label><input type="text" id="agent-prefix" oninput="agentSet('agentPrefix',this.value)" placeholder="مثلاً: سلام وقت بخیر"/></div>
           <div class="field full" style="margin-bottom:0"><label>متن انتهای پاسخ (اختیاری)</label><input type="text" id="agent-suffix" oninput="agentSet('agentSuffix',this.value)" placeholder="مثلاً: رستیک پک"/></div>
+          <div class="field full" style="margin:14px 0 0"><label>🧠 کمک Claude بدون API (برای متن‌های سخت)</label>
+            <textarea id="ai-sms" rows="2" style="width:100%;box-sizing:border-box" placeholder="متن پیامک مشتری را اینجا بچسبانید"></textarea>
+            <button type="button" onclick="aiBridgeCopy()" style="margin:8px 0 0;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">① کپی دستور برای Claude</button>
+            <div style="font-size:.72rem;color:var(--tx2);margin:6px 0">دستور کپی می‌شود؛ آن را در چت Claude بچسبانید و جوابش را برگردانید.</div>
+            <textarea id="ai-reply" rows="3" style="width:100%;box-sizing:border-box;direction:ltr;text-align:left" placeholder='[{"L":40,"W":30,"H":25,"N":500}]'></textarea>
+            <button type="button" onclick="aiBridgeApply()" style="margin:8px 0 0;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">② اعمال جواب Claude و محاسبه</button>
+            <div id="ai-status" style="font-size:.76rem;font-weight:700;margin-top:6px"></div>
+          </div>
+          <div class="field full" style="margin:14px 0 0"><label>🧪 تست ایجنت (بدون پیامک واقعی)</label>
+            <textarea id="agent-test-text" rows="2" style="width:100%;box-sizing:border-box" placeholder="مثلاً: سلام کارتن 40*30*20 تعداد 500 عدد"></textarea>
+            <button type="button" onclick="rpSmsTest()" style="margin:8px 0 0;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">▶️ تست با این متن</button>
+            <button type="button" onclick="rpSmsResetDone()" style="margin:8px 0 0;width:100%;padding:9px;font-size:.78rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:none;cursor:pointer">🧹 پاک کردن حافظه‌ی پیامک‌های پردازش‌شده</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tasks-panel" style="display:none;margin-top:14px">
+        <div style="padding:12px;border:1.5px solid var(--border);border-radius:var(--r-md)">
+          <div style="font-weight:800;font-size:.9rem;margin-bottom:6px">📋 لیست وظایف و برنامه‌ریزی</div>
+          <p style="font-size:.74rem;color:var(--tx2);line-height:1.7;margin:0 0 10px">وظایف شخصی، پیگیری مشتری و کارهای ایجنت را اینجا بنویس. یادآوری و اجرای وظیفه‌ی ایجنت فقط وقتی برنامه باز است انجام می‌شود، و هیچ پیامکی بدون تأیید تو نمی‌رود.</p>
+          <div class="field full"><label>وظیفه</label><input type="text" id="tk-title" placeholder="مثلاً: پیگیری قیمت آقای احمدی"/></div>
+          <div class="field full"><label>نوع</label><select id="tk-kind" onchange="rpTkKindUI()"><option value="me">👤 شخصی</option><option value="cust">📞 پیگیری مشتری</option><option value="agent">🤖 ایجنت (آماده‌کردن پیامک)</option></select></div>
+          <div class="field full"><label>زمان (اختیاری)</label><input type="datetime-local" id="tk-due"/></div>
+          <div class="field full"><label>اولویت</label><select id="tk-prio"><option value="3">🔴 فوری</option><option value="2" selected>🟡 عادی</option><option value="1">🟢 کم</option></select></div>
+          <div class="field full"><label>شماره‌ی مشتری (اختیاری)</label><input type="tel" id="tk-phone" style="direction:ltr" placeholder="09..."/></div>
+          <div class="field full" id="tk-sms-wrap" style="display:none"><label>متن پیامکی که ایجنت در زمان مقرر آماده می‌کند</label><textarea id="tk-sms" rows="3" style="width:100%;box-sizing:border-box"></textarea></div>
+          <button type="button" id="tk-add-btn" onclick="rpTkAddForm()" style="margin:8px 0 0;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer;background:#16a34a;color:#fff;border-color:#16a34a">➕ افزودن وظیفه</button>
+          <div class="field full" style="margin:16px 0 0"><label>📥 لیست را یک‌جا بده (هر خط یک وظیفه)</label>
+            <textarea id="tk-bulk" rows="5" style="width:100%;box-sizing:border-box" placeholder="فردا ساعت ۱۰ زنگ بزن به 09121234567 فوری&#10;پیامک قیمت بفرست به 09351112233 ساعت ۴ عصر&#10;سفارش ورق ۵ لایه را چک کن"></textarea>
+            <div style="font-size:.7rem;color:var(--tx2);line-height:1.7;margin-top:4px">امروز/فردا/پس‌فردا، ساعت، «فوری/مهم»، شماره‌ی موبایل و «پیامک بفرست» از متن تشخیص داده می‌شود.</div>
+            <button type="button" onclick="rpTkBulk()" style="margin:8px 0 0;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">📥 افزودن از لیست</button>
+          </div>
+          <div style="margin:16px 0 0;padding:10px;border:1px dashed var(--border);border-radius:10px">
+            <div style="font-weight:700;font-size:.82rem;margin-bottom:6px">🗓 برنامه‌ریزی خودکار وظایفِ بدون زمان</div>
+            <div style="display:flex;gap:8px">
+              <div style="flex:1"><label style="font-size:.7rem">شروع کار (ساعت)</label><input type="number" id="tk-st" min="0" max="23" oninput="agentSet('taskStart',+this.value)"/></div>
+              <div style="flex:1"><label style="font-size:.7rem">پایان کار (ساعت)</label><input type="number" id="tk-en" min="1" max="24" oninput="agentSet('taskEnd',+this.value)"/></div>
+              <div style="flex:1"><label style="font-size:.7rem">دقیقه برای هر کار</label><input type="number" id="tk-min" min="5" max="480" oninput="agentSet('taskMin',+this.value)"/></div>
+            </div>
+            <button type="button" onclick="rpTkPlan()" style="margin:8px 0 0;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">🗓 برنامه‌ریزی کن</button>
+            <div style="font-size:.7rem;color:var(--tx2);margin-top:4px">اول کارهای فوری، جمعه‌ها تعطیل، و با وظایف زمان‌دار تداخل نمی‌کند.</div>
+          </div>
+          <div id="tk-filters" style="display:flex;gap:6px;margin:16px 0 8px"></div>
+          <div id="tk-list"></div>
         </div>
       </div>
 
@@ -1191,6 +1275,26 @@ html body main.card>#panel-calc2 #c2sec-invoice-all{order:7!important;margin-top
         </div>
         <button class="btn btn-primary" style="margin-top:0" onclick="addDriver()">+ افزودن راننده</button>
         <div id="drivers-list" style="margin-top:16px"></div>
+      </div>
+
+      <div id="net-panel" style="display:none;margin-top:14px">
+        <div style="padding:12px;border:1.5px solid var(--border);border-radius:var(--r-md)">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--border)">
+            <button type="button" id="net-dot" onclick="netCheck(true)" aria-label="بررسی اتصال" style="width:36px;height:36px;min-width:36px;border-radius:50%;border:none;padding:0;margin:0;background:#9ca3af;box-shadow:0 0 0 4px rgba(156,163,175,.28);cursor:pointer;flex:0 0 auto"></button>
+            <div style="min-width:0">
+              <div id="net-link-text" style="font-weight:800;font-size:.9rem">در حال بررسی اتصال...</div>
+              <div id="net-link-sub" style="font-size:.72rem;color:var(--tx2);margin-top:2px">برای بررسی دوباره، دایره را لمس کنید</div>
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:10px;margin-bottom:6px;cursor:pointer;font-weight:700;font-size:.9rem">
+            <input type="checkbox" id="net-on" onchange="setNetAllowed(this.checked)" style="width:20px;height:20px;margin:0;flex:0 0 auto"/>
+            <span>🌐 دسترسی برنامه به اینترنت</span>
+          </label>
+          <div id="net-state" style="font-size:.8rem;font-weight:800;margin:6px 0"></div>
+          <div id="net-time" style="font-size:.78rem;line-height:1.9;margin:10px 0"></div>
+          <button type="button" onclick="netTimeSync(true)" style="margin:0 0 10px;width:100%;padding:9px;font-size:.82rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">🕒 همگام‌سازی تاریخ و ساعت با اینترنت</button>
+          <p style="font-size:.74rem;color:var(--tx2);line-height:1.7;margin:0">با خاموش‌کردن، برنامه هیچ درخواستی به اینترنت (موبایل یا وای‌فای) نمی‌فرستد و فقط آفلاین کار می‌کند. حالت پیش‌فرض: فعال. این گزینه فقط دسترسی همین برنامه را کنترل می‌کند، نه اینترنت کل گوشی را.</p>
+        </div>
       </div>
 
       <div id="invset-panel" style="display:none;margin-top:14px">
@@ -1751,6 +1855,9 @@ const layerLabel = l => l==='5'?'پنج‌لایه':'سه‌لایه';
 const getCustomerById = id => customers.find(c=>c.id===id);
 const findCustomerByName = name => { const n=name.trim().toLowerCase(); return customers.find(c=>c.name.trim().toLowerCase()===n); };
 const formatDate = iso => { const d=new Date(iso); return d.toLocaleDateString('fa-IR-u-nu-latn')+' — '+d.toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit'}); };
+const FA_WEEKDAYS=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+const faWeekdayOf=d=>FA_WEEKDAYS[d.getDay()];
+const formatDateWd = iso => { const d=new Date(iso); return d.toLocaleDateString('fa-IR-u-nu-latn')+' '+faWeekdayOf(d)+' — '+d.toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit'}); };
 const toggleInvCard = h => { const b=h.nextElementSibling; b.classList.toggle('open'); if(b.classList.contains('open')) { try{ invFillLazyIn(b); }catch(e){ console.error('invFillLazyIn',e); } } };
 /* ══ PERF: دیبونس سبک برای اینپوت‌های جستجو ══
    جستجوی مشتری/فاکتور با هر حرف کل لیست را از نو می‌سازد (innerHTML کامل).
@@ -1787,7 +1894,113 @@ function escapeForJsSingleQuoted(str){
     .replace(/\r/g,'');
   return escapeHtml(jsEscaped);
 }
-const SETTINGS_PANEL_IDS=['opt-panel','widget-panel','widths-panel','pm-panel','sw-panel','profit-panel','chk-panel','glue-off-panel','round-panel','lock-panel','agent-panel','knife-panel','wp-panel','status-panel','sms-panel','invset-panel','drivers-panel','display-panel','backup-panel','ocrp-panel'];
+/* ══ تاریخ و ساعت دقیق از اینترنت: وقتی اینترنت وصل است، اختلاف ساعت گوشی با ساعت واقعی حساب و ذخیره می‌شود
+   و در کل برنامه (تاریخ فاکتورها، روز هفته، ماه جاری) ساعت دقیق به‌کار می‌رود. آفلاین هم آخرین اختلاف ذخیره‌شده اعمال می‌ماند. ══ */
+(function(){
+  const OD=Date; let off=0, last=0;
+  try{ off=parseFloat(localStorage.getItem('rp_time_off'))||0; last=parseInt(localStorage.getItem('rp_time_sync'))||0; }catch(_){}
+  function PD(){ const a=arguments;
+    if(!new.target) return new OD(OD.now()+off).toString();
+    return a.length===0?new OD(OD.now()+off):new OD(...a); }
+  PD.prototype=OD.prototype; PD.now=()=>OD.now()+off; PD.parse=OD.parse; PD.UTC=OD.UTC;
+  window.Date=PD;
+  window.netTimeState=()=>({off,last});
+  const TO=ms=>new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms));
+  const sources=[
+    async()=>{ const j=await (await fetch('https://worldtimeapi.org/api/timezone/Asia/Tehran',{cache:'no-store'})).json(); return OD.parse(j.datetime); },
+    async()=>{ const j=await (await fetch('https://timeapi.io/api/Time/current/zone?timeZone=Asia/Tehran',{cache:'no-store'})).json(); return OD.parse(j.dateTime+'+03:30'); },
+    async()=>{ const j=await (await fetch('https://worldtimeapi.org/api/ip',{cache:'no-store'})).json(); return OD.parse(j.datetime); }
+  ];
+  let busy=false;
+  window.netTimeSync=async function(manual){
+    if(busy) return false;
+    if(!(typeof netAllowed==='function'&&netAllowed())){ netTimeRender(manual?'اینترنت برنامه خاموش است؛ اول آن را روشن کنید.':''); return false; }
+    if(navigator.onLine===false){ netTimeRender(manual?'اینترنت گوشی وصل نیست.':''); return false; }
+    busy=true; netTimeRender('در حال دریافت ساعت دقیق...');
+    try{
+      for(const src of sources){
+        try{
+          const t0=OD.now(); const srv=await Promise.race([src(),TO(5000)]); const t1=OD.now();
+          if(!isFinite(srv)) continue;
+          const newOff=srv+(t1-t0)/2-t1;   /* نصف تأخیر شبکه جبران می‌شود */
+          const changed=Math.abs(newOff-off)>1500;
+          off=newOff; last=OD.now()+off;
+          try{ localStorage.setItem('rp_time_off',String(off)); localStorage.setItem('rp_time_sync',String(last)); }catch(_){}
+          if(changed){ try{ if(typeof renderInvMonthSwitcher==='function') renderInvMonthSwitcher(); }catch(_){} try{ if(typeof renderInvoicesList==='function') renderInvoicesList(); }catch(_){} }
+          netTimeRender('✅ ساعت و تاریخ دقیق از اینترنت گرفته شد.'); return true;
+        }catch(_){}
+      }
+      netTimeRender('⚠️ دریافت ساعت دقیق ممکن نشد (سرورها پاسخ ندادند).'); return false;
+    } finally { busy=false; }
+  };
+  setTimeout(()=>{ netTimeSync(false); },1500);
+  window.addEventListener('online',()=>setTimeout(()=>netTimeSync(false),800));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&OD.now()+off-last>10*60*1000) netTimeSync(false); });
+  setInterval(()=>netTimeSync(false),30*60*1000);
+})();
+function netTimeRender(msg){
+  const el=$('net-time'); if(!el) return;
+  const st=(typeof netTimeState==='function')?netTimeState():{off:0,last:0};
+  const now=new Date();
+  const fa=n=>new Intl.NumberFormat('fa-IR-u-nu-latn').format(n);
+  const d=now.toLocaleDateString('fa-IR-u-nu-latn')+' '+faWeekdayOf(now)+' — '+now.toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const diff=Math.round(st.off/1000);
+  const lastTxt=st.last?new Date(st.last).toLocaleDateString('fa-IR-u-nu-latn')+' '+new Date(st.last).toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit'}):'هنوز انجام نشده';
+  el.innerHTML=`<div>🕒 تاریخ و ساعت دقیق برنامه: <b>${d}</b></div><div>اختلاف با ساعت گوشی: <b>${st.last?fa(diff)+' ثانیه':'—'}</b></div><div>آخرین همگام‌سازی: <b>${lastTxt}</b></div>${msg?`<div style="margin-top:4px;font-weight:800">${msg}</div>`:''}`;
+}
+/* ══ دسترسی برنامه به اینترنت: پیش‌فرض فعال؛ از تنظیمات دستی قطع/وصل می‌شود ══ */
+(function(){
+  const allowed=()=>{ try{ return invoiceSettings.netAllowed!==false; }catch(_){ return true; } };
+  const external=u=>{ try{ const x=new URL(String(u&&u.url||u),location.href); return /^(https?|wss?|ftp):$/.test(x.protocol)&&x.origin!==location.origin; }catch(_){ return false; } };
+  const err=()=>new TypeError('اینترنت برنامه در تنظیمات خاموش است');
+  const of=window.fetch; if(of) window.fetch=function(u,o){ if(!allowed()&&external(u)) return Promise.reject(err()); return of.apply(this,arguments); };
+  const XO=XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open=function(m,u){ if(!allowed()&&external(u)) throw err(); return XO.apply(this,arguments); };
+  const OW=window.WebSocket; if(OW){ const W=function(u,p){ if(!allowed()&&external(u.replace(/^ws/,'http'))) throw err(); return p===undefined?new OW(u):new OW(u,p); }; W.prototype=OW.prototype; ['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(k=>W[k]=OW[k]); window.WebSocket=W; }
+  const OE=window.EventSource; if(OE){ window.EventSource=function(u,c){ if(!allowed()&&external(u)) throw err(); return new OE(u,c); }; window.EventSource.prototype=OE.prototype; }
+  if(navigator.sendBeacon){ const sb=navigator.sendBeacon.bind(navigator); navigator.sendBeacon=function(u,d){ if(!allowed()&&external(u)) return false; return sb(u,d); }; }
+  window.netAllowed=allowed;
+})();
+function setNetAllowed(on){ invoiceSettings.netAllowed=!!on; try{ saveState(); }catch(_){} renderNetPanel(); if(on) netTimeSync(false); }
+function renderNetPanel(){
+  const on=(typeof netAllowed==='function')?netAllowed():true;
+  const c=$('net-on'); if(c) c.checked=on;
+  try{ netTimeRender(''); }catch(_){}
+  try{ netCheck(false); }catch(_){}
+  const st=$('net-state'); if(st){ st.textContent=on?'✅ اینترنت برنامه وصل است':'⛔ اینترنت برنامه قطع است'; st.style.color=on?'var(--green-d)':'var(--danger)'; }
+}
+
+/* وضعیت واقعی اتصال برنامه: سبز = اتصال واقعی برقرار است، قرمز = قطع است */
+let _netChecking=false;
+async function netCheck(manual){
+  const dot=$('net-dot'), tx=$('net-link-text'), sub=$('net-link-sub'); if(!dot||!tx) return;
+  const set=(ok,t,sb)=>{
+    const c=ok===true?'#16a34a':ok===false?'#dc2626':'#9ca3af';
+    dot.style.background=c; dot.style.boxShadow='0 0 0 4px '+c+'40';
+    tx.textContent=t; tx.style.color=c; if(sub&&sb!==undefined) sub.textContent=sb;
+  };
+  if(!(typeof netAllowed==='function'&&netAllowed())){ set(false,'🔴 قطع — اینترنت برنامه خاموش است','از همین تنظیمات آن را روشن کنید'); return; }
+  if(navigator.onLine===false){ set(false,'🔴 قطع — گوشی به اینترنت وصل نیست','وای‌فای یا دیتای موبایل را بررسی کنید'); return; }
+  if(_netChecking) return; _netChecking=true;
+  if(manual) set(null,'در حال بررسی اتصال...','');
+  try{
+    const urls=['https://www.gstatic.com/generate_204','https://cp.cloudflare.com/generate_204','https://www.google.com/generate_204'];
+    let ms=null;
+    for(const u of urls){
+      try{
+        const ctl=(typeof AbortController!=='undefined')?new AbortController():null; const to=setTimeout(()=>{ try{ctl&&ctl.abort();}catch(_){} },4500);
+        const t0=performance.now(); await fetch(u+'?t='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ctl?ctl.signal:undefined}); clearTimeout(to);
+        ms=Math.round(performance.now()-t0); break;
+      }catch(_){}
+    }
+    if(ms!==null) set(true,'🟢 وصل — اینترنت برنامه فعال است','پاسخ سرور: '+ms+' میلی‌ثانیه');
+    else set(false,'🔴 قطع — اتصال به اینترنت برقرار نیست','گوشی به شبکه وصل است ولی اینترنت ندارد');
+  } finally { _netChecking=false; }
+}
+window.addEventListener('online',()=>{ try{ netCheck(false); }catch(_){} });
+window.addEventListener('offline',()=>{ try{ netCheck(false); }catch(_){} });
+setInterval(()=>{ const pn=$('net-panel'); if(pn&&pn.style.display!=='none'&&!document.hidden) netCheck(false); },8000);
+window.addEventListener('load',()=>{ try{ renderNetPanel(); }catch(_){} });
+const SETTINGS_PANEL_IDS=['opt-panel','widget-panel','widths-panel','pm-panel','sw-panel','profit-panel','chk-panel','glue-off-panel','round-panel','lock-panel','agent-panel','tasks-panel','knife-panel','wp-panel','status-panel','sms-panel','invset-panel','drivers-panel','display-panel','backup-panel','ocrp-panel','net-panel'];
 
 const toggleSection = id => {
   const el=$(id); if(!el) return;
@@ -1809,7 +2022,9 @@ const toggleSection = id => {
   if(opening&&id==='display-panel') renderDisplaySettingsInput();
   if(opening&&id==='widget-panel') applyWidgetUI();
   if(opening&&id==='drivers-panel') renderDriversList();
+  if(opening&&id==='net-panel') renderNetPanel();
   if(opening&&id==='agent-panel'&&typeof renderAgentPanel==='function') renderAgentPanel();
+  if(opening&&id==='tasks-panel'&&typeof rpTkRender==='function') rpTkRender();
   if(opening&&id==='lock-panel'&&typeof rpLockRender==='function') rpLockRender();
 };
 const setVisible = (id,v) => $(id)?.classList.toggle('visible',v);
@@ -2318,6 +2533,8 @@ function seedSampleDataIfEmpty(){
   /* یک‌بار: حالت پیش‌فرض اپ روی «درصدی» برگردد (بعد از آن، انتخاب کاربر حفظ می‌شود) */
   if(!invoiceSettings.profitModeResetV1){ invoiceSettings.profitMode='percent'; invoiceSettings.profitModeResetV1=true; invoiceSettings.profitModeResetV3=true; changed=true; saveState(); }
   if(!invoiceSettings.profitModeResetV3){ invoiceSettings.profitMode='percent'; invoiceSettings.profitModeResetV3=true; changed=true; saveState(); }   /* یک‌بار: پیش‌فرض اپ «متری» */
+  if(!invoiceSettings.qkG95){ invoiceSettings.qkGonya=9.5; invoiceSettings.qkG95=true; saveState(); }   /* پیش‌فرض گونیا 9.5 (یک‌بار) */
+  if(!invoiceSettings.qkW04){ invoiceSettings.qkWAddMm=4; invoiceSettings.qkW04=true; }   /* پیش‌فرض w = 0.4 سانت (یک‌بار؛ بعد از آن قابل تغییر) */
   if(!invoiceSettings.profitModeResetV4){ invoiceSettings.profitMode='percent'; invoiceSettings.profitModeResetV4=true; changed=true; saveState(); }   /* یک‌بار: پیش‌فرض اپ «درصدی» */
   if(!invoiceSettings.profitDefaultResetV2){ invoiceSettings.profitDefault_percent=20; invoiceSettings.profitDefaultResetV2=true; saveState(); }
   /* یک‌بار: کارتن پیش‌فرض 60×40×40 (۱۰ عدد، سه‌لایه) به تب کارتن آماده اضافه می‌شود؛ بعد از آن حذف/ویرایش کاربر حفظ می‌شود */
@@ -2485,8 +2702,8 @@ function applyKnifeModeUI(){ try{ applyQkUI(); }catch(_){} document.querySelecto
 const QK_DEF={kc:3,lc:2};   /* فقط تعداد برش؛ تعداد خط‌تا = تعداد برش × خط‌تای هر بلانک (خودکار) */
 function qkCnt(k){ const v=parseInt((invoiceSettings.qkCnt||{})[k]); return (isFinite(v)&&v>=0)?Math.min(v,20):QK_DEF[k]; }
 function setQkCnt(k,v){ invoiceSettings.qkCnt=Object.assign({},invoiceSettings.qkCnt||{}); const n=parseInt(v); if(isFinite(n)&&n>=0) invoiceSettings.qkCnt[k]=Math.min(n,20); else delete invoiceSettings.qkCnt[k]; saveState(); }
-function qkGonya(){ const v=parseFloat(invoiceSettings.qkGonya); return isFinite(v)?v:9.7; }
-function qkWAdd(){ const mm=parseFloat(invoiceSettings.qkWAddMm); return {on:true, mm:isFinite(mm)&&mm>=0?mm:3}; }   /* همیشه فعال؛ صفر = بدون افزودن */
+function qkGonya(){ const v=parseFloat(invoiceSettings.qkGonya); return isFinite(v)?v:9.5; }
+function qkWAdd(){ const mm=parseFloat(invoiceSettings.qkWAddMm); return {on:true, mm:isFinite(mm)&&mm>=0?mm:4}; }   /* همیشه فعال؛ صفر = بدون افزودن */
 function applyQkUI(){ ['kc','lc'].forEach(k=>{ const e=document.getElementById('qk-'+k); if(e) e.value=qkCnt(k); }); }
 function setKnifeMode(m){ invoiceSettings.knifeMode=(m==='full')?'full':'simple'; saveState(); applyKnifeModeUI(); }
 window.setKnifeMode=setKnifeMode; window.knifeMode=knifeMode;
@@ -2891,7 +3108,7 @@ function fitCalc2Height(){
     }).observe(list,{childList:true});
     /* باز شدن پنل‌های داخل کارت (قیمت، ورق، ضایعات…): باز شدن نرم با ارتفاع، محو تار به واضح، ورود پله‌ای محتوا و حلقه‌ی نوری */
     const vis=new WeakMap();
-    function unfold(el){ if(reduce()||!el.animate) return; el.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'}); }
+    function unfold(el){ if(reduce()) return; el.classList.remove('c2-soft-open'); void el.offsetWidth; el.classList.add('c2-soft-open'); setTimeout(()=>el.classList.remove('c2-soft-open'),260); }
     new MutationObserver(muts=>{
       muts.forEach(m=>{
         const el=m.target; if(!el.classList||!el.classList.contains('calc2-section-tinted')||el.id==='c2sec-invoice-all') return;
@@ -2902,7 +3119,7 @@ function fitCalc2Height(){
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setup); else setup();
 })();
-setTimeout(()=>document.documentElement.classList.add('app-ready'),900); fitCalc2Height(); document.addEventListener('DOMContentLoaded',fitCalc2Height); window.addEventListener('load',fitCalc2Height); setInterval(fitCalc2Height,400); window.addEventListener('resize',fitCalc2Height);
+setTimeout(()=>document.documentElement.classList.add('app-ready'),900); fitCalc2Height(); document.addEventListener('DOMContentLoaded',fitCalc2Height); window.addEventListener('load',fitCalc2Height); setInterval(fitCalc2Height,1500); window.addEventListener('resize',fitCalc2Height);
 function setDisplayDimPos(v){ displaySettings.dimPos=(v==='top')?'top':'bottom'; applyLayoutPositions(); renderDisplaySettingsInput(); saveState(); }
 function setDisplayTabPos(v){ displaySettings.tabPos=(v==='bottom')?'bottom':'top'; applyLayoutPositions(); renderDisplaySettingsInput(); saveState(); }
 function setDisplayDigits(d){ displaySettings.digits=(d==='fa')?'fa':'en'; applyDisplaySettings(); saveState(); }
@@ -3018,6 +3235,7 @@ function playClickSound(){
     osc.stop(ctx.currentTime+0.1);
   }catch(e){}
 }
+document.addEventListener('pointerdown',function(){ try{ if(displaySettings.soundEnabled!==false) _getClickAudioCtx(); }catch(_){} },{once:true,capture:true,passive:true});
 document.addEventListener('click',function(e){
   if(displaySettings.soundEnabled===false) return;
   const t=e.target.closest('button,.btn,.tab-btn,.subtype-btn,.bttab,.mt,.rank-badge,.inv-card-header,.stock-badge');
@@ -3074,7 +3292,7 @@ const isGrainCorrect=(bw,bh,grain)=>grain==='horizontal'?bw>=bh:bh>=bw;
    عرض هر کارتن در کریز به‌اندازه‌ی «افزودن به عرض» (پیش‌فرض ۳ میل) بزرگ‌تر می‌شود (به ۴ خط اضافه نمی‌شود)؛
    پس n کارتن در عرض ورق فقط وقتی جا می‌شوند که  n×عرض + (n−1)×۳میل ≤ عرض ورق  (آخرین کارتن اضافه ندارد).
    این شرط از همان ابتدای چیدن (تب قیمت، انتخاب ورق، تولید) حساب می‌شود. */
-function rpWAddCm(){ try{ var s=(typeof invoiceSettings!=='undefined'&&invoiceSettings)?invoiceSettings:null; var mm=s?parseFloat(s.qkWAddMm):NaN; if(!isFinite(mm)||mm<0) mm=3; return mm/10; }catch(e){ return 0; } }
+function rpWAddCm(){ try{ var s=(typeof invoiceSettings!=='undefined'&&invoiceSettings)?invoiceSettings:null; var mm=s?parseFloat(s.qkWAddMm):NaN; if(!isFinite(mm)||mm<0) mm=4; return mm/10; }catch(e){ return 0; } }
 function rpCols(sW,bw){
   if(!(bw>0)) return 0;
   var wx=(typeof window!=='undefined'&&window.__rpWx>0)?window.__rpWx:0;   /* اجرای موقت کریز: عرض کارتن خودش +۳میل شده */
@@ -3293,6 +3511,32 @@ const calc2SampleDefaults={};   /* بدون ابعاد پیش‌فرض */
 (function(){ const st=document.createElement('style'); st.textContent='#c2-profit-stepper .field{margin:0;padding:0}#c2-profit-stepper input,#c2-profit-stepper button{background:transparent!important;border:none!important;box-shadow:none!important}'; document.head.appendChild(st); })();
 (function(){ const st=document.createElement('style'); st.textContent='html body main.card>#panel-calc2 #calc2-results{margin-top:12px!important}html body main.card>#panel-calc2 #calc2-results>.inv-result-card{padding:4px!important;margin-top:4px!important;margin-bottom:8px!important}#calc2-results .inv-result-card .inv-detail-grid{gap:6px!important;margin-bottom:0!important}html body main.card>#panel-calc2 #calc2-results .inv-detail-box{padding:8px 6px 7px!important;border-radius:14px!important}html body main.card>#panel-calc2 #calc2-results .inv-detail-box .dv{font-size:1.02em!important}html body main.card>#panel-calc2 #calc2-results .inv-detail-box .dl{margin-top:2px!important;font-size:.7rem!important}#calc2-results .inv-result-card .inv-card-body>.inv-detail-box{margin-top:6px!important}'; document.head.appendChild(st); })();
 (function(){ const st=document.createElement('style'); st.textContent='.c2-profit-slot>#c2-profit-stepper,.c2-profit-slot>.c2-rowprofit{order:1;margin-top:0!important;margin-inline-start:-16px!important}.c2-profit-slot>.c2-acts{order:2;display:flex;align-items:center;gap:5px;margin-inline:auto!important}.c2-acts button{padding:2px 3px!important}#knife-modal,#qk-blank{background:linear-gradient(180deg,#fff3c4 0%,#fff8e1 28%,#fffdf6 70%)!important;background-color:#fffdf6!important}#knife-modal .kn-box{background:transparent!important}html[data-theme="dark"] #knife-modal,html[data-theme="dark"] #qk-blank{background:linear-gradient(180deg,#2e2510,#1c1810)!important;background-color:#1c1810!important}.c2-acts button[aria-label="روش برش و خط‌ها"]{font-size:1.85rem!important;padding:0 4px!important}.c2-acts button img{height:1.5rem!important;width:auto!important}.c2-profit-slot>.c2-prices{order:3;margin-inline-start:0!important}.c2-profit-slot>.c2-prices .inv-card-stats{margin:0!important}.c2-prices-moved .card-action-row{margin-top:0!important}#calc2-result-list>.inv-result-card.c2-prices-moved .inv-card-header{padding-bottom:0!important}#calc2-result-list>.inv-result-card.c2-prices-moved .inv-card-main{padding:0 8px 0 0!important;margin-top:-13px!important;line-height:1.2!important;position:relative;z-index:3;pointer-events:none}#calc2-result-list>.inv-result-card.c2-prices-moved{padding-bottom:2px!important;overflow:visible!important;position:relative;z-index:5}'; document.head.appendChild(st); })();
+/* کارت فاکتور: ابعاد کارتن و قیمت‌ها چسبیده به بالای کادر */
+(function(){ const st=document.createElement('style'); const A='html body main.card #panel-invoices .inv-row-card .inv-result-card'; st.textContent=A+'{padding-top:2px!important}'+A+'>.inv-card-header{padding-top:2px!important}'+A+' .inv-card-main,'+A+' .inv-card-stats,'+A+' .inv-stat{padding-top:0!important;margin-top:0!important}'+A+' .inv-card-main>*:first-child{margin-top:0!important}'; document.head.appendChild(st); })();
+/* تب قیمت: سه کادر جمع بدون عنوان و بالای صفحه */
+(function(){ const st=document.createElement('style'); const T='html body main.card>#panel-calc2 #calc2-results>.inv-result-card'; st.textContent=T+'{order:-1!important;margin-top:0!important}'+T+' .inv-detail-grid>.inv-detail-box>.dl{display:none!important}'; setTimeout(()=>document.head.appendChild(st),0); })();
+/* تب قیمت: کادر نتیجه کم‌ارتفاع */
+(function(){ const st=document.createElement('style'); const R='html body main.card #calc2-carton-list .calc2-row'; st.textContent=R+'{padding-top:9px!important;padding-bottom:9px!important;row-gap:3px!important}'+R+'>.c2-profit-slot{position:relative}'+R+' .c2-sheetinfo{position:absolute;top:44px;inset-inline-start:-6px;white-space:nowrap;cursor:pointer;font-size:.8rem}'+R+' .c2-profit-slot button[aria-label*="سود"]{font-size:3.4rem!important;width:32px!important;height:44px!important}'+R+'>.c2-acts{display:flex!important;flex-wrap:nowrap;flex:1 0 auto;min-width:max-content;order:0;align-self:center;justify-content:center;align-items:center;gap:9px!important}'+R+'>.c2-acts button{padding:0 1px!important}'+R+' .c2-profit-slot>.c2-prices{margin-inline-start:auto!important}'+R+' .c2-profit-slot>.c2-prices{flex:0 0 auto}'+R+' .c2-sheetinfo>.inv-card-meta{margin:0!important;line-height:1.25!important}'+R+' .c2-sheetinfo>.inv-card-meta>div{justify-content:flex-start!important}'+R+'>.c2-profit-slot{margin-top:2px!important}'+R+' .c2-prices .inv-stat>div{margin-top:1px!important;margin-bottom:0!important}html body main.card #calc2-result-list .c2-prices-moved>.inv-card-header{padding-top:0!important;padding-bottom:0!important;min-height:0!important}'; setTimeout(()=>document.head.appendChild(st),0); })();
+/* کادر «سود کل» بنفش */
+(function(){ const st=document.createElement('style'); st.textContent='html body main.card #panel-calc2 .inv-detail-box:has(>#calc2-total-profit){background:#f5f3ff!important;border-color:#c4b5fd!important}html body main.card #panel-calc2 .inv-detail-box:has(>#calc2-total-profit) .dv,html body main.card #panel-calc2 .inv-detail-box:has(>#calc2-total-profit) .dl span,html body main.card #panel-calc2 .inv-detail-box:has(>#calc2-total-profit) #calc2-total-profit-breakdown *{color:#7c3aed!important;-webkit-text-fill-color:#7c3aed!important}'; setTimeout(()=>document.head.appendChild(st),0); })();
+/* کارت فاکتور کم‌ارتفاع‌تر */
+(function(){ const st=document.createElement('style'); var A='html body main.card #panel-invoices .inv-row-card .inv-result-card'; st.textContent=A+'{padding-bottom:4px!important;margin-bottom:8px!important}'+A+'>.inv-card-header{padding-bottom:0!important}'+A+' .inv-stat>div{margin-top:1px!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}'+A+' .inv-stat input{height:22px!important}'+A+' .inv-card-meta{margin-top:2px!important}'+A+' .inv-card-main>div:not(.inv-card-meta):first-child,'+A+' .inv-card-name{font-size:1.02rem!important}'+A+' .card-action-row{grid-auto-rows:28px!important;row-gap:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}'+A+' .inv-card-main>.inv-card-meta:first-child,'+A+' .inv-card-main>.inv-card-meta:first-child *{font-size:1.04rem!important;font-weight:800!important;line-height:1.3!important}'+A+' .inv-card-main>.inv-card-meta:first-child bdi{direction:ltr!important;unicode-bidi:isolate-override!important}'+A+' .inv-card-main>.inv-card-meta:first-child>span{font-size:.76rem!important}'+A+' .inv-stat>div[onclick]{margin-top:4px!important;padding-top:4px!important}'; setTimeout(()=>document.head.appendChild(st),0); })();
+/* دکمه‌های کارت فاکتور در دو ردیف؛ ✏️ کنار ↻ */
+(function(){ const st=document.createElement('style'); const A='html body main.card #panel-invoices .inv-row-card .card-action-row'; st.textContent=A+'{display:grid!important;grid-template-columns:repeat(4,42px);column-gap:8px!important;grid-auto-rows:34px;justify-content:center;justify-items:center;align-items:center;gap:4px 2px!important}'+A+'>button{margin:0!important;padding:0!important}'+A+'>button[aria-label="روش برش و خط‌ها"]{font-size:1.75rem!important}'+A+'>button[aria-label="تولید"]{order:1}'+A+'>button[aria-label="ویرایش در تب قیمت"]{order:2}'+A+'>button[aria-label="ویرایش قیمت فروش"]{order:3}'; document.head.appendChild(st); })();
+/* پشت کادرهای نتیجه در فاکتور باز، کادر اضافه نباشد */
+(function(){ const st=document.createElement('style'); st.textContent='html body main.card #panel-invoices .inv-result-card:has(>.inv-card-body.open>.inv-items-lazy){background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;overflow:visible!important}html body main.card #panel-invoices .inv-result-card:has(>.inv-card-body.open>.inv-items-lazy)>.inv-card-header{border-radius:18px!important;margin-bottom:8px}html body main.card #panel-invoices .inv-result-card:has(>.inv-card-body.open>.inv-items-lazy)>.inv-card-body{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important}'; document.head.appendChild(st); })();
+(function(){ const st=document.createElement('style'); st.textContent='.inv-row-card .inv-card-header{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"main stats" "acts stats";align-items:start;column-gap:8px;row-gap:0}.inv-row-card .inv-card-main{grid-area:main}.inv-row-card .inv-card-stats{grid-area:stats;margin:0!important}.inv-row-card .card-action-row{grid-area:acts;display:grid!important;grid-template-columns:repeat(3,auto);gap:4px 10px!important;justify-content:center!important;justify-items:center;margin-top:6px!important}.inv-row-card .card-action-row button{padding:3px 8px!important;font-size:1.55rem!important}.inv-row-card .card-action-row button img{height:1.6rem!important;width:auto!important}'; document.head.appendChild(st); })();
+(function(){ const st=document.createElement('style'); st.textContent='html body main.card #calc2-carton-list .calc2-row.calc2-row{padding-top:6px!important;padding-bottom:4px!important;row-gap:2px!important}html body main.card #calc2-carton-list .calc2-row.calc2-row .c2-profit-slot>.c2-acts{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;gap:0!important;flex:1 1 0!important;min-width:0!important;margin-inline:6px!important}html body main.card #calc2-carton-list .calc2-row.calc2-row .c2-profit-slot>.c2-acts button{padding:0 1px!important;min-width:0!important;flex:0 0 auto!important}html body main.card #calc2-carton-list .calc2-row.calc2-row .c2-profit-slot>.c2-acts button[aria-label="روش برش و خط‌ها"]{font-size:1.5rem!important}html body main.card #calc2-carton-list .calc2-row.calc2-row>.c2-profit-slot{margin-top:-4px!important}.c2-profit-slot>.c2-prices .inv-stat>div{margin-top:1px!important}.c2-profit-slot>.c2-prices .iv{font-size:.88rem!important}'; document.head.appendChild(st); })();
+/* تب قیمت: لمس هر جای کادر نتایج (به‌جز کنترل‌ها و کادرهای ورودی) بلانک همان کارتن را باز/بسته می‌کند */
+document.addEventListener('click',function(e){
+  try{
+    const row=e.target.closest&&e.target.closest('#calc2-carton-list>.calc2-row'); if(!row) return;
+    const hit=e.target.closest('button,input,select,textarea,label,a,[onclick]:not(.c2-acts),#c2-profit-stepper,.calc2-row-bottom,.calc2-row-num');
+    if(hit&&hit!==row&&row.contains(hit)) return;
+    const id=+row.dataset.id; if(!id) return;
+    openCalc2Sheet(id);
+  }catch(err){ console.error(err); }
+});
 (function(){ const st=document.createElement('style'); st.textContent='.c2-dims4 .field input{padding:8px 1px!important;font-size:.95rem!important;text-align:center;min-width:0;width:100%;box-sizing:border-box}.c2-dims4 .field label,.calc2-row .field>label:not([for]){display:none!important}.calc2-row .c2-dims4 + .full{margin-top:-6px}'; document.head.appendChild(st); })();
 /* کیبورد: بار اول باز شدن برنامه روی چارت L (ردیف اول) فوکوس می‌شود؛ پاک‌کردن (بک‌اسپیس) در چارت خالی ← رفتن به چارت قبلی در همان خط */
 (function(){
@@ -3602,6 +3846,7 @@ function c2SetGlueEnabled(g,on){
 function c2PairLayout(){
   const rows=[...document.querySelectorAll('#calc2-carton-list>.calc2-row')].reverse();   /* بالا به پایین */
   const list=$('calc2-result-list'); if(!list) return;
+  { const ab=$('c2-action-bar'); if(ab) ab.style.setProperty('order',String(100+rows.length*10+5),'important'); }   /* خط ثبت فاکتور/مشتری همیشه زیر همه‌ی کادرها بماند */
   const cards={}, profs={};
   list.querySelectorAll(':scope>.inv-result-card[data-rid]').forEach(c=>{ cards[c.dataset.rid]=c; });
   list.querySelectorAll(':scope>.c2-rowprofit[data-id]').forEach(c=>{ profs[c.dataset.id]=c; });
@@ -3626,6 +3871,42 @@ function c2PairLayout(){
   let raf=0; const go=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ try{c2PairLayout();}catch(_){} }); };
   const hook=()=>{ ['calc2-carton-list','calc2-result-list'].forEach(i=>{ const e=document.getElementById(i); if(e) new MutationObserver(go).observe(e,{childList:true}); }); go(); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hook); else hook();
+})();
+
+/* ریست کنار کادر ثبت مشتری؛ کادر نتیجه هر جایش لمس شود بلانک باز شود؛ باز کردن کیبورد هنگام ورود به برنامه */
+(function(){
+  const st=document.createElement('style'); st.textContent='body:has(#c2-reset-in-row) #c2-reset-wrap{display:none!important}'; document.head.appendChild(st);
+  /* باز کردن بلانک با رها کردن انگشت (نه کلیک): اگر هنگام لمس، نتایج دوباره ساخته شوند (مثلاً با بسته شدن کیبورد)، کلیک گم می‌شود؛ این روش گم نمی‌شود */
+  let pd=null, supUntil=0;
+  const SKIP='.calc2-section-tinted,button,a,input,select,textarea,label,[onclick]:not(.inv-card-header)';
+  document.addEventListener('pointerdown',function(e){
+    pd=null; const t=e.target; if(!t||!t.closest) return;
+    const card=t.closest('#calc2-result-list .inv-result-card[data-rid],.inv-row-card .inv-result-card[data-rid]'); if(!card) return;
+    let sk=t.closest(SKIP); if(sk&&card.contains(sk)&&!sk.matches('.card-action-row,[onclick="event.stopPropagation()"]')) return;   /* فضای خالی ردیف دکمه‌ها و جمع/مانده هم بلانک را باز کند */
+    pd={rid:card.dataset.rid,x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};
+  },true);
+  document.addEventListener('pointerup',function(e){
+    const p=pd; pd=null; if(!p||e.pointerId!==p.id) return;
+    if(Math.abs(e.clientX-p.x)>10||Math.abs(e.clientY-p.y)>10||performance.now()-p.t>600) return;
+    supUntil=performance.now()+450;
+    try{ if(typeof playClickSound==='function') playClickSound(); }catch(_){}
+    try{ openCalc2Sheet(p.rid); }catch(_){}
+  },true);
+  document.addEventListener('pointercancel',function(){ pd=null; },true);
+  document.addEventListener('click',function(e){
+    if(performance.now()<supUntil && e.target.closest && e.target.closest('#calc2-result-list .inv-result-card,.inv-row-card .inv-result-card') && !e.target.closest('button,a,input,select,textarea,label')){ e.stopImmediatePropagation(); e.preventDefault(); }
+  },true);
+  function focusFirst(){
+    try{
+      if(document.getElementById('rp-lock-in')) return;
+      const act=document.activeElement; if(act&&/^(INPUT|TEXTAREA|SELECT)$/.test(act.tagName)) return;
+      const p=document.getElementById('panel-calc2'); if(!p||!p.classList.contains('active')&&getComputedStyle(p).display==='none') return;
+      const r=document.querySelector('#calc2-carton-list .calc2-row'); if(!r) return;
+      const i=document.getElementById('c2-length-'+r.dataset.id); if(i){ i.focus(); try{ i.click(); }catch(_){} }
+    }catch(_){}
+  }
+  window.addEventListener('load',()=>{ setTimeout(focusFirst,500); setTimeout(focusFirst,1500); });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') setTimeout(focusFirst,300); });
 })();
 function c2ApplyCatOff(){
   document.querySelectorAll('.subtype-btn[data-catoff]').forEach(b=>b.classList.toggle('cat-off',c2CatOff(...b.dataset.catoff.split('-'))));
@@ -3740,13 +4021,21 @@ function c2SyncRowPrices(rows,cards){
       box.innerHTML=stats.outerHTML; if(box.firstElementChild) box.firstElementChild.style.display='';
       stats.style.display='none'; c.classList.add('c2-prices-moved');
     } else if(old){ old.remove(); const sl=row.querySelector(':scope>.c2-profit-slot'); if(sl&&!sl.children.length) sl.remove(); }
+    /* ابعاد و تعداد ورق: کنار دکمه‌های − / + همان کارت، تا ارتفاع کادر کم شود */
+    row.querySelector('.c2-sheetinfo')?.remove();
+    const main=c&&c.querySelector('.inv-card-header>.inv-card-main');
+    if(main){
+      const si=document.createElement('div'); si.className='c2-sheetinfo'; si.innerHTML=main.innerHTML;
+      si.setAttribute('onclick',`event.stopPropagation();openCalc2Sheet(${+row.dataset.id})`);
+      c2GetSlot(row).appendChild(si); main.style.display='none';   /* زیر درصد سود */
+    }
     /* دکمه‌های ♻️ شیت بهینه، 🏭 تولید و ✏️ ویرایش قیمت: از ردیف پایین کارت به بالا، بین درصد سود و قیمت فروش می‌آیند */
     const acts=c?[...c.querySelectorAll('.card-action-row button')].filter(b=>/^(پرت|شیت بهینه|پیشنهاد ورق|تولید|روش برش و خط‌ها|ویرایش قیمت فروش)$/.test(b.getAttribute('aria-label')||'')):[];
     const sl0=row.querySelector(':scope>.c2-profit-slot');
     if(c&&acts.length){
-      const slot=c2GetSlot(row); slot.querySelectorAll(':scope>.c2-acts').forEach(x=>x.remove());
-      const box=document.createElement('div'); box.className='c2-acts'; box.setAttribute('onclick','event.stopPropagation()');
-      const _rk=['روش برش و خط‌ها','شیت بهینه','پیشنهاد ورق','تولید','پرت','ویرایش قیمت فروش']; acts.sort((a,b)=>_rk.indexOf(a.getAttribute('aria-label'))-_rk.indexOf(b.getAttribute('aria-label'))); acts.forEach(b=>box.appendChild(b)); slot.appendChild(box);
+      const slot=c2GetSlot(row); row.querySelectorAll('.c2-acts').forEach(x=>x.remove());
+      const box=document.createElement('div'); box.className='c2-acts'; box.setAttribute('onclick',"if(event.target.closest('button'))event.stopPropagation()");
+      const _rk=['روش برش و خط‌ها','شیت بهینه','پیشنهاد ورق','تولید','پرت','ویرایش قیمت فروش']; acts.sort((a,b)=>_rk.indexOf(a.getAttribute('aria-label'))-_rk.indexOf(b.getAttribute('aria-label'))); acts.forEach(b=>box.appendChild(b)); slot.appendChild(box);   /* بین درصد سود (راست) و قیمت‌ها (چپ) */
     } else if(!c&&sl0){ sl0.querySelectorAll(':scope>.c2-acts').forEach(x=>x.remove()); if(!sl0.children.length) sl0.remove(); }
   });
 }
@@ -3784,6 +4073,7 @@ function resetCalc2Cards(){
   calc2LastResults=[];
   Object.keys(c2RowProfit).forEach(k=>delete c2RowProfit[k]);
   calc2InvoiceSubmitted=false;
+  c2EditInvId=null; calc2PriceOv={}; document.getElementById('c2-edit-banner')?.remove();
   renderCartonRows2();
   const l=$('calc2-result-list'); if(l) l.innerHTML='';
   const r=$('calc2-results'); if(r) r.style.display='none';
@@ -3987,7 +4277,7 @@ function applyProfitModeUI(){
   el.type=meter?'text':'number';          /* حالت متری: متن با جداکننده‌ی هزارگان مثل بقیه‌ی قیمت‌ها */
   el.setAttribute('inputmode','decimal');
   el.placeholder=rial?'٪':meter?'200,000':'20';
-  if(meter) el.removeAttribute('max'); else el.max='100';
+  if(meter) el.removeAttribute('max'); else el.removeAttribute('max');
   if(el.parentElement) el.parentElement.style.flex='0 0 auto';   /* عرض کادر = عرض خود عدد، تا + و − بچسبند */
   try{ c2FitProfit(); }catch(_){}
   el.title=rial?'درصد معادل سود (مبلغ ریالی از تنظیمات)':meter?'سود هر متر مربع (ریال)':'درصد سود';
@@ -4017,7 +4307,7 @@ function renderProfitModeInput(){
     const meter=mode!=='percent';
     inp.type=meter?'text':'number';
     inp.setAttribute('inputmode','decimal');
-    if(meter) inp.removeAttribute('max'); else inp.max='100';
+    if(meter) inp.removeAttribute('max'); else inp.removeAttribute('max');
     inp.value=meter?formatNum(getProfitDefault(mode)):String(getProfitDefault('percent'));
     if(inp.parentElement) inp.parentElement.style.flex=mode==='rial'?'0 0 100px':meter?'0 0 84px':'0 0 46px';
   }
@@ -4034,7 +4324,7 @@ function profitDefStep(d){
   const cur=getProfitDefault(mode);
   const v=mode==='rial'?Math.max(0,Math.round(cur+d*1000000))   /* ریالی: هر قدم = ۱۰۰ هزار تومان */
          :mode==='meter'?Math.max(0,Math.round(cur+d*10000))   /* هر قدم = هزار تومان */
-                        :Math.min(100,Math.max(0,Math.round((cur+d)*10)/10));
+                        :Math.max(0,Math.round((cur+d)*10)/10);
   updateProfitDefault(mode,v);
   const inp=$('profit-default-input'); if(inp) inp.value=mode!=='percent'?formatNum(v):String(v);
 }
@@ -4076,7 +4366,7 @@ function calc2ProfitStep(d){
   if(rial){ updateProfitDefault('rial',Math.max(0,getProfitDefault('rial')+d*1000000)); const pi=$('profit-default-input'); if(pi&&getProfitMode()==='rial') pi.value=formatNum(getProfitDefault('rial')); calc2ProfitRerun(); return; }
   const cur=parseFloat((el.value||'').replace(/,/g,''))||0;
   const v=meter?Math.max(0,Math.round(cur+d*(rial?100000:10000)))   /* متری: هر قدم 10,000 ریال؛ ریالی: 100,000 */
-               :Math.min(100,Math.max(0,Math.round((cur+d)*10)/10));
+               :Math.max(0,Math.round((cur+d)*10)/10);
   el.value=meter?formatNum(v):v;
   calc2ProfitRerun();
 }
@@ -4562,6 +4852,7 @@ function calc2CardHtml(r,idx){
       <span style="display:none!important;position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--red-600);color:#fff;font-weight:800;font-size:.66rem;line-height:1;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.28);z-index:2">${idx+1}</span>
       <div class="inv-card-header" style="cursor:pointer" onclick="openCalc2Sheet(${r.id})">
         <div class="inv-card-main" style="padding-top:6px;padding-right:20px">
+          ${window.__invCardMode?`<div class="inv-card-meta" style="font-weight:700;margin-top:2px;display:flex;justify-content:flex-end;align-items:baseline;gap:4px;direction:ltr"><span dir="rtl" style="color:#000">${r.qty} کارتن</span><span>·</span><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${r.length}</span><span style="color:#000">×</span><span style="color:var(--danger)">${r.width}</span><span style="color:#000">×</span><span style="color:#16a34a">${r.height}</span></bdi></div>`:''}
                     <div class="inv-card-meta" style="color:#9c7b56;font-weight:700;margin-top:4px">${r.sheets[0]?`<div style="display:flex;justify-content:flex-end;align-items:baseline;gap:2px;direction:ltr"><span dir="rtl" style="color:#000">${r.sheets[0].sheetsNeed} ورق</span><span>·</span><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${r.sheets[0].sh}</span><span style="color:#000">×</span><span style="color:var(--danger)">${r.sheets[0].sw}</span></bdi><span style="color:#000">${clsD(widthClassOf(r.sheets[0].sw))}</span></div>`:'—'}</div>
           
           ${(r.split&&r.sheets[1])?`<div class="inv-card-meta" style="color:#9c7b56;font-weight:700;margin-top:6px"><div style="display:flex;justify-content:flex-end;align-items:baseline;gap:2px;direction:ltr"><span dir="rtl" style="color:#000">${r.sheets[1].sheetsNeed} ورق</span><span>·</span><bdi dir="ltr" style="unicode-bidi:isolate"><span style="color:#2563eb">${r.sheets[1].sh}</span><span style="color:#000">×</span><span style="color:var(--danger)">${r.sheets[1].sw}</span></bdi><span style="color:#000">${clsD(widthClassOf(r.sheets[1].sw))}</span></div></div><div class="inv-card-meta" style="font-weight:700;margin-top:4px"><span style="color:${r.sheets[1].waste<=0.05?'var(--green-d)':'var(--gold)'}">${r.sheets[1].waste<=0.05?'✔ پرت صفر':'پرت '+r.sheets[1].waste+'%'}</span></div>`:''}
@@ -4569,8 +4860,9 @@ function calc2CardHtml(r,idx){
         <div class="inv-card-stats"><div class="inv-stat" style="display:flex;flex-direction:column;align-items:flex-end;gap:0px">
           ${r.isCheck?`<div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-bottom:4px"><span class="il" style="color:#7c3aed;font-weight:800">چکی</span><span class="iv" style="color:#7c3aed">${formatNum(r.finalPrice)}</span></div>`:''}
           <div style="display:flex;align-items:baseline;gap:6px;line-height:1"><span class="iv" style="color:var(--green-d)">${formatNum(r.isCheck?r.cashPrice:r.finalPrice)}</span></div>
-          <div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:4px"><span class="iv" style="color:#f97316">${formatNum(r.finalPrice-(r.scrapWastePricePerCarton||0))}</span></div>
+          ${invRowMap[r.id]?'':`<div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:4px"><span class="iv" style="color:#f97316">${formatNum(r.finalPrice-(r.scrapWastePricePerCarton||0))}</span></div>`}
           <div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:4px"><span class="iv" style="color:var(--danger)">${formatNum(r.basePriceWithWaste)}</span></div>
+          ${(r.qty>0)?`<div style="display:flex;align-items:baseline;gap:4px;line-height:1;margin-top:3px"><span class="iv" style="color:#7c3aed">${formatNum(r.totalProfit)}</span></div>`:''}${(r.qty>0)?`<div style="display:flex;align-items:baseline;gap:4px;line-height:1;margin-top:3px"><span class="iv" style="color:#f97316">${formatNum((r.scrapWastePricePerCarton||0)*r.qty)}</span></div>`:''}
           ${r.invExtra||''}
         </div></div>
         <div class="card-action-row" style="flex:0 0 100%;margin-top:-18px;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap" onclick="if(event.target.closest('button'))event.stopPropagation()">
@@ -4598,17 +4890,17 @@ function renderCalc2Results(results,totalAll,totalProfit,grain,totalWaste,wasteC
 
   $('c2sec-invoice-all').innerHTML=`
     <div style="display:flex;gap:10px;align-items:stretch;margin-bottom:12px">
-      <button type="button" class="btn btn-opt-blue" style="margin-top:0;flex:0 0 52px;width:52px;min-width:0;padding:0;font-size:.85rem" id="c2inv-submit-btn" aria-label="ثبت فاکتور" title="ثبت فاکتور" onclick="submitCalc2Invoice()"></button>
-      <button type="button" style="margin-top:0;flex:0 0 46px;padding:0;font-size:1.1rem;background:none;border:none;box-shadow:none;cursor:pointer" id="c2-sms-all-btn" onclick="toggleC2SmsOptions()" title="پیام">🗨️</button>
-      <div class="field full" style="margin-bottom:0;flex:0 0 96px;width:96px">
-        <input type="text" id="c2inv-customer" list="customer-datalist" autocomplete="off" oninput="clearError(this)" style="height:33px;padding:0 6px;font-size:.8rem"/>
+      <button type="button" class="btn btn-opt-blue" style="margin-top:0;flex:0 0 28px;width:28px;height:34px;min-width:0;padding:0;font-size:.85rem" id="c2inv-submit-btn" aria-label="ثبت فاکتور" title="ثبت فاکتور" onclick="submitCalc2Invoice()"></button>
+      <div id="c2-sms-opts" style="display:flex;gap:2px;align-items:center;justify-content:center;flex:0 0 auto;margin:0">
+      <button type="button" id="c2-sms-opt-sheet" title="ارسال طبق موجودی انبار" aria-label="ارسال طبق موجودی انبار" onclick="sendAllCartonsToSms('inventory')" style="margin:0;background:none;border:none;box-shadow:none;padding:2px 3px;cursor:pointer;width:auto;min-width:0;display:inline-flex;align-items:center"></button>
+      <button type="button" id="c2-sms-opt-price" title="فقط قیمت واحد (بدون تعداد و جمع کل)" aria-label="فقط قیمت واحد" onclick="sendAllCartonsToSms('priceonly')" style="margin:0;background:none;border:none;box-shadow:none;padding:2px 3px;cursor:pointer;width:auto;min-width:0;display:inline-flex;align-items:center"></button>
+      <button type="button" id="c2-sms-opt-invoice" title="ارسال پیش‌فاکتور" aria-label="ارسال پیش‌فاکتور" onclick="previewCalc2Invoice()" style="margin:0;background:none;border:none;box-shadow:none;padding:2px 3px;cursor:pointer;width:auto;min-width:0;display:inline-flex;align-items:center;font-size:1.35rem;line-height:1">🧾</button>
+      </div>
+      <div class="field full" style="margin-bottom:0;flex:0 0 96px;width:96px;align-self:center">
+        <input type="text" id="c2inv-customer" list="customer-datalist" autocomplete="off" oninput="clearError(this)" style="height:26px;padding:0 6px;font-size:.75rem"/>
         <span class="field-error" id="err-c2inv-customer"></span>
       </div>
-    </div>
-    <div id="c2-sms-opts" style="display:none;gap:14px;justify-content:center;align-items:center;margin:-2px 0 12px">
-      <button type="button" id="c2-sms-opt-sheet" title="ارسال طبق موجودی انبار" aria-label="ارسال طبق موجودی انبار" onclick="sendAllCartonsToSms('inventory')" style="margin:0;background:none;border:none;box-shadow:none;padding:4px 10px;cursor:pointer;width:auto;min-width:0;display:inline-flex;align-items:center"></button>
-      <button type="button" id="c2-sms-opt-price" title="فقط قیمت واحد (بدون تعداد و جمع کل)" aria-label="فقط قیمت واحد" onclick="sendAllCartonsToSms('priceonly')" style="margin:0;background:none;border:none;box-shadow:none;padding:4px 10px;cursor:pointer;width:auto;min-width:0;display:inline-flex;align-items:center"></button>
-      <button type="button" id="c2-sms-opt-invoice" title="ارسال پیش‌فاکتور" aria-label="ارسال پیش‌فاکتور" onclick="previewCalc2Invoice()" style="margin:0;background:none;border:none;box-shadow:none;padding:4px 10px;cursor:pointer;width:auto;min-width:0;display:inline-flex;align-items:center;font-size:1.5rem;line-height:1">🧾</button>
+      <button type="button" id="c2-reset-in-row" aria-label="ریست" title="پاک کردن همه و شروع از اول" onclick="resetCalc2Cards()" style="margin:0 0 0 auto;flex:0 0 28px;width:28px;height:34px;align-self:center;background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:0;font-size:1.3rem;line-height:1;cursor:pointer;color:var(--tx2)">↻</button>
     </div>
     <div id="c2-sms-pick" style="display:none;margin:0 0 12px;padding:12px;border:1.5px solid var(--border);border-radius:16px;background:var(--surface)">
       <div style="display:flex;gap:8px;margin-bottom:10px">
@@ -4890,7 +5182,7 @@ function c2RowProfitStep(id,d){
   else if(m==='rial'){ const cur=(rp.v!=null)?rp.v:getProfitDefault('rial'); rp.v=Math.max(0,cur+d*1000000); }
   else{
     const cur=(rp.v!=null)?rp.v:(getNum('calc2-profit')||0);
-    rp.v=(m==='meter')?Math.max(0,Math.round(cur+d*10000)):Math.min(100,Math.max(0,Math.round((cur+d)*10)/10));
+    rp.v=(m==='meter')?Math.max(0,Math.round(cur+d*10000)):Math.max(0,Math.round((cur+d)*10)/10);
   }
   c2RowProfitSync(); calc2ProfitRerun();
 }
@@ -4898,7 +5190,7 @@ function c2RowProfitInput(id,el){
   const rp=c2RowProfitSet(id), m=getProfitMode();
   if(m!=='percent') formatThousands(el);
   const raw=String(el.value||'').replace(/,/g,'').trim();
-  rp.v=(raw===''||isNaN(+raw))?null:Math.max(0,m==='percent'?Math.min(100,+raw):+raw);
+  rp.v=(raw===''||isNaN(+raw))?null:Math.max(0,+raw);
   clearTimeout(_profitTimer); _profitTimer=setTimeout(()=>{
     const had=document.activeElement&&document.activeElement.id;
     calc2ProfitRerun();
@@ -5556,6 +5848,7 @@ function applyCalc2SuggestedSheet(rowId,idx){
   const c=(calc2SuggestCache[rowId]||[])[idx];
   const r=c2FindRes(rowId);
   if(!c||!r) return;
+  if(invRowMap[rowId]){ invApplySheet(rowId,{sheetId:c.sheetId,sw:c.sw,sh:c.sh}); return; }
   calc2SheetOverride[rowId]={
     sig:calc2OverrideSig({length:c.L,width:c.W,height:c.H,glue:r.glue,layer:r.layer,type:r.type}),
     sheetId:c.sheetId,sw:c.sw,sh:c.sh
@@ -5568,6 +5861,7 @@ function applyCalc2TwoPieceSheet(rowId,kind){
   const c=(calc2TwoPieceCache[rowId]||{})[kind];
   const r=c2FindRes(rowId);
   if(!c||!r) return;
+  if(invRowMap[rowId]){ invApplySheet(rowId,{sheetId:c.sheetId,sw:c.sw,sh:c.sh,twoPiece:true}); return; }
   calc2SheetOverride[rowId]={
     sig:calc2OverrideSig({length:r.length,width:r.width,height:r.height,glue:r.glue,layer:r.layer,type:r.type}),
     sheetId:c.sheetId,sw:c.sw,sh:c.sh,twoPiece:true
@@ -5650,6 +5944,7 @@ function sendSuggestedSheetToProduction(rowId,idx){
    الان بعد از محاسبه، همان کارت باز نگه داشته می‌شود و بخش «قیمت» و «شیت»
    هردو نمایش داده می‌شوند و صفحه به همان کارت اسکرول می‌شود. */
 function applyCalc2SuggestedDims(rowId,L,W,H){
+  if(invRowMap[rowId]){ invApplySheet(rowId,null,{length:L,width:W,height:H}); return; }
   const lEl=$('c2-length-'+rowId), wEl=$('c2-width-'+rowId), hEl=$('c2-height-'+rowId);
   if(lEl) lEl.value=L;
   if(wEl) wEl.value=W;
@@ -6024,6 +6319,47 @@ async function rpShareNative(blob,fname){
     return true;
   }catch(e){ alert('ارسال مستقیم ممکن نشد: '+(e&&e.message||e)); return false; }
 }
+/* اگر اشتراک‌گذاری مستقیم فایل ممکن نبود: (۱) افزونه‌های استاندارد Capacitor (در صورت وجود در APK)، (۲) نمایش تمام‌صفحه‌ی فاکتور با دکمه‌ی اشتراک/ذخیره — بدون پیام گمراه‌کننده‌ی «دانلود شد» */
+function _rpBlobB64(blob){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.onerror=rej; fr.readAsDataURL(blob); }); }
+async function rpInvoiceFallback(blob,fname,canvas){
+  try{
+    const FS=capPlugin('Filesystem'), SH=capPlugin('Share');
+    if(FS&&SH){
+      const w=await FS.writeFile({path:fname,data:await _rpBlobB64(blob),directory:'CACHE'});
+      await SH.share({title:fname,url:w.uri,dialogTitle:'ارسال فاکتور'});
+      return;
+    }
+  }catch(e){ if(/cancel/i.test(String((e&&e.message)||e))) return; }
+  rpInvoiceViewer(blob,fname,canvas);
+}
+function rpInvoiceViewer(blob,fname,canvas){
+  const old=document.getElementById('rp-inv-viewer'); if(old) old.remove();
+  let jpg=''; try{ jpg=canvas.toDataURL('image/jpeg',0.92); }catch(_){}
+  const v=document.createElement('div'); v.id='rp-inv-viewer';
+  v.style.cssText='position:fixed;inset:0;z-index:100001;background:#111;display:flex;flex-direction:column';
+  const b='border:none;border-radius:10px;padding:10px 12px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;flex:1;';
+  v.innerHTML=`<div dir="rtl" style="display:flex;gap:8px;background:#1f2937;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px">
+      <button type="button" id="rpv-share" style="${b}background:#2563eb;color:#fff">📤 اشتراک</button>
+      <button type="button" id="rpv-save" style="${b}background:#16a34a;color:#fff">💾 ذخیره PDF</button>
+      <button type="button" id="rpv-close" style="${b}background:#374151;color:#fff;flex:0 0 auto">✕</button></div>
+    <div id="rpv-note" dir="rtl" style="color:#d1d5db;font-size:.75rem;text-align:center;padding:6px 10px;background:#111">اشتراک مستقیم فایل روی این دستگاه ممکن نیست. اگر دکمه‌ها کار نکرد، از همین صفحه اسکرین‌شات بگیر و در روبیکا بفرست.</div>
+    <div style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;background:#111"><img alt="" style="width:100%;height:auto;background:#fff;border-radius:6px;display:block"></div>`;
+  document.body.appendChild(v);
+  v.querySelector('img').src=jpg;
+  const note=t=>{ const n=v.querySelector('#rpv-note'); if(n) n.textContent=t; };
+  v.querySelector('#rpv-close').onclick=()=>v.remove();
+  v.querySelector('#rpv-save').onclick=()=>{
+    try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; a.style.display='none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),30000); }catch(_){}
+    note('اگر فایل در «دانلودها» پیدا نشد، از همین صفحه اسکرین‌شات بگیر و در روبیکا بفرست.');
+  };
+  v.querySelector('#rpv-share').onclick=async()=>{
+    try{
+      const ib=await (await fetch(jpg)).blob(); const f=new File([ib],fname.replace(/\.pdf$/i,'')+'.jpg',{type:'image/jpeg'});
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:fname}); return; }
+    }catch(e){ if(e&&e.name==='AbortError') return; }
+    note('اشتراک مستقیم روی این دستگاه پشتیبانی نمی‌شود — اسکرین‌شات بگیر و در روبیکا بفرست.');
+  };
+}
 function _c2BuildPreInvoice(name,phone){
   const items=(calc2LastResults||[]).flatMap(r=>{
     const best=r.sheets&&r.sheets[0]; if(!best) return [];
@@ -6089,9 +6425,7 @@ function previewCalc2Invoice(){
       if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
         try{ await navigator.share({files:[file],title:fname}); return; }catch(e){ if(e&&e.name==='AbortError') return; }
       }
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; a.style.display='none';
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-      alert('اشتراک‌گذاری مستقیم پشتیبانی نشد؛ PDF پیش‌فاکتور دانلود شد — از دانلودها در روبیکا بفرستید.');
+      await rpInvoiceFallback(blob,fname,canvas);
     }catch(e){
       alert('ساخت پیش‌فاکتور ناموفق بود: '+(e&&e.message||'خطا'));
       b.disabled=b2.disabled=false; b.textContent='ارسال به روبیکا';
@@ -6113,9 +6447,9 @@ function rpSmsNorm(t){
 }
 /* خروجی: {items:[{L,W,H,N,ok,warn}], ...}. ترتیب اعداد: اولی طول، دومی عرض، سومی ارتفاع (در پنجره‌ی تأیید قابل اصلاح است) */
 function rpSmsParse(raw){
-  const t=rpSmsNorm(raw);
+  const t=rpSmsNorm(raw).replace(/(\d+(?:\.\d+)?)\s*هزار\s*(?:تا\b|عدد)?/g,(m,a)=>Math.round(+a*1000)+' عدد ');   /* «۲ هزار» = 2000 */
   const NUM='(\\d+(?:\\.\\d+)?)';
-  const SEP='\\s*(?:[x×*✕✖]|ایکس|در|بر|\\/)\\s*';
+  const SEP='\\s*(?:[x×*✕✖]|ایکس|در|بر|\\/|[-–—])\\s*';
   const re=new RegExp(NUM+SEP+NUM+SEP+NUM,'gi');
   const ms=[]; let m;
   while((m=re.exec(t))) ms.push({i:m.index,e:m.index+m[0].length,a:[+m[1],+m[2],+m[3]]});
@@ -6126,6 +6460,12 @@ function rpSmsParse(raw){
     const L=g('طول|length|l'),W=g('عرض|width|w'),H=g('ارتفاع|قد|height|h');
     if(L&&W&&H) dimsList=[{i:0,e:0,a:[L,W,H],labeled:true}];
   }
+  /* حالت اضافه: اعداد با فاصله یا حروفی (فقط اگر پیام کلمه‌ی مرتبط با کارتن دارد تا پیامک بانک/تبلیغ اشتباه تشخیص داده نشود) */
+  if(!dimsList.length && (/کارتن|ابعاد|طول|عرض|ارتفاع|قیمت|تعداد|ورق|جعبه/.test(t)||/(?:\S+\s+در\s+){2}\S+/.test(t)) && typeof rpVoiceParse==='function'){
+    try{ const v=rpVoiceParse(t);
+      if([v.L,v.W,v.H].every(x=>x>=1&&x<=300)) dimsList=[{i:0,e:0,a:[v.L,v.W,v.H],labeled:true,vN:v.N}];
+    }catch(_){}
+  }
   const qtyIn=(seg)=>{
     seg=seg||''; let r;
     if((r=/(\d+(?:\.\d+)?)\s*هزار/.exec(seg))) return Math.round(+r[1]*1000);
@@ -6133,12 +6473,14 @@ function rpSmsParse(raw){
     if((r=/(\d+)\s*(?:عدد|تا|کارتن|جعبه|بسته|ت(?![؀-ۿ]))/.exec(seg))) return +r[1];
     const nums=(seg.match(/\d+(?:\.\d+)?/g)||[]).filter(x=>x.replace('.','').length<=6);
     if(nums.length===1) return +nums[0];
+    try{ const q=rpVoiceNumbers('1 1 1 '+seg).slice(3); for(let i=0;i<q.length;i++){ if(q[i].t!=='num') continue; const nx=q[i+1], pv=q[i-1];
+      if((nx&&nx.t==='w'&&_FV_QTY_AFTER.has(nx.v))||(pv&&pv.t==='w'&&_FV_QTY_BEFORE.has(pv.v))) return q[i].v; } }catch(_){}
     return null;
   };
   dimsList=dimsList.filter(d=>d.a.every(v=>v>=1&&v<=300));   /* تاریخ‌ها مثل 26/08/1405 ابعاد حساب نشوند */
   const items=dimsList.map((d,k)=>{
     const next=dimsList[k+1];
-    let N=qtyIn(t.slice(d.e,next?next.i:t.length));
+    let N=(d.vN!=null)?d.vN:qtyIn(t.slice(d.e,next?next.i:t.length));
     if(N==null&&k===0&&!d.labeled) N=qtyIn(t.slice(0,d.i));
     if(N==null&&d.labeled) N=qtyIn(t.replace(/(?:طول|عرض|ارتفاع|قد)\s*[:=]?\s*\d+(?:\.\d+)?/g,' '));
     const [L,W,H]=d.a; const warn=[];
@@ -6147,6 +6489,11 @@ function rpSmsParse(raw){
     if(N==null) warn.push('تعداد پیدا نشد');
     return {L,W,H,N,warn};
   });
+  /* «هر کدوم ۵۰۰ تا»: تعداد مشترک برای کارتن‌هایی که تعداد جدا ندارند */
+  if(items.length>1&&/هر\s*(?:کدوم|کدام|یک|کارتن|مدل)/.test(t)){
+    const shared=(items.find(i=>i.N!=null)||{}).N;
+    if(shared!=null) items.forEach(i=>{ if(i.N==null){ i.N=shared; i.warn=i.warn.filter(w=>w!=='تعداد پیدا نشد'); } });
+  }
   return {items};
 }
 window.rpSmsParse=rpSmsParse;
@@ -6174,14 +6521,14 @@ async function renderAgentPanel(){
   if(!p){ box.innerHTML='<span style="color:var(--tx2)">دریافت پیامک فقط در برنامه‌ی نصب‌شده (APK) کار می‌کند.</span>'; return; }
   try{
     const st=await p.status();
-    const ok=st.sms&&st.notif;
-    box.innerHTML=`<span style="color:${ok?'var(--green-d)':'var(--danger)'};font-weight:700">${ok?'✅ مجوز پیامک و اعلان فعال است':'⚠️ مجوز پیامک/اعلان کامل نیست'}</span> ${ok?'':'<button type="button" onclick="agentAskPerms()" style="margin:0 6px;width:auto;padding:5px 10px;font-size:.76rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">درخواست مجوز</button>'}<div style="color:var(--tx2);font-size:.72rem;margin-top:4px">اگر اعلان دیر می‌آید: تنظیمات گوشی ▸ باتری ▸ برنامه‌ها ▸ رستیک پک ▸ «بدون محدودیت / اجرای خودکار».</div>`;
+    const ok=st.sms&&st.notif&&st.calls!==false&&st.contacts!==false;
+    box.innerHTML=`<span style="color:${ok?'var(--green-d)':'var(--danger)'};font-weight:700">${ok?'✅ مجوز پیامک، تماس‌ها، مخاطبین و اعلان فعال است':'⚠️ مجوز پیامک/تماس/مخاطبین/اعلان کامل نیست'}</span> ${ok?'':'<button type="button" onclick="agentAskPerms()" style="margin:0 6px;width:auto;padding:5px 10px;font-size:.76rem;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surf-alt);cursor:pointer">درخواست مجوز</button>'}<div style="color:var(--tx2);font-size:.72rem;margin-top:4px">اگر اعلان دیر می‌آید: تنظیمات گوشی ▸ باتری ▸ برنامه‌ها ▸ رستیک پک ▸ «بدون محدودیت / اجرای خودکار».</div>`;
     try{
       const d=await p.diag(); const y=v=>v?'✅':'❌';
       const t=d.lastRx?new Date(d.lastRx).toLocaleString('fa-IR'):'هیچ‌وقت';
       box.innerHTML+=`<div dir="rtl" style="margin-top:8px;padding:8px;border:1px dashed var(--border);border-radius:8px;font-size:.72rem;line-height:1.9">🔍 تشخیص: دریافت پیامک ${y(d.recv)} · خواندن صندوق ${y(d.read)} · ارسال ${y(d.send)} · اعلان ${y(d.notif)}<br>آخرین پیامی که برنامه از سیستم گرفت: ${t}${d.lastNote?' ('+d.lastNote+')':''}<br>ذخیره‌شده‌ی در انتظار: ${d.pending} · اندروید ${d.sdk}${(!d.recv||!d.read)&&d.sdk>=33?'<br><b>اندروید ۱۳+:</b> برای برنامه‌ی نصب‌دستی، مجوز پیامک «محدود» است: تنظیمات گوشی ▸ برنامه‌ها ▸ رستیک پک ▸ منوی ⋮ بالا ▸ «اجازه‌ی تنظیمات محدودشده»، بعد مجوز پیامک را بده.':''}</div>`;
     }catch(_){}
-  }catch(e){ box.textContent='خواندن وضعیت مجوز ممکن نشد.'; }
+  }catch(e){ box.innerHTML='<span style="color:var(--danger);font-weight:700">❌ پلاگین پیامک (RpSms) داخل این APK پاسخ نمی‌دهد.</span>'+'<div style="color:var(--tx2);font-size:.72rem;margin-top:4px;direction:ltr;text-align:left">'+escapeHtml(String((e&&e.message)||e||''))+'</div>'+'<div style="color:var(--tx2);font-size:.72rem;margin-top:4px">یعنی بخش اندرویدیِ خواندن پیامک داخل APK نیست یا ثبت نشده. این را فقط با ساخت دوباره‌ی APK (همراه پلاگین RpSms) می‌شود درست کرد.</div>'; }
 }
 async function agentAskPerms(){ try{ await capPlugin('RpSms').requestPerms(); }catch(_){} setTimeout(renderAgentPanel,600); }
 
@@ -6365,29 +6712,419 @@ function rpSmsReplyUI(item,reply,noSheet){
       await p.sendSms({to,text:tx});
       await rpSmsRemove(item);
       rpSmsClose();
-      alert('✅ پیامک ارسال شد.');
+      alert('✉️ برنامه‌ی پیامک با متن آماده باز شد؛ آنجا دکمه‌ی ارسال را بزن.');
     }catch(e){ alert('ارسال نشد: '+(e&&e.message||e)); b.disabled=false; b.textContent='✅ تأیید و ارسال'; }
   };
 }
 async function rpSmsCheck(force){
-  if(rpSmsBusy||!agentOn()) return;
-  const p=capPlugin('RpSms'); if(!p) return;
+  if(rpSmsBusy){ if(force) alert('یک پنجره‌ی پیامک باز است؛ اول آن را ببند و دوباره بزن.'); return; }
+  if(!agentOn()){ if(force) alert('ایجنت خاموش است. تیک «ایجنت پیامک» را روشن کن.'); return; }
+  const p=capPlugin('RpSms');
+  if(!p){ if(force) alert('این برنامه داخل مرورگر/نسخه‌ی وب اجرا شده؛ خواندن پیامک فقط در برنامه‌ی نصب‌شده (APK) کار می‌کند.'); return; }
+  const errs=[];
   try{
     const done=new Set(rpDoneGet()); let list=[];
-    try{ const r=await p.getPending(); list=list.concat((r&&r.items)||[]); }catch(_){}
+    try{ const r=await p.getPending(); list=list.concat((r&&r.items)||[]); }catch(e){ errs.push('getPending: '+((e&&e.message)||e)); }
     /* پشتیبان: صندوق پیامک هم خوانده می‌شود تا پیامی که اعلانش نرسیده هم گرفته شود */
     try{
       let since=+invoiceSettings.agentSince||0; if(!since){ since=Date.now()-24*3600*1000; invoiceSettings.agentSince=since; saveState(); }
       if(force) since=Date.now()-72*3600*1000;
       const r=await p.readInbox({since,limit:40}); list=list.concat((r&&r.items)||[]);
-    }catch(_){}
+    }catch(e){ errs.push('readInbox: '+((e&&e.message)||e)); }
     list.sort((a,b)=>a.time-b.time);
-    const it=list.find(x=>!rpSmsSeen.has(x.id)&&!done.has(rpKey(x))&&((rpSmsNorm(x.body).match(/\d+/g)||[]).length>=3)&&rpSmsParse(x.body).items.length>0);
+    const hasDigits=x=>(rpSmsNorm(x.body).match(/\d+/g)||[]).length>=3 || /کارتن|ابعاد|ورق/.test(String(x.body||''));
+    const it=list.find(x=>(force||!rpSmsSeen.has(x.id))&&!done.has(rpKey(x))&&hasDigits(x)&&rpSmsParse(x.body).items.length>0);
     list.forEach(x=>{ if(!rpSmsParse(x.body).items.length) rpSmsSeen.add(x.id); });
     if(it){ rpSmsSeen.add(it.id); showIncomingSms(it); }
-    else if(force) alert('پیامک تازه‌ای با ابعاد پیدا نشد.');
+    else if(force){
+      if(errs.length&&!list.length) alert('خواندن پیامک ممکن نشد:\n'+errs.join('\n')+'\n\nمجوز پیامک را در همین بخش چک کن؛ اگر خطا «not implemented» است، APK بدون پلاگین RpSms ساخته شده.');
+      else{
+        const nDone=list.filter(x=>done.has(rpKey(x))).length, nNoDim=list.filter(x=>!rpSmsParse(x.body).items.length).length;
+        alert('پیامک تازه‌ای با ابعاد پیدا نشد.\n'+list.length+' پیامک بررسی شد؛ '+nNoDim+' تا ابعاد قابل‌تشخیص نداشت؛ '+nDone+' تا قبلاً پردازش شده بود (برای دیدن دوباره، «پاک کردن حافظه» را بزن).'+(errs.length?'\n\nخطا: '+errs.join(' | '):''));
+      }
+    }
+  }catch(e){ if(force) alert('خطا: '+((e&&e.message)||e)); }
+}
+/* تست ایجنت بدون پیامک واقعی: همان مسیر پیامک دریافتی را با متن نمونه اجرا می‌کند */
+function rpSmsTest(){
+  const el=document.getElementById('agent-test-text'); const txt=((el&&el.value)||'').trim();
+  if(!txt){ alert('یک متن نمونه بنویس؛ مثلاً: کارتن 40*30*20 تعداد 500 عدد'); return; }
+  showIncomingSms({id:'test_'+Date.now(),sender:'',body:txt,time:Date.now()});
+}
+
+/* ══ پل Claude بدون API: متن پیامک + دستور آماده کپی می‌شود؛ جواب JSON چسبانده می‌شود و از همان مسیر ایجنت محاسبه می‌شود ══ */
+function aiBridgeMsg(t,c){ const e=document.getElementById('ai-status'); if(e){ e.textContent=t; e.style.color=c||'var(--tx2)'; } }
+async function aiBridgeCopy(){
+  const sms=(document.getElementById('ai-sms')||{}).value||''; if(!sms.trim()){ aiBridgeMsg('اول متن پیامک را بچسبانید.','var(--danger)'); return; }
+  const prompt='از پیامک مشتری زیر، همه‌ی کارتن‌های درخواستی را استخراج کن.\n'+
+   'فقط و فقط یک آرایه‌ی JSON بده، بدون هیچ توضیح و بدون ```، با همین قالب:\n'+
+   '[{"L":طول,"W":عرض,"H":ارتفاع,"N":تعداد}]\n'+
+   'قواعد: ابعاد به سانتی‌متر و اعداد انگلیسی؛ اگر مشتری ترتیب ابعاد را نگفته، اولین عدد را طول، دومی را عرض و سومی را ارتفاع بگیر؛ '+
+   'اعداد حروفی (مثل «چهل» یا «دو هزار») را به عدد تبدیل کن؛ اگر تعداد مشخص نبود N را null بگذار؛ اگر کارتنی در متن نبود [] بده.\n\n'+
+   'پیامک:\n«'+sms.trim()+'»';
+  try{ await navigator.clipboard.writeText(prompt); aiBridgeMsg('✅ دستور کپی شد؛ حالا در چت Claude بچسبانید.','var(--green-d)'); }
+  catch(_){ const ta=document.getElementById('ai-sms'); const old=ta.value; ta.value=prompt; ta.select(); try{ document.execCommand('copy'); aiBridgeMsg('✅ دستور کپی شد؛ حالا در چت Claude بچسبانید.','var(--green-d)'); }catch(e){ aiBridgeMsg('کپی خودکار ممکن نشد؛ متن داخل کادر را دستی کپی کنید.','var(--danger)'); return; } setTimeout(()=>{ ta.value=old; },100); }
+}
+function aiBridgeParseReply(txt){
+  let t=String(txt||'').replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-0x06F0)).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x0660));
+  const a=t.indexOf('['), b=t.lastIndexOf(']'); if(a<0||b<a) throw new Error('JSON پیدا نشد');
+  const arr=JSON.parse(t.slice(a,b+1)); if(!Array.isArray(arr)) throw new Error('قالب جواب درست نیست');
+  return arr.map(o=>({L:+o.L,W:+o.W,H:+o.H,N:(o.N==null||o.N==='')?null:+o.N}))
+    .filter(o=>[o.L,o.W,o.H].every(v=>isFinite(v)&&v>=1&&v<=300));
+}
+function aiBridgeApply(){
+  let items; try{ items=aiBridgeParseReply((document.getElementById('ai-reply')||{}).value); }catch(e){ aiBridgeMsg('❌ جواب Claude خوانده نشد: '+e.message,'var(--danger)'); return; }
+  if(!items.length){ aiBridgeMsg('❌ کارتنی با ابعاد درست در جواب نبود.','var(--danger)'); return; }
+  const hwl=(typeof agentOrder==='function'&&agentOrder()==='HWL');
+  const body=items.map(o=>(hwl?[o.H,o.W,o.L]:[o.L,o.W,o.H]).join('*')+(o.N!=null?' تعداد '+o.N+' عدد':'')).join(' و ');
+  aiBridgeMsg('✅ '+items.length+' کارتن خوانده شد؛ پنجره‌ی تأیید باز می‌شود.','var(--green-d)');
+  showIncomingSms({id:'test_ai_'+Date.now(),sender:'',body,time:Date.now()});
+}
+
+/* ══ دستیار دستوری (زیر خط محاسبه): دستور فارسی ← پیدا کردن مشتری ← خواندن پیامک‌ها ← استخراج ابعاد ← قیمت در کادرهای محاسبه.
+   بدون API: موتور قاعده‌محور داخل برنامه؛ به همان تشخیص ایجنت (rpSmsParse) و محاسبه‌ی تب قیمت وصل است. ══ */
+(function(){ const st=document.createElement('style'); st.textContent=`
+#c2-ai-box{order:9990;margin:10px 0 4px;border:1.5px solid var(--border);border-radius:16px;background:var(--surf-alt,#fff);padding:8px;display:flex;flex-direction:column;gap:6px}
+#c2-ai-log{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#c2-ai-log:empty{display:none}
+#c2-ai-log .ai-b{max-width:92%;padding:7px 10px;border-radius:12px;font-size:.8rem;line-height:1.8;word-break:break-word;white-space:pre-wrap}
+#c2-ai-log .ai-u{align-self:flex-start;background:var(--brand,#b91c1c);color:#fff}
+#c2-ai-log .ai-a{align-self:flex-end;background:#fff;border:1px solid var(--border);color:var(--tx)}
+#c2-ai-log .ai-a button{margin:4px 3px 0 0;padding:5px 10px;font-size:.74rem;font-weight:700;border:1.5px solid var(--border);border-radius:9px;background:var(--surf-alt,#f6f1e7);cursor:pointer}
+#c2-ai-row{display:flex;gap:6px;align-items:center}
+#c2-ai-input{flex:1;min-width:0;height:38px;border:1.5px solid var(--border);border-radius:19px;padding:0 14px;font-size:.82rem;background:#fff}
+#c2-ai-send{flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:none;background:var(--brand,#b91c1c);color:#fff;font-size:1.2rem;font-weight:800;line-height:1;cursor:pointer;padding:0;margin:0}
+`; document.head.appendChild(st); })();
+const aiNorm=t=>rpSmsNorm(String(t||'')).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200f\u200e]/g,' ').replace(/\s+/g,' ').trim();
+const aiLast10=x=>String(rpSmsNorm(x||'')).replace(/\D/g,'').slice(-10);
+let _aiBtns=[];
+function aiAdd(role,html,btns){
+  const log=document.getElementById('c2-ai-log'); if(!log) return;
+  const d=document.createElement('div'); d.className='ai-b '+(role==='u'?'ai-u':'ai-a'); d.innerHTML=html;
+  (btns||[]).forEach(b=>{ const k=_aiBtns.push(b.fn)-1; const e=document.createElement('button'); e.type='button'; e.textContent=b.label; e.onclick=()=>_aiBtns[k](); d.appendChild(e); });
+  log.appendChild(d); while(log.children.length>24) log.removeChild(log.firstChild); log.scrollTop=log.scrollHeight;
+}
+const aiEsc=t=>escapeHtml(String(t==null?'':t));
+function aiFindCustomer(n){
+  const q=n.toLowerCase(); let best=null,score=0;
+  (customers||[]).forEach(c=>{
+    const nm=aiNorm(c.name||'').toLowerCase(), co=aiNorm(c.company||'').toLowerCase(); if(!nm&&!co) return;
+    let sc=0; if(nm&&q.includes(nm)) sc=nm.length+10;
+    else nm.split(' ').filter(w=>w.length>=3).forEach(w=>{ if(q.includes(w)) sc=Math.max(sc,w.length); });
+    if(!sc&&co&&q.includes(co)) sc=co.length;
+    if(sc>score){ score=sc; best=c; }
+  });
+  return best;
+}
+function aiGuessName(n){
+  let m=/(?:ببین|چک\s*کن|بخون|ببینم|بررسی\s*کن|بگیر)\s+(?:آقای|اقای|خانم|اقا|دکتر|مهندس|حاج\s*آقا|حاج)?\s*([\u0600-\u06FF]{2,}(?:\s[\u0600-\u06FF]{2,})?)\s+(?:در|توی|تو|از|چی|چه)/.exec(n);
+  if(!m) m=/(?:آقای|اقای|خانم|مهندس|دکتر)\s+([\u0600-\u06FF]{2,}(?:\s[\u0600-\u06FF]{2,})?)/.exec(n);
+  if(!m) m=/پیام(?:ک)?(?:\s?ها|‌ها)?(?:ی)?\s+([\u0600-\u06FF]{2,})/.exec(n);
+  const bad=new Set(['در','توی','تو','پیام','پیامک','پیامها','ها','های','مشتری','آخرین','امروز','دیروز','چی','چه','همه','رو','را','ببین','نشونم','نشان','بده','بدی','کن','لیست','هفته','اخیر','جدید','جدیدا','قدیمی']);
+  const w=m&&m[1].split(' ').filter(x=>!bad.has(x)).join(' '); return w||'';
+}
+async function aiReadMessages(sinceMs){
+  const p=capPlugin('RpSms'); if(!p) return {noPlugin:true,list:[]};
+  let list=[];
+  try{ const r=await p.getPending(); list=list.concat((r&&r.items)||[]); }catch(_){}
+  try{ const r=await p.readInbox({since:sinceMs,limit:400}); list=list.concat((r&&r.items)||[]); }catch(e){ if(!list.length) return {err:(e&&e.message)||String(e),list:[]}; }
+  const seen=new Set(); list=list.filter(x=>{ const k=x.id+'|'+x.time; if(seen.has(k)) return false; seen.add(k); return true; });
+  list.sort((a,b)=>b.time-a.time); return {list};
+}
+
+/* ── تماس‌ها و پیش‌نویس پیامک (ارسال فقط با خود کاربر در برنامه‌ی پیامک گوشی) ── */
+async function aiReadCalls(sinceMs){
+  const p=capPlugin('RpSms'); if(!p) return {noPlugin:true,list:[]};
+  try{ const r=await p.readCalls({since:sinceMs,limit:300}); const list=(r&&r.items)||[]; list.sort((a,b)=>b.time-a.time); return {list}; }
+  catch(e){ return {err:(e&&e.message)||String(e),list:[]}; }
+}
+const aiCallType={1:'📥 دریافتی',2:'📤 خروجی',3:'❌ بی‌پاسخ',4:'🎙️ پیام صوتی',5:'🚫 ردشده',6:'⛔ مسدود'};
+function aiSinceOf(n,def){
+  const day=86400000; let since=Date.now()-def*day, txt=def+' روز گذشته';
+  if(/امروز/.test(n)){ const d=new Date(); d.setHours(0,0,0,0); since=d.getTime(); txt='امروز'; }
+  else if(/دیروز/.test(n)){ since=Date.now()-2*day; txt='دیروز و امروز'; }
+  else if(/هفته/.test(n)){ since=Date.now()-7*day; txt='هفته‌ی گذشته'; }
+  return {since,txt};
+}
+async function aiOpenSms(to,text){
+  const p=capPlugin('RpSms');
+  try{ if(p){ await p.sendSms({to,text}); return; } }catch(e){ aiAdd('a','⚠️ باز کردن برنامه‌ی پیامک ممکن نشد: '+aiEsc((e&&e.message)||e)); return; }
+  location.href='sms:'+to+'?body='+encodeURIComponent(text);
+}
+function aiDraftSms(to,text,who){
+  aiAdd('a','✍️ پیش‌نویس پیامک برای '+aiEsc(who||to)+' ('+aiEsc(to)+'):\n«'+aiEsc(text)+'»\nدکمه‌ی زیر برنامه‌ی پیامک را با همین متن باز می‌کند؛ ارسال را خودت می‌زنی.',
+    [{label:'✉️ باز کردن در برنامه‌ی پیامک',fn:()=>aiOpenSms(to,text)}]);
+}
+async function aiCallsCmd(n,cust,guess,phoneIn){
+  const {since,txt}=aiSinceOf(n,30);
+  const r=await aiReadCalls(since);
+  if(r.noPlugin){ aiAdd('a','خواندن تماس‌ها فقط در برنامه‌ی نصب‌شده (APK) ممکن است.'); return; }
+  if(r.err){ aiAdd('a','خواندن تماس‌ها ممکن نشد: '+aiEsc(r.err)+'\nمجوز تماس‌ها را در تنظیمات ← ایجنت بدهید.'); return; }
+  const missedOnly=/بی\s*پاسخ|از\s*دست|نگرفت|جواب\s*ندادم|رد\s*شده/.test(n);
+  let list=r.list;
+  const who=cust?cust.name:(guess||phoneIn||'');
+  if(cust||guess||phoneIn){
+    const phones=new Set(); if(cust&&cust.phone) phones.add(aiLast10(cust.phone)); if(phoneIn) phones.add(aiLast10(phoneIn));
+    const toks=aiNorm(who).toLowerCase().split(' ').filter(w=>w.length>=3);
+    list=list.filter(x=>{ const d=aiLast10(x.number||''); if(d&&phones.has(d)) return true; const nm=aiNorm(x.name||'').toLowerCase(); return !!nm&&toks.some(w=>nm.includes(w)); });
+  }
+  if(missedOnly) list=list.filter(x=>x.type===3||x.type===5);
+  if(!list.length){ aiAdd('a','در '+txt+(who?' از «'+aiEsc(who)+'»':'')+(missedOnly?' تماس بی‌پاسخ':' تماسی')+' پیدا نشد.'); return; }
+  const top=list.slice(0,8);
+  const fmt=x=>{ const d=new Date(x.time); return d.toLocaleDateString('fa-IR-u-nu-latn')+' '+d.toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit'}); };
+  const seen=new Set(), btns=[];
+  top.forEach(x=>{ const d=aiLast10(x.number||''); if(!x.number||seen.has(d)||btns.length>=3) return; seen.add(d);
+    const nm=x.name||x.number; const pre=(x.type===3||x.type===5)?'سلام، تماس شما را دیدم؛ در خدمتم.':'سلام';
+    btns.push({label:'✉️ پیامک به '+nm,fn:()=>aiDraftSms(x.number,pre,nm)}); });
+  aiAdd('a','📞 تماس‌های '+txt+(who?' ('+aiEsc(who)+')':'')+' — '+list.length+' مورد:\n'+top.map((x,i)=>`${i+1}) ${aiEsc(x.name||x.number||'؟')} — ${aiCallType[x.type]||'تماس'} — ${fmt(x)}`+((x.duration>0)?` — ${Math.round(x.duration/60*10)/10} دقیقه`:'')).join('\n'),btns);
+}
+function aiFillCalc(vals,customerName){
+  resetCalc2Cards();
+  for(let i=1;i<vals.length;i++) addCartonRow2();
+  calc2RowIds.forEach((id,i)=>{ const v=vals[i];
+    $('c2-length-'+id).value=v.L; $('c2-width-'+id).value=v.W; $('c2-height-'+id).value=v.H; $('c2-qty-'+id).value=(v.N==null?'':v.N); });
+  if(customerName){ const ci=$('c2inv-customer'); if(ci) ci.value=customerName; }
+  runCalc2();
+}
+function aiSummary(){
+  const res=calc2LastResults||[]; if(!res.length) return 'نتیجه‌ای محاسبه نشد (تعداد یا ابعاد کامل نیست).';
+  return res.map((r,i)=>`${i+1}) ${r.length}×${r.width}×${r.height} — ${formatNum(r.qty)} عدد\n   قیمت واحد: ${formatNum(r.finalPrice)} ریال · جمع: ${formatNum(r.totalPrice)} ریال`+((r.sheets&&r.sheets.length)?'':'\n   ⚠️ ورق مناسب در انبار نیست')).join('\n');
+}
+function aiApplyOrder(items){ return items.map(o=>agentOrder()==='HWL'?{L:o.H,W:o.W,H:o.L,N:o.N}:{L:o.L,W:o.W,H:o.H,N:o.N}); }
+function aiQuote(items,custName,srcItem,srcLabel){
+  const vals=aiApplyOrder(items);
+  aiFillCalc(vals,custName||'');
+  const miss=vals.some(v=>v.N==null);
+  const btns=[];
+  if(srcItem&&vals.every(v=>v.N!=null)) btns.push({label:'📩 پیامک پاسخ',fn:()=>rpSmsCalc(srcItem,vals)});
+  btns.push({label:'🧾 ثبت فاکتور',fn:()=>{
+    const ci=$('c2inv-customer'); if(ci&&!ci.value&&custName) ci.value=custName;
+    if(!ci||!ci.value){ aiAdd('a','مشتری مشخص نیست؛ نام مشتری را در کادر نام بنویسید و دوباره بزنید.'); return; }
+    if(!(calc2LastResults||[]).length){ aiFillCalc(vals,ci.value); }
+    const n0=invoices.length; submitCalc2Invoice();
+    aiAdd('a',invoices.length>n0?'✅ فاکتور برای «'+aiEsc(ci.value)+'» ثبت شد.':'ℹ️ فاکتور ثبت نشد؛ پیام بالای کادر را بررسی کنید (مثلاً موجودی ورق).');
+  }});
+  aiAdd('a',(srcLabel?srcLabel+'\n':'')+aiSummary()+(miss?'\n⚠️ تعداد مشخص نبود؛ کادر ابعاد پر شد، تعداد را خودتان بزنید.':'')+'\n✅ در کادرهای بالا آماده شد.',btns);
+}
+async function aiHandle(raw){
+  const n=aiNorm(raw), low=n.toLowerCase();
+  if(!n) return;
+  if(/^(کمک|راهنما|help|\?)$/.test(n)){ aiAdd('a','می‌توانید بنویسید:\n• برو ببین فرهاد در پیام‌ها چی گفته، قیمتش رو آماده کن\n• آخرین پیام‌ها رو نشونم بده\n• تماس‌های بی‌پاسخ امروز رو نشونم بده\n• تماس‌های فرهاد رو ببین\n• برای فرهاد پیامک بنویس: سفارشتان فردا آماده است\n• قیمت کارتن 40*30*25 تعداد 500\n• کادرها رو پاک کن'); return; }
+  if(/(پاک|خالی|ریست)\s*(کن|کردن)?/.test(n)&&/(کادر|محاسبه|همه)/.test(n)){ resetCalc2Cards(); aiAdd('a','✅ کادرهای محاسبه پاک شد.'); return; }
+  const forMsg=/پیام|پیامک|sms|اس\s*ام\s*اس/i.test(n);
+  const parsedDirect=rpSmsParse(n).items;
+  const cust=aiFindCustomer(n), phoneIn=(n.match(/09\d{9}/)||[])[0]||'';
+  const guess=cust?'':aiGuessName(n);
+  /* ۰) پیش‌نویس پیامک: «برای فرهاد پیامک بنویس: ...» ← برنامه‌ی پیامک باز می‌شود، ارسال با خودت */
+  if(/(?:پیام(?:ک)?|اس\s*ام\s*اس)\s*(?:بده|بفرست|بنویس|بزن|آماده\s*کن)|(?:بنویس|بفرست)\s+(?:برای|به)|پیش\s*نویس/.test(n)){
+    const to=phoneIn?phoneIn:(cust&&cust.phone?rpTkPhone(cust.phone):'');
+    const who=cust?cust.name:(guess||phoneIn||'');
+    if(!to){ aiAdd('a',cust?('برای «'+aiEsc(cust.name)+'» شماره ثبت نشده؛ شماره را در دستور بنویسید.'):'گیرنده مشخص نیست؛ نام مشتری ثبت‌شده یا شماره را بنویسید.\nمثلاً: «برای فرهاد پیامک بنویس: سفارشتان فردا آماده است»'); return; }
+    const mt=/[:：]\s*([\s\S]+)$/.exec(raw)||/\sکه\s+([\s\S]+)$/.exec(raw);
+    const text=mt?mt[1].trim():'';
+    if(!text){ aiAdd('a','متن پیامک را بعد از «:» بنویسید.\nمثلاً: «برای '+aiEsc(who||to)+' پیامک بنویس: سفارشتان فردا آماده است»'); return; }
+    aiDraftSms(to,text,who); return;
+  }
+  /* ۰.۵) تماس‌ها */
+  if(/تماس|زنگ|مکالمه/.test(n)&&!parsedDirect.length){ await aiCallsCmd(n,cust,guess,phoneIn); return; }
+  /* ۱) ابعاد مستقیم در همین دستور (و ربطی به خواندن پیام ندارد) */
+  if(parsedDirect.length&&!(forMsg&&(cust||guess||phoneIn))){
+    const fakeItem={id:'test_ai_'+Date.now(),sender:'',body:n,time:Date.now()};
+    aiQuote(parsedDirect,cust?cust.name:'',fakeItem,'🔎 ابعاد از متن دستور خوانده شد.'); return;
+  }
+  /* ۲) لیست آخرین پیام‌ها */
+  const day=86400000; let since=Date.now()-30*day, sinceTxt='۳۰ روز گذشته';
+  if(/امروز/.test(n)){ const d=new Date(); d.setHours(0,0,0,0); since=d.getTime(); sinceTxt='امروز'; }
+  else if(/دیروز/.test(n)){ since=Date.now()-2*day; sinceTxt='دیروز و امروز'; }
+  else if(/هفته/.test(n)){ since=Date.now()-7*day; sinceTxt='هفته‌ی گذشته'; }
+  if(!(cust||guess||phoneIn)&&/(آخرین|لیست|نشون|نشان|نمایش)/.test(n)&&forMsg){
+    const r=await aiReadMessages(since); if(r.noPlugin){ aiAdd('a','خواندن پیامک فقط در برنامه‌ی نصب‌شده (APK) ممکن است. متن پیامک را همین‌جا بچسبانید یا ابعاد را در دستور بنویسید.'); return; }
+    if(r.err){ aiAdd('a','خواندن پیامک ممکن نشد: '+aiEsc(r.err)); return; }
+    const withDims=r.list.map(x=>({x,it:rpSmsParse(x.body).items})).filter(o=>o.it.length).slice(0,5);
+    if(!withDims.length){ aiAdd('a','در '+sinceTxt+' پیامی با ابعاد کارتن پیدا نشد.'); return; }
+    aiAdd('a',withDims.map((o,i)=>`${i+1}) ${aiEsc(o.x.name||o.x.sender||'؟')} — ${new Date(o.x.time).toLocaleDateString('fa-IR-u-nu-latn')}\n   `+o.it.map(t=>`${t.L}×${t.W}×${t.H}${t.N!=null?' × '+t.N:''}`).join('، ')).join('\n'),
+      withDims.map((o,i)=>({label:'محاسبه '+(i+1),fn:()=>aiQuote(o.it,'',o.x,'📨 پیام '+(o.x.sender||'')+':')})));
+    return;
+  }
+  /* ۳) پیام‌های یک مشتری مشخص */
+  if(cust||guess||phoneIn||forMsg){
+    const name=cust?cust.name:guess;
+    if(!cust&&!guess&&!phoneIn){ aiAdd('a','نام مشتری یا شماره را هم بنویسید؛ مثلاً: «پیام‌های فرهاد رو ببین».'); return; }
+    const r=await aiReadMessages(since);
+    if(r.noPlugin){ aiAdd('a','خواندن پیامک فقط در برنامه‌ی نصب‌شده (APK) ممکن است.\nمتن پیام '+aiEsc(name||phoneIn)+' را همین‌جا بچسبانید تا ابعادش را حساب کنم.'); return; }
+    if(r.err){ aiAdd('a','خواندن پیامک ممکن نشد: '+aiEsc(r.err)+'\nمجوز پیامک را در تنظیمات ← ایجنت چک کنید.'); return; }
+    const phones=new Set(); if(cust&&cust.phone) phones.add(aiLast10(cust.phone)); if(phoneIn) phones.add(aiLast10(phoneIn));
+    const nameTokens=aiNorm(name||'').toLowerCase().split(' ').filter(w=>w.length>=3);
+    const mine=r.list.filter(x=>{
+      const sd=aiLast10(x.sender||''); if(sd&&phones.has(sd)) return true;
+      const sl=aiNorm((x.name||'')+' '+(x.sender||'')).toLowerCase(), bd=aiNorm(x.body||'').toLowerCase();
+      return nameTokens.some(w=>sl.includes(w)||bd.includes(w));
+    });
+    if(!mine.length){
+      aiAdd('a',`در ${sinceTxt} پیامی از «${aiEsc(name||phoneIn)}» پیدا نشد.`+((!cust&&!phoneIn)?'\nاین نام در لیست مشتریان نیست؛ شماره‌اش را بنویسید یا اول در تب مشتری ثبت کنید.':'')); return;
+    }
+    const cands=mine.map(x=>({x,it:rpSmsParse(x.body).items})).filter(o=>o.it.length);
+    if(!cands.length){ aiAdd('a',`${mine.length} پیام از «${aiEsc(name||phoneIn)}» بود ولی ابعاد کارتنی در آن‌ها پیدا نشد.\nآخرین پیام: «${aiEsc(String(mine[0].body||'').slice(0,120))}»`); return; }
+    const top=cands[0], dt=new Date(top.x.time).toLocaleDateString('fa-IR-u-nu-latn')+' '+faWeekdayOf(new Date(top.x.time));
+    aiQuote(top.it,cust?cust.name:(name||''),top.x,`📨 آخرین پیام ${aiEsc(name||phoneIn)} (${dt}):\n«${aiEsc(String(top.x.body||'').slice(0,140))}»`);
+    if(cands.length>1) aiAdd('a',`ℹ️ ${cands.length-1} پیام قدیمی‌تر دیگر هم با ابعاد بود.`,cands.slice(1,4).map((o,i)=>({label:'پیام '+(i+2),fn:()=>aiQuote(o.it,cust?cust.name:(name||''),o.x,'📨 پیام '+new Date(o.x.time).toLocaleDateString('fa-IR-u-nu-latn')+':')})));
+    return;
+  }
+  aiAdd('a','متوجه نشدم 🤔 «کمک» را بنویسید تا مثال‌ها را ببینید.\nمثلاً: «برو ببین فرهاد در پیام‌ها چی گفته، قیمتش رو آماده کن»');
+}
+async function aiSend(){
+  const inp=document.getElementById('c2-ai-input'); const t=(inp&&inp.value||'').trim(); if(!t) return;
+  inp.value=''; aiAdd('u',aiEsc(t));
+  try{ await aiHandle(t); }catch(e){ aiAdd('a','⚠️ خطا: '+aiEsc((e&&e.message)||e)); }
+}
+function rpSmsResetDone(){ try{ localStorage.removeItem('rpSmsDone'); }catch(_){} rpSmsSeen.clear(); alert('حافظه‌ی پیامک‌های پردازش‌شده پاک شد.'); }
+/* ══ لیست وظایف (شخصی / مشتری / ایجنت) — داخل invoiceSettings.tasks ذخیره می‌شود ══ */
+const rpTk=()=>{ if(!Array.isArray(invoiceSettings.tasks)) invoiceSettings.tasks=[]; return invoiceSettings.tasks; };
+let rpTkFilter='today', rpTkEditId=null;
+const _tp=n=>String(n).padStart(2,'0');
+const rpTkFmt=d=>d.getFullYear()+'-'+_tp(d.getMonth()+1)+'-'+_tp(d.getDate())+'T'+_tp(d.getHours())+':'+_tp(d.getMinutes());
+const rpTkDate=s=>{ if(!s) return null; const d=new Date(s); return isNaN(d)?null:d; };
+const rpTkKinds={me:'👤 شخصی',cust:'📞 مشتری',agent:'🤖 ایجنت'};
+const rpTkPrio={3:'🔴',2:'🟡',1:'🟢'};
+function rpTkPhone(s){ let d=rpSmsNorm(s).replace(/\D/g,''); if(d.startsWith('0098')) d=d.slice(4); if(d.startsWith('98')&&d.length===12) d='0'+d.slice(2); else if(d.length===10&&d[0]==='9') d='0'+d; return d; }
+function rpTkAdd(o){ const a=rpTk(); const t={id:a.reduce((m,x)=>Math.max(m,x.id||0),0)+1,title:'',kind:'me',due:'',prio:2,phone:'',smsText:'',done:false,fired:false,created:Date.now(),...o}; a.push(t); return t; }
+function rpTkKindUI(){ const k=document.getElementById('tk-kind').value; document.getElementById('tk-sms-wrap').style.display=k==='agent'?'':'none'; }
+function rpTkAddForm(){
+  const g=id=>document.getElementById(id);
+  const title=g('tk-title').value.trim(); if(!title){ alert('عنوان وظیفه را بنویس.'); return; }
+  const kind=g('tk-kind').value, phone=rpTkPhone(g('tk-phone').value);
+  if(kind==='agent'&&phone.length<10){ alert('برای وظیفه‌ی ایجنت، شماره‌ی گیرنده‌ی درست لازم است.'); return; }
+  const o={title,kind,due:g('tk-due').value,prio:+g('tk-prio').value,phone,smsText:kind==='agent'?(g('tk-sms').value.trim()||title):'',fired:false};
+  if(rpTkEditId){ const t=rpTk().find(x=>x.id===rpTkEditId); if(t) Object.assign(t,o); rpTkEditId=null; g('tk-add-btn').textContent='➕ افزودن وظیفه'; }
+  else rpTkAdd(o);
+  ['tk-title','tk-due','tk-phone','tk-sms'].forEach(i=>g(i).value=''); g('tk-kind').value='me'; g('tk-prio').value='2'; rpTkKindUI();
+  saveState(); rpTkRender();
+}
+/* تبدیل یک خط متن آزاد به وظیفه */
+function rpTkParseLine(line){
+  let s=rpSmsNorm(line).trim().replace(/^(?:[-•*▪●]|\d{1,2}\s*[.)\-]\s)\s*/,'').trim(); if(!s) return null;
+  const o={title:s,kind:'me',prio:2,due:'',phone:'',smsText:''}; let c=s;
+  const pm=/(?:\+98|0098|98|0)?9\d{2}[\s-]?\d{3}[\s-]?\d{4}/.exec(c);
+  if(pm){ o.phone=rpTkPhone(pm[0]); c=c.replace(pm[0],' '); }
+  let day=null, h=null, mi=0;
+  if(/پس\s*فردا/.test(c)){ day=2; c=c.replace(/پس\s*فردا/,' '); } else if(/فردا/.test(c)){ day=1; c=c.replace(/فردا/,' '); } else if(/امروز/.test(c)){ day=0; c=c.replace(/امروز/,' '); }
+  const tm=/ساعت\s*(\d{1,2})(?::(\d{2}))?\s*(صبح|ظهر|عصر|شب)?/.exec(c)||/(\d{1,2})(?::(\d{2}))?\s*(صبح|ظهر|عصر|شب)/.exec(c)||/(\d{1,2}):(\d{2})/.exec(c);
+  if(tm){ h=+tm[1]; mi=+(tm[2]||0); const ap=tm[3];
+    if((ap==='عصر'||ap==='شب')&&h<12) h+=12; else if(ap==='ظهر'&&h<11) h+=12; else if(!ap&&h>=1&&h<=6) h+=12;
+    c=c.replace(tm[0],' '); if(h>23||mi>59) h=null; }
+  if(day!==null||h!==null){ const now=new Date(), d=new Date(now); d.setSeconds(0,0); d.setDate(d.getDate()+(day||0)); if(h!==null) d.setHours(h,mi); else d.setHours(9,0); if(day===null&&d<now) d.setDate(d.getDate()+1); o.due=rpTkFmt(d); }
+  if(/فوری|مهم|اورژانس|حتماً|حتما/.test(c)) o.prio=3; else if(/بعداً|بعدا|فرصت/.test(c)) o.prio=1;
+  if(o.phone&&/پیامک|اس\s*ام\s*اس|بفرست|ارسال/.test(c)){ o.kind='agent'; o.smsText=c.replace(/(?:یک\s*)?پیامک|بفرست(?:ید)?|بده|ارسال\s*کن/g,' ').replace(/\s+/g,' ').trim().replace(/(?:^|\s)به$/,''); }
+  else if(o.phone||/مشتری|تماس|زنگ|پیگیری|فاکتور|سفارش|قیمت/.test(c)) o.kind='cust';
+  c=c.replace(/\s+/g,' ').trim(); if(c) o.title=c;
+  return o;
+}
+function rpTkBulk(){
+  const el=document.getElementById('tk-bulk'); const lines=(el.value||'').split('\n').map(rpTkParseLine).filter(Boolean);
+  if(!lines.length){ alert('لیست خالی است؛ هر خط یک وظیفه.'); return; }
+  lines.forEach(o=>rpTkAdd(o)); el.value=''; saveState(); rpTkFilter='all'; rpTkRender();
+  alert('✅ '+lines.length+' وظیفه اضافه شد. وظایف بدون زمان را با «برنامه‌ریزی کن» زمان‌بندی کن.');
+}
+function rpTkPlan(){
+  const st=Math.max(0,Math.min(23,+invoiceSettings.taskStart||9)), en=Math.max(st+1,Math.min(24,+invoiceSettings.taskEnd||18)), len=Math.max(5,+invoiceSettings.taskMin||30);
+  const open=rpTk().filter(t=>!t.done&&!t.due).sort((a,b)=>(b.prio-a.prio)||(a.created-b.created));
+  if(!open.length){ alert('وظیفه‌ی بدون زمان وجود ندارد.'); return; }
+  const busy=rpTk().filter(t=>!t.done&&t.due).map(t=>{ const d=rpTkDate(t.due); return d?[d.getTime(),d.getTime()+len*60000]:null; }).filter(Boolean);
+  const dayStart=d=>{ const x=new Date(d); x.setHours(st,0,0,0); return x; }, dayEnd=d=>{ const x=new Date(d); x.setHours(en,0,0,0); return x; };
+  let cur=new Date(); cur.setSeconds(0,0); cur.setMinutes(Math.ceil(cur.getMinutes()/15)*15);
+  const fits=d=>{ const a=d.getTime(), b=a+len*60000; return !busy.some(x=>a<x[1]&&b>x[0]); };
+  for(const t of open){
+    for(let guard=0;guard<3000;guard++){
+      if(cur.getDay()===5){ cur=dayStart(cur); cur.setDate(cur.getDate()+1); continue; }
+      const ds=dayStart(cur), de=dayEnd(cur);
+      if(cur<ds) cur=new Date(ds);
+      if(cur.getTime()+len*60000>de.getTime()){ cur=dayStart(cur); cur.setDate(cur.getDate()+1); continue; }
+      if(!fits(cur)){ cur=new Date(cur.getTime()+15*60000); continue; }
+      break;
+    }
+    t.due=rpTkFmt(cur); t.fired=false; busy.push([cur.getTime(),cur.getTime()+len*60000]); cur=new Date(cur.getTime()+len*60000);
+  }
+  saveState(); rpTkFilter='all'; rpTkRender();
+  alert('🗓 '+open.length+' وظیفه زمان‌بندی شد.');
+}
+function rpTkSetFilter(f){ rpTkFilter=f; rpTkRender(); }
+function rpTkRender(){
+  const g=id=>document.getElementById(id); const box=g('tk-list'); if(!box) return;
+  if(g('tk-st')) g('tk-st').value=+invoiceSettings.taskStart||9;
+  if(g('tk-en')) g('tk-en').value=+invoiceSettings.taskEnd||18;
+  if(g('tk-min')) g('tk-min').value=+invoiceSettings.taskMin||30;
+  const all=rpTk(), today=rpTkFmt(new Date()).slice(0,10);
+  const F=[['today','امروز'],['nodue','بدون زمان'],['all','همه'],['done','انجام‌شده']];
+  g('tk-filters').innerHTML=F.map(([k,l])=>`<button type="button" onclick="rpTkSetFilter('${k}')" style="flex:1;margin:0;padding:7px 2px;font-size:.74rem;font-weight:700;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;background:${rpTkFilter===k?'#2563eb':'var(--surf-alt)'};color:${rpTkFilter===k?'#fff':'inherit'}">${l}</button>`).join('');
+  let L=all.filter(t=>rpTkFilter==='done'?t.done:(!t.done&&(rpTkFilter==='all'||(rpTkFilter==='nodue'?!t.due:(t.due&&t.due.slice(0,10)<=today)))));
+  L.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(b.prio-a.prio));
+  if(!L.length){ box.innerHTML='<div style="text-align:center;color:var(--tx2);font-size:.8rem;padding:14px">وظیفه‌ای نیست.</div>'; rpTkBadge(); return; }
+  box.innerHTML=L.map(t=>{ const d=rpTkDate(t.due), late=d&&!t.done&&d.getTime()<Date.now();
+    const when=d?d.toLocaleString('fa-IR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'بدون زمان';
+    return `<div style="border:1.5px solid ${late?'#dc2626':'var(--border)'};border-radius:12px;padding:9px 10px;margin-bottom:8px;${t.done?'opacity:.55':''}">
+      <div style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" ${t.done?'checked':''} onchange="rpTkDone(${t.id},this.checked)" style="width:20px;height:20px;margin:2px 0 0;flex:0 0 auto">
+      <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.88rem;${t.done?'text-decoration:line-through':''}">${rpTkPrio[t.prio]||''} ${rpSmsEsc(t.title)}</div>
+      <div style="font-size:.72rem;color:${late?'#dc2626':'var(--tx2)'};margin-top:2px">${rpTkKinds[t.kind]||''} · ⏰ ${when}${t.phone?' · '+rpSmsEsc(t.phone):''}${late?' · عقب‌افتاده':''}</div></div></div>
+      <div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">
+        ${t.phone?`<a href="tel:${rpSmsEsc(t.phone)}" style="text-decoration:none;padding:4px 9px;border:1.5px solid var(--border);border-radius:8px;font-size:.78rem">📞</a>`:''}
+        ${t.kind==='agent'&&!t.done?`<button type="button" onclick="rpTkRunNow(${t.id})" style="margin:0;width:auto;padding:4px 9px;border:1.5px solid var(--border);border-radius:8px;font-size:.74rem;background:none;cursor:pointer">🤖 آماده‌سازی الان</button>`:''}
+        <button type="button" onclick="rpTkEdit(${t.id})" style="margin:0;width:auto;padding:4px 9px;border:1.5px solid var(--border);border-radius:8px;font-size:.78rem;background:none;cursor:pointer">✏️</button>
+        <button type="button" onclick="rpTkDel(${t.id})" style="margin:0;width:auto;padding:4px 9px;border:1.5px solid var(--border);border-radius:8px;font-size:.78rem;background:none;cursor:pointer">✕</button></div></div>`; }).join('');
+  rpTkBadge();
+}
+function rpTkDone(id,v){ const t=rpTk().find(x=>x.id===id); if(t){ t.done=!!v; saveState(); } rpTkRender(); }
+function rpTkDel(id){ if(!confirm('این وظیفه حذف شود؟')) return; invoiceSettings.tasks=rpTk().filter(x=>x.id!==id); saveState(); rpTkRender(); }
+function rpTkEdit(id){
+  const t=rpTk().find(x=>x.id===id); if(!t) return; const g=i=>document.getElementById(i);
+  g('tk-title').value=t.title; g('tk-kind').value=t.kind; g('tk-due').value=t.due||''; g('tk-prio').value=String(t.prio); g('tk-phone').value=t.phone||''; g('tk-sms').value=t.smsText||'';
+  rpTkKindUI(); rpTkEditId=id; g('tk-add-btn').textContent='💾 ذخیره‌ی تغییرات'; g('tk-title').scrollIntoView({block:'center'});
+}
+function rpTkBadge(){
+  const b=document.getElementById('tk-badge'); if(!b) return;
+  const n=rpTk().filter(t=>{ const d=rpTkDate(t.due); return !t.done&&d&&d.getTime()<=Date.now(); }).length;
+  b.style.display=n?'':'none'; b.textContent=n;
+}
+function rpTkClose(){ const m=document.getElementById('rp-task-modal'); if(m) m.remove(); }
+function rpTkRunNow(id){ const t=rpTk().find(x=>x.id===id); if(t){ rpTkClose(); rpTkFire(t); } }
+function rpTkFire(t){
+  rpTkClose(); t.fired=true; saveState();
+  const isA=t.kind==='agent', esc=rpSmsEsc;
+  const m=document.createElement('div'); m.id='rp-task-modal'; m.style.cssText=_rpBox;
+  m.innerHTML=`<div dir="rtl" style="${_rpCard}">
+    <div style="font-weight:800;margin-bottom:6px">${isA?'🤖 ایجنت: وقت ارسال پیامک':'⏰ وقت وظیفه'}</div>
+    <div style="font-size:.95rem;font-weight:700;margin-bottom:8px">${rpTkPrio[t.prio]||''} ${esc(t.title)}</div>
+    ${isA?`<label style="font-size:.8rem;font-weight:700">گیرنده</label><input id="tkm-to" type="tel" value="${esc(t.phone)}" style="box-sizing:border-box;width:100%;padding:9px;border:1.5px solid #ccc;border-radius:8px;direction:ltr;font:inherit;margin:4px 0 8px;background:#fff;color:#111">
+      <label style="font-size:.8rem;font-weight:700">متن پیامک (قابل ویرایش)</label><textarea id="tkm-text" rows="5" style="box-sizing:border-box;width:100%;padding:9px;border:1.5px solid #ccc;border-radius:8px;font:inherit;margin-top:4px;background:#fff;color:#111">${esc(t.smsText||t.title)}</textarea>
+      <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="tkm-send" style="${_rpBtn}flex:1.4;background:#16a34a;color:#fff">✅ تأیید و ارسال</button><button type="button" id="tkm-app" style="${_rpBtn}flex:1;background:#eef2ff;color:#3730a3">در برنامه‌ی پیامک</button></div>`
+     :`<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="tkm-done" style="${_rpBtn}flex:1.4;background:#16a34a;color:#fff">✅ انجام شد</button>${t.phone?`<a href="tel:${esc(t.phone)}" style="${_rpBtn}flex:1;background:#eef2ff;color:#3730a3;text-align:center;text-decoration:none">📞 تماس</a>`:''}</div>`}
+    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="tkm-snooze" style="${_rpBtn}flex:1;background:#fef3c7;color:#92400e">⏰ ۱۰ دقیقه بعد</button><button type="button" id="tkm-close" style="${_rpBtn}flex:1;background:none;color:#6b7280">بستن</button></div>
+  </div>`;
+  document.body.appendChild(m);
+  const q=id=>m.querySelector(id);
+  q('#tkm-close').onclick=()=>{ rpTkClose(); rpTkRender(); };
+  q('#tkm-snooze').onclick=()=>{ t.due=rpTkFmt(new Date(Date.now()+10*60000)); t.fired=false; saveState(); rpTkClose(); rpTkRender(); };
+  if(!isA){ q('#tkm-done').onclick=()=>{ t.done=true; saveState(); rpTkClose(); rpTkRender(); }; return; }
+  const finish=()=>{ t.done=true; saveState(); rpTkClose(); rpTkRender(); };
+  q('#tkm-app').onclick=()=>{ const to=q('#tkm-to').value.trim(), tx=q('#tkm-text').value; window.location.href='sms:'+encodeURIComponent(to)+'?body='+encodeURIComponent(tx); finish(); };
+  q('#tkm-send').onclick=async()=>{
+    const to=q('#tkm-to').value.trim(), tx=q('#tkm-text').value.trim();
+    if(!to||!tx){ alert('شماره و متن نباید خالی باشد.'); return; }
+    if(agentSend()==='app'){ q('#tkm-app').click(); return; }
+    const p=capPlugin('RpSms'); if(!p){ alert('ارسال مستقیم فقط در APK کار می‌کند. از «در برنامه‌ی پیامک» استفاده کن.'); return; }
+    const b=q('#tkm-send'); b.disabled=true; b.textContent='⏳ در حال ارسال...';
+    try{ await p.sendSms({to,text:tx}); alert('✉️ برنامه‌ی پیامک با متن آماده باز شد؛ آنجا دکمه‌ی ارسال را بزن.'); finish(); }
+    catch(e){ alert('ارسال نشد: '+((e&&e.message)||e)); b.disabled=false; b.textContent='✅ تأیید و ارسال'; }
+  };
+}
+function rpTkTick(){
+  try{
+    rpTkBadge();
+    if(document.hidden||rpSmsBusy||document.getElementById('rp-task-modal')||document.getElementById('rp-lock-ov')) return;
+    const now=Date.now(); const t=rpTk().find(x=>{ const d=rpTkDate(x.due); return !x.done&&!x.fired&&d&&d.getTime()<=now; });
+    if(t) rpTkFire(t);
   }catch(_){}
 }
+window.addEventListener('load',()=>setTimeout(()=>{ rpTkTick(); setInterval(rpTkTick,20000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) rpTkTick(); }); },2600));
 async function rpSmsInit(){
   const p=capPlugin('RpSms'); if(!p) return;
   try{ p.setEnabled({enabled:agentOn()}); }catch(_){}
@@ -6559,23 +7296,26 @@ function rpVoiceApply(v){
   }catch(e){ alert('خطا: '+(e&&e.message||e)); }
 }
 window.addEventListener('load',()=>setTimeout(()=>{ const b=document.getElementById('rp-voice-btn'); if(b&&capPlugin('RpVoice')){ b.style.display='flex'; if(b.parentNode) b.parentNode.style.display='flex'; } },1200));
-function toggleC2SmsOptions(){
+function toggleC2SmsOptions(){ c2FillSmsIcons(); }
+function c2FillSmsIcons(){
   const box=$('c2-sms-opts'); if(!box) return;
-  if(box.style.display==='none'){
-    /* آیکون‌ها از همان تصویرهای موجود در برنامه (تب ورق / دکمه‌ی پیشنهاد ورق) برداشته می‌شوند */
-    const sheetImg=document.querySelector('.tab-btn[onclick*="switchTab(\'inventory\'"] img');
-    const sugImg=document.querySelector('#calc2-result-list button[aria-label="پیشنهاد ورق"] img');
-    const fill=(id,img,fb,h)=>{
-      const b=$(id); if(!b) return;
-      b.innerHTML=img?`<img alt="" src="${img.src}" style="height:${h}px;width:auto;display:block;pointer-events:none">`:fb;
-    };
-    fill('c2-sms-opt-sheet',sheetImg,'📄',30);
-    fill('c2-sms-opt-price',sheetImg,'📄',30);
-    { const im=document.querySelector('#c2-sms-opt-price img'); if(im) im.style.filter='hue-rotate(95deg) saturate(2.2) brightness(.95)'; }
-    fill('c2-sms-opt-suggest',sugImg,'📐',26);
-    box.style.display='flex';
-  } else { box.style.display='none'; const pk=$('c2-sms-pick'); if(pk) pk.style.display='none'; }
+  const sheetImg=document.querySelector('.tab-btn[onclick*="switchTab(\'inventory\'"] img');
+  const fill=(id,img,fb,h)=>{
+    const b=$(id); if(!b||b.querySelector('img')||(b.textContent||'').trim()) return;
+    b.innerHTML=img?`<img alt="" src="${img.src}" style="height:${h}px;width:auto;display:block;pointer-events:none">`:fb;
+  };
+  fill('c2-sms-opt-sheet',sheetImg,'📄',26);
+  fill('c2-sms-opt-price',sheetImg,'📄',26);
+  const im=document.querySelector('#c2-sms-opt-price img'); if(im) im.style.filter='hue-rotate(95deg) saturate(2.2) brightness(.95)';
 }
+(function(){
+  const st=document.createElement('style');
+  st.textContent='html body #c2sec-invoice-all #c2-sms-opts{margin:0!important}html body main.card #calc2-carton-list .calc2-row .c2-profit-slot>.c2-acts{position:relative;top:10px}';
+  document.head.appendChild(st);
+  const start=()=>{ const t=document.getElementById('c2sec-invoice-all'); if(!t) return;
+    new MutationObserver(()=>{ try{ c2FillSmsIcons(); }catch(_){} }).observe(t,{childList:true,subtree:false}); try{ c2FillSmsIcons(); }catch(_){} };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
 async function sendAllCartonsToSms(mode){
   if(!calc2LastResults.length){alert('ابتدا محاسبه را انجام دهید.');return;}
   await copyAndOpenPhoneApp(buildAllCartonsSmsText(calc2LastResults,mode||'inventory'),$('c2-sms-all-btn'),true);
@@ -6744,14 +7484,164 @@ function c2PickCopy(btn){
 
 let _pendingCalc2Invoice=null;
 
+/* ══ 🔄 برگرداندن فاکتور به تب قیمت برای تغییر؛ «ثبت» دوباره همان فاکتور را به‌روز می‌کند ══ */
+var c2EditInvId=null;
+function c2EditBanner(){
+  document.getElementById('c2-edit-banner')?.remove();
+  const inv=c2EditInvId!=null&&invoices.find(i=>i.id===c2EditInvId);
+  const list=$('calc2-carton-list'); if(!inv||!list) return;
+  list.insertAdjacentHTML('beforebegin',`<div id="c2-edit-banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:8px 12px;border-radius:12px;background:#fef3c7;color:#92400e;font-weight:800;font-size:.8rem"><span>🔄 در حال ویرایش فاکتور ${escapeHtml(inv.customerName)}</span><button type="button" onclick="resetCalc2Cards()" style="margin:0;width:auto;min-width:0;padding:4px 10px;border:none;border-radius:8px;background:#fff;color:#92400e;font-family:inherit;font-weight:800;cursor:pointer">انصراف</button></div>`);
+}
+function editInvoiceInCalc(invId){
+  const inv=invoices.find(i=>i.id===invId); if(!inv) return;
+  const list=[];
+  for(let idx=0;idx<inv.items.length;idx++){
+    const it=inv.items[idx];
+    if(it.c2Piece2&&inv.items[idx-1]?.c2Snap) continue;
+    const r=invSnapRes[invRowId(inv,idx)];
+    if(!r){ alert('یکی از ردیف‌های این فاکتور ابعاد کارتن ندارد و نمی‌شود آن را به تب قیمت برگرداند.'); return; }
+    list.push({r,it});
+  }
+  const busy=[...document.querySelectorAll('#calc2-carton-list input[id^="c2-length-"],#calc2-carton-list input[id^="c2-width-"]')].some(i=>i.value);
+  if(busy&&!calc2InvoiceSubmitted&&c2EditInvId!==invId&&!confirm('کارتن‌های فعلی تب قیمت پاک می‌شوند. ادامه می‌دهید؟')) return;
+  switchTab('calc2',document.querySelector(`.tab-btn[onclick*="switchTab('calc2'"]`));
+  resetCalc2Cards();
+  while(calc2RowIds.length<list.length) addCartonRow2();
+  list.forEach(({r,it},k)=>{
+    const id=calc2RowIds[k];
+    const row=document.querySelector(`.calc2-row[data-id="${id}"]`);
+    const btn=start=>[...row.querySelectorAll('.subtype-btn')].find(b=>(b.getAttribute('onclick')||'').startsWith(start));
+    [['length',r.length],['width',r.width],['height',r.height],['qty',r.qty]].forEach(([n,v])=>{ $('c2-'+n+'-'+id).value=v; });
+    btn(`setCartonLayer(${id},'${r.layer}'`)?.click();
+    btn(`setCartonGlue(${id},'${r.glue}'`)?.click();
+    $('c2-glue-'+id).value=r.glue;
+    const pv=r.flute==='E'?'E':r.paperType;
+    const pb=btn(`setCartonPaper(${id},'${pv}'`);
+    if(pb){ if(!pb.classList.contains('active')) pb.click(); if(r.paperAuto) pb.click(); }
+    if(r.cls) btn(`setCartonCls(${id},'${r.cls}'`)?.click();
+    if(r.type) btn(`setCartonType(${id},'${r.type}'`)?.click();
+    /* همان ورق(های) فاکتور؛ اگر ابعاد کارتن عوض شود، ورق دوباره خودکار انتخاب می‌شود */
+    const sig=calc2OverrideSig({length:r.length,width:r.width,height:r.height,glue:r.glue,layer:r.layer,type:r.type||''});
+    const pick=(x,fid)=>{ const sid=fid!=null?fid:x.id; const real=inventory.find(v=>v.id===sid); return {sheetId:real?real.id:null,sw:real?real.sw:x.sw,sh:real?real.sh:x.sh}; };
+    const a=r.sheets[0];
+    const ov=Object.assign({sig},pick(a,it.sheetId));
+    if(r.twoPiece) ov.twoPiece=true;
+    if(r.split&&r.sheets[1]){ ov.split=r.split; ov.s2=pick(r.sheets[1]); }
+    calc2SheetOverride[id]=ov;
+    if(r.priceEdited) calc2PriceOv[id]={sig,price:r.isCheck?r.cashPrice:r.finalPrice};
+  });
+  c2EditInvId=invId;
+  c2EditBanner();
+  updateCalc2RowNumbers();
+  clearTimeout(calc2LiveTimer);
+  runCalc2({live:true});
+  const ci=$('c2inv-customer'); if(ci&&inv.customerId!=null) ci.value=inv.customerName;
+  window.scrollTo(0,0);
+  return true;
+}
+/* ♻️ شیت بهینه و پیشنهاد ورق داخل خود تب فاکتور (بدون رفتن به تب قیمت) */
+var invRowMap={};
+/* بازسازی لیست فاکتورها بدون بسته شدن فاکتور باز و بدون پرش صفحه */
+async function invRerenderKeepOpen(){
+  const y=window.scrollY;
+  const open=[...document.querySelectorAll('#panel-invoices .inv-card-body.open .inv-items-lazy[data-invid]')].map(e=>e.dataset.invid);
+  await renderInvoicesList();   /* لیست ناهم‌زمان ساخته می‌شود؛ باید منتظر ماند */
+  let left=open.slice(), tries=0;
+  const reopen=()=>{
+    left=left.filter(oid=>{ const lz=document.querySelector('#panel-invoices .inv-items-lazy[data-invid="'+oid+'"]'), bd=lz&&lz.closest('.inv-card-body'); if(!bd) return true; bd.classList.add('open'); invFillLazyIn(bd); return false; });
+    window.scrollTo(0,y);
+    if(left.length&&++tries<40) setTimeout(reopen,50);
+  };
+  reopen();
+}
+function invSheetAction(invId,idx,kind){
+  const inv=invoices.find(i=>i.id===invId); if(!inv) return;
+  const rid=invRowId(inv,idx), r=invSnapRes[rid]; if(!r) return;
+  if(kind==='opt'){
+    const st=calc2OptState[rid], next=!((st!==undefined)?st:getReuseCfg().on);
+    calc2OptState[rid]=next;
+    const sh=r.sheets[0], it=inv.items[idx];
+    if(!invApplySheet(rid,{sheetId:it.sheetId,sw:sh.sw,sh:sh.sh,twoPiece:!!r.twoPiece})) calc2OptState[rid]=!next;
+    return;
+  }
+  if(calc2Accordion(rid,'zerosheet')) renderCalc2SuggestSheet(rid);
+}
+/* ورق (یا ابعاد) انتخاب‌شده روی همان ردیف فاکتور اعمال می‌شود؛ با تغییر فقط ورق، قیمت فاکتور ثابت می‌ماند */
+function invApplySheet(rid,ov,dims){
+  const map=invRowMap[rid]; if(!map) return false;
+  const inv=invoices.find(i=>i.id===map.invId), r=invSnapRes[rid]; if(!inv||!r) return false;
+  const idx=map.idx, it=inv.items[idx];
+  const c=Object.assign({id:rid,name:r.name,length:r.length,width:r.width,height:r.height,qty:r.qty,layer:r.layer,glue:r.glue,flute:r.flute,paperType:r.paperType,cls:r.cls||'',type:r.type||'',paperAuto:!!r.paperAuto},dims||{});
+  if(ov) calc2SheetOverride[rid]=Object.assign({sig:calc2OverrideSig(c)},ov);
+  let n=null;
+  try{ n=calc2ComputeAuto(c,calc2CheckPct(),'horizontal'); }catch(e){ console.error(e); }
+  finally{ delete calc2SheetOverride[rid]; }
+  const best=n&&n.sheets&&n.sheets[0];
+  if(!best||!(best.sheetsNeed>0)||!isFinite(best.sheetsNeed)){ alert('این ورق برای این کارتن قابل استفاده نیست.'); return false; }
+  const want=[best].concat(n.split&&n.sheets[1]?[n.sheets[1]]:[]);
+  const has2=!!inv.items[idx+1]?.c2Piece2;
+  const old=inv.items.slice(idx,idx+(has2?2:1));
+  const found=want.map(x=>inventory.find(v=>v.id===x.id)||inventory.find(v=>v.sw===x.sw&&v.sh===x.sh&&String(v.layer)===String(c.layer)&&v.flute===c.flute&&v.paperType===c.paperType));
+  const back=id=>old.filter(o=>o.sheetId===id).reduce((a,o)=>a+o.qty,0);
+  for(let k=0;k<want.length;k++){
+    const sh=found[k];
+    if(sh&&want[k].sheetsNeed>sh.qty+back(sh.id)){ alert(`موجودی ورق ${sh.sh}×${sh.sw} کافی نیست.`); return false; }
+    if(!sh&&!confirm(`ورق ${want[k].sh}×${want[k].sw} در انبار نیست. روی فاکتور ثبت شود و از موجودی چیزی کم نشود؟`)) return false;
+  }
+  if(!dims&&found.every(Boolean)&&want[0].sheetsNeed!==it.qty&&!confirm(`تعداد ورق از ${it.qty} به ${want[0].sheetsNeed} تغییر می‌کند و موجودی انبار اصلاح می‌شود. ادامه می‌دهید؟`)) return false;
+  if(dims&&!confirm('ابعاد کارتن عوض می‌شود و قیمت با تنظیمات فعلی دوباره حساب می‌شود. ادامه می‌دهید؟')) return false;
+  n.scrapWastePricePerCarton=n.qty>0?(n.sheets.reduce((a,x)=>a+(x.totalWasteArea||0),0)/10000)*((sheetWeights[n.layer]||0)/1000)*wastePrice/n.qty:0;
+  if(!dims){   /* قیمت توافق‌شده با مشتری تغییر نمی‌کند */
+    n.finalPrice=r.finalPrice; n.cashPrice=r.cashPrice; n.isCheck=r.isCheck; n.priceEdited=true;
+    n.profitPerUnit=n.finalPrice-n.basePriceWithWaste; n.totalProfit=n.profitPerUnit*n.qty; n.totalPrice=n.finalPrice*n.qty;
+  }
+  const unit=dims?c2DiscountUnit(n):it.unitPrice, qty=it.cartonQty!=null?it.cartonQty:n.qty;
+  old.forEach(o=>{ const v=inventory.find(v=>v.id===o.sheetId); if(v) v.qty+=o.qty; });
+  const items=want.map((x,k)=>{
+    const v=found[k]; if(v) v.qty-=x.sheetsNeed;
+    const base=k?(old[1]||it):it;
+    const o=Object.assign({},base,{sheetId:v?v.id:null,sw:x.sw,sh:x.sh,layer:c.layer,flute:c.flute,paperType:c.paperType,qty:x.sheetsNeed,stockAfter:v?v.qty:null,
+      cartonName:k?n.name+' (تکه دوم)':it.cartonName,cartonLength:n.length,cartonWidth:n.width,cartonHeight:n.height,c2Info:c2InvInfo(n,x,k)});
+    if(k){ Object.assign(o,{c2Piece2:true,unitPrice:null,lineTotal:null,itemProfit:0}); delete o.c2Snap; }
+    else Object.assign(o,{unitPrice:unit,lineTotal:dims?unit*qty:it.lineTotal,itemProfit:n.totalProfit-(n.finalPrice-c2DiscountUnit(n))*n.qty,c2Snap:c2SnapOf(n)});
+    return o;
+  });
+  if(calc2OptState[rid]!==undefined) items[0].c2Opt=calc2OptState[rid];
+  inv.items.splice(idx,old.length,...items);
+  inv.totalSheets=inv.items.reduce((a,b)=>a+b.qty,0); inv.editedAt=new Date().toISOString();
+  invalidateInvFilterOptions(); dbSaveInvoice(inv); saveState();
+  renderInventoryTable(); renderInvoicesFilterOptions(); invRerenderKeepOpen(); renderCustomersList(); renderCustInvoicesModal();
+  return true;
+}
+/* ✏️ ویرایش قیمت فروش مستقیم روی همان فاکتور */
+function invEditPrice(invId,idx){
+  const inv=invoices.find(i=>i.id===invId); if(!inv) return;
+  const rid=invRowId(inv,idx), r=invSnapRes[rid]; if(!r) return;
+  openC2PriceEdit(rid);
+  const m=document.getElementById('c2-price-modal'); if(!m) return;
+  m.querySelector('#c2-price-reset')?.remove();
+  m.querySelector('#c2-price-ok').onclick=()=>{
+    const v=Number(String(m.querySelector('#c2-price-inp').value).replace(/,/g,''));
+    if(!(v>0)){ m.querySelector('#c2-price-inp').style.borderColor='#dc2626'; return; }
+    m.remove();
+    if(r.isCheck&&r.cashPrice>0){ const k=r.finalPrice/r.cashPrice; r.cashPrice=v; r.finalPrice=v*k; } else { r.finalPrice=v; r.cashPrice=v; }
+    r.profitPerUnit=r.finalPrice-r.basePriceWithWaste; r.totalProfit=r.profitPerUnit*r.qty; r.totalPrice=r.finalPrice*r.qty; r.priceEdited=true;
+    const it=inv.items[idx], unit=c2DiscountUnit(r), qty=it.cartonQty!=null?it.cartonQty:r.qty;
+    Object.assign(it,{unitPrice:unit,lineTotal:unit*qty,itemProfit:r.totalProfit-(r.finalPrice-unit)*qty,c2Info:c2InvInfo(r,r.sheets[0],0),c2Snap:c2SnapOf(r)});
+    inv.editedAt=new Date().toISOString();
+    invalidateInvFilterOptions(); dbSaveInvoice(inv); saveState();
+    renderInvoicesFilterOptions(); invRerenderKeepOpen(); renderCustomersList(); renderCustInvoicesModal();
+  };
+}
 function submitCalc2Invoice(){
   if(calc2InvoiceSubmitted) return;
   setVisible('c2inv-alert-all',false);
   clearError($('c2inv-customer'));
-  const customerInput=($('c2inv-customer')?.value||'').trim();
-  if(!customerInput){showError('c2inv-customer','لطفاً نام مشتری را وارد کنید.');return;}
-  const customer=findCustomerByName(customerInput);
-  if(!customer){showError('c2inv-customer','این مشتری ثبت نشده — از «مشتری‌ها» اضافه کنید.');return;}
+  const editInv=c2EditInvId!=null?invoices.find(i=>i.id===c2EditInvId):null;
+  const customerInput=($('c2inv-customer')?.value||'').trim()||((editInv&&editInv.customerId!=null)?editInv.customerName:'');
+  /* نام مشتری اختیاری است: اگر خالی بود فاکتور «بدون نام» ثبت می‌شود */
+  const customer=customerInput?findCustomerByName(customerInput):null;
+  if(customerInput&&!customer){showError('c2inv-customer','این مشتری ثبت نشده — از «مشتری‌ها» اضافه کنید، یا کادر را خالی بگذار تا بدون نام ثبت شود.');return;}
   const items=calc2LastResults.flatMap(r=>{
     const best=r.sheets[0]; if(!best) return[];
     const qty=best.sheetsNeed||0; if(qty<=0) return[];
@@ -6775,7 +7665,8 @@ function submitCalc2Invoice(){
   items.forEach(it=>{need[it.sheetId]=(need[it.sheetId]||0)+it.qty;});
   for(const[sheetId,qty] of Object.entries(need)){
     const sheet=inventory.find(s=>s.id===Number(sheetId));
-    if(!sheet||qty>sheet.qty){
+    const back=editInv?editInv.items.filter(o=>o.sheetId===Number(sheetId)).reduce((a,o)=>a+o.qty,0):0;   /* ورق‌های خود همین فاکتور به انبار برمی‌گردد */
+    if(!sheet||qty>sheet.qty+back){
       $('c2inv-alert-msg-all').textContent=`موجودی ورق${sheet?` ${sheet.sh}×${sheet.sw}`:''} کافی نیست.`;
       setVisible('c2inv-alert-all',true);return;
     }
@@ -6785,8 +7676,18 @@ function submitCalc2Invoice(){
   const submitBtn=$('c2inv-submit-btn');
   if(submitBtn){submitBtn.disabled=true;submitBtn.style.opacity='.55';submitBtn.style.cursor='default';}
 
+  if(editInv) editInv.items.forEach(o=>{const s=inventory.find(s=>s.id===o.sheetId);if(s)s.qty+=o.qty;});
   items.forEach(it=>{const s=inventory.find(s=>s.id===it.sheetId);s.qty-=it.qty;it.stockAfter=s.qty;});
-  const newInv={id:nextInvoiceId++,customerId:customer.id,customerName:customer.name,
+  if(editInv){
+    Object.assign(editInv,{items,customerId:customer?customer.id:null,customerName:customer?customer.name:'بدون نام',totalSheets:items.reduce((a,b)=>a+b.qty,0),editedAt:new Date().toISOString()});
+    invalidateInvFilterOptions(); dbSaveInvoice(editInv);
+    renderInventoryTable();renderCustomersList();renderCustInvoicesModal();
+    saveState();
+    resetCalc2Cards();
+    switchTab('invoices',document.querySelector(`.tab-btn[onclick*="switchTab('invoices'"]`));
+    return;
+  }
+  const newInv={id:nextInvoiceId++,customerId:customer?customer.id:null,customerName:customer?customer.name:'بدون نام',
     date:new Date().toISOString(),type:'final',status:'draft',items,totalSheets:items.reduce((a,b)=>a+b.qty,0)};
   invoices.push(newInv);
   invalidateInvFilterOptions();
@@ -6947,7 +7848,7 @@ function rcCardHTML(c,p,num){
       <div style="display:flex;align-items:flex-end;gap:4px;flex:0 0 auto" dir="ltr" title="درصد سود این کارتن">
         <button type="button" aria-label="کاهش درصد سود" style="background:none;border:1.5px solid var(--border);border-radius:var(--r-md);box-shadow:none;width:34px;height:42px;padding:0;font-size:1.3rem;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx);touch-action:none;user-select:none;-webkit-user-select:none" onpointerdown="rcProfitHoldStart(event,${c.id},-1)" onclick="if(event.detail===0)rcAdjProfit(${c.id},-1)" oncontextmenu="return false" ontouchstart="">−</button>
         <div class="field" style="flex:0 0 ${getProfitMode()==='percent'?34:84}px;margin-bottom:0">
-          <input type="${getProfitMode()==='percent'?'number':'text'}" inputmode="decimal" ${getProfitMode()==='percent'?'min="0" max="100"':''} value="${rcProfitDisp(c)}" aria-label="درصد سود" onchange="rcSetProfit(${c.id},this.value)" onfocus="this.select()" style="color:var(--danger);font-weight:700;text-align:center;padding-inline:2px;font-size:.85rem"/>
+          <input type="${getProfitMode()==='percent'?'number':'text'}" inputmode="decimal" ${getProfitMode()==='percent'?'min="0"':''} value="${rcProfitDisp(c)}" aria-label="درصد سود" onchange="rcSetProfit(${c.id},this.value)" onfocus="this.select()" style="color:var(--danger);font-weight:700;text-align:center;padding-inline:2px;font-size:.85rem"/>
         </div>
         <button type="button" aria-label="افزایش درصد سود" style="background:none;border:1.5px solid var(--border);border-radius:var(--r-md);box-shadow:none;width:34px;height:42px;padding:0;font-size:1.3rem;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;color:var(--tx);touch-action:none;user-select:none;-webkit-user-select:none" onpointerdown="rcProfitHoldStart(event,${c.id},1)" onclick="if(event.detail===0)rcAdjProfit(${c.id},1)" oncontextmenu="return false" ontouchstart="">+</button>
       </div>
@@ -7031,7 +7932,7 @@ function rcAdjProfit(id,d,hold){
   const cur=rcProfitVal(c), m=getProfitMode();
   c.profit=(m==='rial')?Math.max(0,cur+d*1000000)
           :(m==='meter')?Math.max(0,Math.round(cur+d*10000))
-          :Math.min(100,Math.max(0,Math.round((cur+d)*10)/10));
+          :Math.max(0,Math.round((cur+d)*10)/10);
   if(!hold&&navigator.vibrate) try{navigator.vibrate(15);}catch(_){}
   saveState(); renderReadyCartons();
 }
@@ -7057,7 +7958,7 @@ function rcSetProfit(id,v){
   const c=readyCartons.find(x=>x.id===id); if(!c) return;
   const t=rcFa2En(v).replace(/[,٬\s]/g,'');
   const n=parseFloat(t);
-  if(t===''||isNaN(n)) delete c.profit; else c.profit=Math.max(0,getProfitMode()==='percent'?Math.min(100,n):n);
+  if(t===''||isNaN(n)) delete c.profit; else c.profit=Math.max(0,n);
   saveState(); renderReadyCartons();
 }
 function rcSetQty(id,v){
@@ -8835,9 +9736,10 @@ async function renderInvMonthSwitcher(){
   const countEl=$('inv-month-count');
   if(selectedInvExactDate){
     const d=new Date(selectedInvExactDate);
-    if(labelEl) labelEl.textContent=d.toLocaleDateString('fa-IR-u-nu-latn');
+    if(labelEl) labelEl.textContent=d.toLocaleDateString('fa-IR-u-nu-latn')+' '+faWeekdayOf(d);
   }else{
-    if(labelEl) labelEl.textContent=label;
+    let wd=''; try{ const g=jalaliToGregorian(jy,jm,dayForLabel); wd=' '+faWeekdayOf(new Date(g[0],g[1]-1,g[2])); }catch(_){}
+    if(labelEl) labelEl.textContent=label+wd;
   }
   const prevBtn=$('inv-month-prev'),nextBtn=$('inv-month-next');
   if(prevBtn){prevBtn.disabled=false;prevBtn.style.opacity='1';prevBtn.style.cursor='pointer';}
@@ -9564,6 +10466,45 @@ function toggleInvoiceSearch(){
   }
 }
 
+
+/* کادر کوچک «مانده / واریزی» زیر جمع فاکتور — با ＋ و － (یا تایپ مستقیم) واریزی کم و زیاد می‌شود */
+function invPayStepOf(total){ return total>=10000000?1000000:100000; }
+function invPayChartHtml(inv){
+  const total=(inv.items||[]).reduce((a,b)=>a+(b.lineTotal||0),0);
+  const paid=Math.min(inv.paidAmount||0,total), rem=Math.max(0,total-paid);
+  const id=inv.id;
+  const lab=t=>`<span class="il" style="color:var(--blue);font-weight:800;font-size:.78rem">${t}</span>`;
+  const row='display:flex;justify-content:space-between;align-items:center;min-height:22px';
+  return`<div class="inv-pay-chart" dir="rtl" onclick="event.stopPropagation()" style="margin:-4px auto 0;max-width:270px;padding:0 12px 2px;display:flex;flex-direction:column;gap:1px">
+      <div style="${row}">${lab('جمع')}<span class="iv" style="color:var(--green-d);font-weight:800;font-size:1rem">${formatNum(total)}</span></div>
+      <div style="${row}">${lab('مانده')}<span id="inv-rem-${id}" class="iv" style="color:${rem>0?'var(--orange,#f08a00)':'var(--green-d)'};font-weight:800">${formatNum(rem)}</span></div>
+      <div style="${row}">${lab('واریزی')}<input type="text" id="inv-paid-${id}" inputmode="numeric" dir="ltr" value="${paid?formatNum(paid):''}" onclick="event.stopPropagation()" oninput="formatThousands(this)" onchange="invPayInputCommit(${id},this)" onkeydown="if(event.key==='Enter')this.blur()" style="width:120px;height:28px;min-height:0;text-align:center;font-weight:800;color:var(--green-d);padding:0 6px;margin:0;font-size:.95rem;border:1.5px solid var(--border);border-radius:8px;background:var(--surf-alt)"/></div>
+    </div>`;
+}
+function invPaySet(invId,amt){
+  const inv=invoices.find(i=>i.id===invId); if(!inv) return;
+  const total=(inv.items||[]).reduce((a,b)=>a+(b.lineTotal||0),0);
+  amt=Math.round(Number(amt)||0); if(amt<0) amt=0;
+  if(amt<=0){ inv.status='draft'; delete inv.paidAmount; }
+  else if(amt>=total){ inv.status='paid'; inv.paidAmount=total; }
+  else{ inv.status='partial'; inv.paidAmount=amt; }
+  dbSaveInvoice(inv);
+  const open=[...document.querySelectorAll('.inv-card-body.open .inv-items-lazy[data-invid]')].map(e=>e.dataset.invid);
+  renderInvoicesList(); renderCustInvoicesModal();
+  open.forEach(oid=>{   /* کارت‌های باز بعد از بازسازی لیست باز بمانند */
+    const lz=document.querySelector('.inv-items-lazy[data-invid="'+oid+'"]'), bd=lz&&lz.closest('.inv-card-body');
+    if(bd){ bd.classList.add('open'); try{ invFillLazyIn(bd); }catch(_){} }
+  });
+}
+function invPayStep(invId,d){
+  const inv=invoices.find(i=>i.id===invId); if(!inv) return;
+  const total=(inv.items||[]).reduce((a,b)=>a+(b.lineTotal||0),0);
+  invPaySet(invId,(inv.paidAmount||0)+d*invPayStepOf(total));
+}
+function invPayInputCommit(invId,el){
+  const v=parseFloat(String(el.value||'').replace(/[^\d.]/g,''));
+  invPaySet(invId,isNaN(v)?0:v);
+}
 function renderInvoiceViewCard(inv){
   const cust=getCustomerById(inv.customerId);
   const custPhone=sanitizePhone(cust?.phone);
@@ -9580,120 +10521,11 @@ function renderInvoiceViewCard(inv){
       <div class="rank-badge" title="فاکتور" style="cursor:pointer" onclick="event.stopPropagation();printInvoice(${inv.id})">🧾</div>
       <div class="inv-card-main">
         <div class="inv-card-dims">${escapeHtml(inv.customerName)}</div>
-        <div class="inv-card-meta">${cust?.company?escapeHtml(cust.company)+' · ':''}${formatDate(inv.date)}${inv.editedAt?' · ویرایش‌شده':''}</div>
-      </div>
-      <div class="inv-card-stats">
-        <div class="inv-stat"><div class="iv">${inv.totalSheets}</div><div class="il">کل ورق</div></div>
-        <button type="button" title="ارسال به مراحل تولید — آیتم‌هایی که حذف شده باشند دوباره اضافه می‌شوند" style="background:none;border:none;box-shadow:none;padding:4px;font-size:1.4rem;line-height:1;cursor:pointer;opacity:1" onclick="event.stopPropagation();sendAllToProduction(${inv.id})">🏭${inv.sentToProduction?'<span style="font-size:.6rem;vertical-align:top">✔</span>':''}</button>
+        <div class="inv-card-meta">${cust?.company?escapeHtml(cust.company)+' · ':''}${formatDateWd(inv.date)}${inv.editedAt?' · ویرایش‌شده':''}</div>
       </div>
     </div>
     <div class="inv-card-body">
       ${itemCards}
-      <div class="card-action-row" style="flex-direction:column;gap:6px">
-      <div style="display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:4px">
-        <div style="position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center">
-          <button type="button" title="وانت" style="background:none;border:none;box-shadow:none;padding:6px;font-size:1.5rem;line-height:1;cursor:pointer" onclick="toggleVanOptions(${inv.id})">🛻</button>
-          <div id="van-opts-${inv.id}" style="display:none;flex-direction:column;gap:6px;margin-top:8px;min-width:150px">
-            <div style="display:flex;flex-direction:row;gap:6px;justify-content:center">
-              ${(()=>{
-                const st="background:none;border:none;box-shadow:none;padding:6px;font-size:1.5rem;line-height:1;cursor:pointer;flex:0 0 auto";
-                if(!custPhone)
-                  return`<button type="button" title="مشتری" style="${st}" onclick="alert('برای این مشتری شماره تماسی ثبت نشده — از تب «مشتری‌ها» شماره را اضافه کنید.')">👤</button>`;
-                if(!vanDrivers.length)
-                  return`<button type="button" title="مشتری" style="${st}" onclick="alert('راننده‌ای ثبت نشده — از تب «تنظیمات ▸ راننده وانت‌ها» اضافه کنید.')">👤</button>`;
-                return`<button type="button" title="مشتری" style="${st}" onclick="toggleVanCustDriverList(${inv.id})">👤</button>`;
-              })()}
-              ${(()=>{
-                const st="background:none;border:none;box-shadow:none;padding:6px;font-size:1.5rem;line-height:1;cursor:pointer;flex:0 0 auto";
-                if(!vanDrivers.length)
-                  return`<button type="button" title="وانت" style="${st}" onclick="alert('راننده‌ای ثبت نشده — از تب «تنظیمات ▸ راننده وانت‌ها» اضافه کنید.')">🛻</button>`;
-                if(vanDrivers.length===1){
-                  const d=vanDrivers[0];
-                  const dPhone=sanitizePhone(d.phone);
-                  const vanHref=dPhone?buildSmsLink(dPhone,buildVanSmsBody(inv,cust)):null;
-                  return vanHref
-                    ?`<a href="${vanHref}" title="وانت" style="text-decoration:none;text-align:center;${st}">🛻</a>`
-                    :`<button type="button" title="وانت" style="${st}" onclick="alert('برای ${escapeForJsSingleQuoted(d.name)} شماره تماسی ثبت نشده — از تب «تنظیمات» اضافه کنید.')">🛻</button>`;
-                }
-                return`<button type="button" title="وانت" style="${st}" onclick="toggleVanDriverList(${inv.id})">🛻</button>`;
-              })()}
-            </div>
-            ${vanDrivers.length>1?`<div id="van-drivers-${inv.id}" style="display:none;flex-direction:column;gap:6px;margin-top:2px;padding-top:6px;border-top:1px dashed var(--border)">
-              ${vanDrivers.map(d=>{
-                  const dPhone=sanitizePhone(d.phone);
-                  const vanHref=dPhone?buildSmsLink(dPhone,buildVanSmsBody(inv,cust)):null;
-                  return vanHref
-                    ?`<a class="btn btn-flat" href="${vanHref}" style="text-decoration:none;width:100%">🚛 ${escapeHtml(d.name)}</a>`
-                    :`<button type="button" class="btn btn-flat" onclick="alert('برای ${escapeForJsSingleQuoted(d.name)} شماره تماسی ثبت نشده — از تب «تنظیمات» اضافه کنید.')">🚛 ${escapeHtml(d.name)}</button>`;
-                }).join('')}
-            </div>`:''}
-            ${(vanDrivers.length>=1&&custPhone)?`<div id="van-cust-drivers-${inv.id}" style="display:none;flex-direction:column;gap:6px;margin-top:2px;padding-top:6px;border-top:1px dashed var(--border)">
-              ${vanDrivers.map(d=>{
-                  const custHref=buildSmsLink(custPhone,buildVanInfoForCustomerSmsBody(inv,d));
-                  return`<a class="btn btn-flat" href="${custHref}" style="text-decoration:none;width:100%">👤 ${escapeHtml(d.name)}</a>`;
-                }).join('')}
-            </div>`:''}
-          </div>
-        </div>
-        <div style="position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center">
-          <button type="button" title="پیامک" style="background:none;border:none;box-shadow:none;padding:6px;font-size:1.5rem;line-height:1;cursor:pointer" onclick="toggleSmsOptions(${inv.id})">💬</button>
-          <div id="sms-opts-${inv.id}" style="display:none;flex-direction:row;gap:14px;margin-top:8px;align-items:center;justify-content:center">
-            ${cardSmsHref
-              ?`<a href="${cardSmsHref}" title="شماره کارت" style="text-decoration:none;font-size:1.4rem;line-height:1">💳</a>`
-              :`<button type="button" title="شماره کارت" onclick="alert('${custPhone?'شماره کارت/شبا در تب «تنظیمات» ثبت نشده.':'برای این مشتری شماره تماسی ثبت نشده — از تب «مشتری‌ها» شماره را اضافه کنید.'}')" style="background:none;border:none;box-shadow:none;padding:0;cursor:pointer;font-size:1.4rem;line-height:1">💳</button>`}
-            ${smsHref
-              ?`<a href="${smsHref}" title="فاکتور" style="text-decoration:none;font-size:1.4rem;line-height:1">🧾</a>`
-              :`<button type="button" title="فاکتور" onclick="alert('برای این مشتری شماره تماسی ثبت نشده — از تب «مشتری‌ها» شماره را اضافه کنید.')" style="background:none;border:none;box-shadow:none;padding:0;cursor:pointer;font-size:1.4rem;line-height:1">🧾</button>`}
-          </div>
-        </div>
-      </div>
-      <div style="display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:16px">
-        <button type="button" title="مبلغ / واریزی" style="background:none;border:none;box-shadow:none;padding:6px;font-size:1.5rem;line-height:1;cursor:pointer;flex:0 0 auto" onclick="toggleInvPayPanel(${inv.id})">💰</button>
-        <button type="button" title="ویرایش" style="background:none;border:none;box-shadow:none;padding:6px;font-size:1.5rem;line-height:1;cursor:pointer;flex:0 0 auto" onclick="startEditInvoice(${inv.id})">✏️</button>
-        <button type="button" title="لمس کنید = ارسال شد · نگه دارید = لغو ارسال"
-          onclick="invSentClick(${inv.id})"
-          ontouchstart="invSentPressStart(event,${inv.id})"
-          ontouchend="invSentPressEnd(${inv.id})"
-          ontouchcancel="invSentPressEnd(${inv.id})"
-          onmousedown="invSentPressStart(event,${inv.id})"
-          onmouseup="invSentPressEnd(${inv.id})"
-          onmouseleave="invSentPressEnd(${inv.id})"
-          style="flex:0 0 auto;padding:7px 14px;border-radius:20px;font-family:inherit;font-weight:700;font-size:.76rem;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
-            border:1.5px solid ${inv.sent?'var(--green)':'var(--border)'};
-            background:${inv.sent?'var(--green)':'var(--surf-alt)'};
-            color:${inv.sent?'#fff':'var(--tx2)'};transition:background .15s,color .15s,border-color .15s">
-          ارسال شد
-        </button>
-        <button type="button" title="لمس کنید = تسویه شد · نگه دارید = لغو تسویه"
-          onclick="invSettleClick(${inv.id})"
-          ontouchstart="invSettlePressStart(event,${inv.id})"
-          ontouchend="invSettlePressEnd(${inv.id})"
-          ontouchcancel="invSettlePressEnd(${inv.id})"
-          onmousedown="invSettlePressStart(event,${inv.id})"
-          onmouseup="invSettlePressEnd(${inv.id})"
-          onmouseleave="invSettlePressEnd(${inv.id})"
-          style="flex:0 0 auto;padding:7px 14px;border-radius:20px;font-family:inherit;font-weight:700;font-size:.76rem;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
-            border:1.5px solid ${invoiceStatusOf(inv)==='paid'?'var(--green)':'var(--border)'};
-            background:${invoiceStatusOf(inv)==='paid'?'var(--green)':'var(--surf-alt)'};
-            color:${invoiceStatusOf(inv)==='paid'?'#fff':'var(--tx2)'};transition:background .15s,color .15s,border-color .15s">
-          تسویه شد
-        </button>
-      </div>
-      <div id="inv-pay-panel-${inv.id}" style="display:none;margin-top:6px;padding:12px;border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surf-alt)">
-        <div class="inv-detail-grid" style="grid-template-columns:1fr;margin-bottom:0">
-          <div class="inv-detail-box stat-red"><div class="dv">${formatNum(invTotal)}</div><div class="dl">مبلغی که مشتری باید پرداخت کند</div></div>
-          <div class="inv-detail-box stat-yellow" style="cursor:pointer" onclick="fillInvPayInputWithRemaining(${inv.id},${Math.max(0,invTotal-invPaid)})"><div class="dv">${formatNum(Math.max(0,invTotal-invPaid))}</div><div class="dl">مانده</div></div>
-        </div>
-        <div class="inv-detail-grid" style="grid-template-columns:1fr;margin-top:10px;margin-bottom:10px">
-          <div class="inv-detail-box stat-green"><div class="dv">${formatNum(invPaid)}</div><div class="dl">مبلغ واریزی مشتری تاکنون</div></div>
-        </div>
-        <div class="field full" style="margin-bottom:8px">
-          <label for="inv-pay-input-${inv.id}">ثبت/ویرایش مبلغ واریزی جدید <span class="unit">(ریال)</span></label>
-          <input type="text" inputmode="decimal" id="inv-pay-input-${inv.id}" value="${invPaid?formatNum(invPaid):''}" oninput="formatThousands(this)"/>
-        </div>
-        <button type="button" class="btn btn-primary" style="margin-top:0" onclick="submitInvoicePayment(${inv.id})">💾 ثبت واریزی</button>
-      </div>
-      </div>
     </div>
   </div>`;
 }
@@ -9829,11 +10661,16 @@ function invBuildFallbackRes(inv,it,rid){
   }
   return r;
 }
-function invExtraHtml(it){
-  const row=(lab,val,col)=>`<div style="display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:4px"><span class="il" style="color:var(--blue);font-weight:800">${lab}</span><span class="iv" style="color:${col}">${formatNum(val)}</span></div>`;
+function invExtraHtml(it,inv,isLast){
+  const row=(lab,valHtml)=>`<div style="display:flex;align-items:center;gap:6px;line-height:1;margin-top:4px"><span class="il" style="color:var(--blue);font-weight:800">${lab}</span>${valHtml}</div>`;
   let h='';
-  if(it.unitPrice!=null) h+=row('فاکتور',it.unitPrice,'var(--green-d)');
-  if(it.lineTotal!=null) h+=row('جمع',it.lineTotal,'var(--red-700)');
+  if(it.lineTotal!=null) h+=row('جمع',`<span class="iv" style="color:var(--green-d);font-weight:800">${formatNum(it.lineTotal)}</span>`);
+  if(isLast&&inv){   /* مانده و واریزیِ کل فاکتور — زیر جمع، داخل کارت نتایج (فقط در آخرین کارت فاکتور) */
+    const total=(inv.items||[]).reduce((a,b)=>a+(b.lineTotal||0),0);
+    const paid=Math.min(inv.paidAmount||0,total), rem=Math.max(0,total-paid), multi=(inv.items||[]).length>1;
+    h+=row(multi?'مانده فاکتور':'مانده',`<span id="inv-rem-${inv.id}" class="iv" style="color:${rem>0?'var(--orange,#f08a00)':'var(--green-d)'};font-weight:800">${formatNum(rem)}</span>`);
+    h+=row(multi?'واریزی فاکتور':'واریزی',`<input type="text" id="inv-paid-${inv.id}" inputmode="numeric" dir="ltr" value="${paid?formatNum(paid):''}" onclick="event.stopPropagation()" oninput="formatThousands(this)" onchange="invPayInputCommit(${inv.id},this)" onkeydown="if(event.key==='Enter')this.blur()" style="width:104px;height:26px;min-height:0;text-align:center;font-weight:800;color:var(--green-d);padding:0 6px;margin:0;font-size:.9rem;border:1.5px solid var(--border);border-radius:8px;background:var(--surf-alt)"/>`);
+  }
   return h?`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);display:flex;flex-direction:column;align-items:flex-end">${h}</div>`:'';
 }
 const INV_CARD_INERT_BTN_RE=/<button\b[^>]*aria-label="(?:شیت بهینه|پیشنهاد ورق|ویرایش قیمت فروش)"[^>]*>/g;
@@ -9853,15 +10690,19 @@ function renderInvoiceResultCard(inv,idx,num){
   }
   if(!r) r=invBuildFallbackRes(inv,it,rid);
   if(!r||!r.sheets||!r.sheets.length) return '';
-  r.invExtra=invExtraHtml(it);
+  const lastIdx=(()=>{ for(let k=inv.items.length-1;k>=0;k--){ const t=inv.items[k]; const p2=!!t.c2Piece2||/\(تکه دوم\)\s*$/.test(String(t.cartonName||'')); if(p2&&inv.items[k-1]&&inv.items[k-1].c2Snap) continue; return k; } return -1; })();
+  r.invExtra=invExtraHtml(it,inv,idx===lastIdx);
   r.invCustomer=inv.customerName||'';
   invSnapRes[rid]=r;
+  invRowMap[rid]={invId:inv.id,idx};
+  if(it.c2Opt!==undefined) calc2OptState[rid]=it.c2Opt; else delete calc2OptState[rid];
   let html;
   window.__invCardMode=true;
   try{ html=calc2CardHtml(r,num-1); } finally{ window.__invCardMode=false; }
-  html=html.replace('flex:0 0 100%;margin-top:-18px;','flex:0 0 100%;margin-top:6px;').replace(INV_CARD_INERT_BTN_RE,m=>m.replace(/onclick="[^"]*"/,'').replace('<button ','<button tabindex="-1" '));
+  html=html.replace('flex:0 0 100%;margin-top:-18px;','flex:0 0 100%;margin-top:6px;').replace(INV_CARD_INERT_BTN_RE,m=>{ const fn=m.includes('aria-label="ویرایش قیمت فروش"')?`invEditPrice(${inv.id},${idx})`:`invSheetAction(${inv.id},${idx},'${m.includes('aria-label="شیت بهینه"')?'opt':'suggest'}')`; return m.replace(/onclick="[^"]*"/,`onclick="${fn}"`); });
+  html=html.replace('<button type="button" title="تولید"',`<button type="button" title="ویرایش در تب قیمت" aria-label="ویرایش در تب قیمت" style="background:none;border:none;box-shadow:none;padding:2px 8px;margin:0;font-size:1.6rem;line-height:1;cursor:pointer;flex:0 0 auto;min-width:0;width:auto;color:var(--tx2)" onclick="editInvoiceInCalc(${inv.id})">↻</button><button type="button" title="تولید"`);
   const note=r.invRebuilt?`<div style="font-size:.66rem;color:var(--txm);margin:-4px 6px 0;line-height:1.6">ℹ️ این فاکتور قبل از ذخیره‌ی کامل کارت ثبت شده؛ جزئیات (پرت، پایه، بلانک) از روی مشخصات فاکتور و قیمت‌های فعلی بازسازی شده است.</div>`:'';
-  return `<div id="thread-row-${inv.id}-${idx}" style="margin-bottom:12px">${html}${note}</div>`;
+  return `<div id="thread-row-${inv.id}-${idx}" class="inv-row-card" style="margin-bottom:12px">${html}${note}</div>`;
 }
 function renderInvoiceItemsHtml(inv){
   let num=0; const out=[];
@@ -10435,14 +11276,8 @@ async function shareInvoicePdf(invId,btn){
       try{ await navigator.share({files:[file],title:fname}); return; }
       catch(e){ if(e?.name==='AbortError') return; }
     }
-    /* دستگاه از اشتراک‌گذاری فایل پشتیبانی نمی‌کند — فایل را دانلود می‌کنیم */
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download=fname;
-    a.style.display='none';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    alert('اشتراک‌گذاری مستقیم روی این دستگاه پشتیبانی نمی‌شود؛ فایل PDF فاکتور دانلود شد — از دانلودها آن را در اپ موردنظر ارسال کنید.');
+    /* دستگاه از اشتراک‌گذاری فایل پشتیبانی نمی‌کند — نمایش فاکتور با دکمه‌ی اشتراک/ذخیره */
+    await rpInvoiceFallback(blob,fname,canvas);
   }catch(e){
     alert('ساخت/اشتراک‌گذاری فاکتور ناموفق بود: '+(e?.message||'خطای ناشناس'));
   }finally{
@@ -10700,7 +11535,7 @@ async function clearAllData(){
 
 /* ══ سوایپ برای تعویض تب‌ها ══ */
 (function(){
-  const tabOrder=['calc2','cartons','invoices','customers','inventory','production','stats','settings'];
+  const tabOrder=['calc2','invoices','cartons','customers','inventory','production','stats','settings'];
   const THRESHOLD=110;   // حداقل جابجایی افقی (px) برای شناسایی سوایپ عادی
   const RESTRAINT=60;    // حداکثر جابجایی عمودی مجاز
   const MAX_TIME=800;    // حداکثر زمان سوایپ عادی (ms)
@@ -12042,7 +12877,7 @@ function toggleKnifeFull(){
   }
 }
 /* 🏭 سبز: صفحه‌ی تمام‌صفحه‌ی «روش برش و خط‌ها» (کریز، ۴ خط، چاک) برای همین کارتن؛ بدون ارسال به صف تولید */
-function qkSetGonya(v,rowId){ const n=parseFloat(v); invoiceSettings.qkGonya=isFinite(n)?n:9.7; saveState(); showCalc2Details(rowId); }
+function qkSetGonya(v,rowId){ const n=parseFloat(v); invoiceSettings.qkGonya=isFinite(n)?n:9.5; saveState(); showCalc2Details(rowId); }
 function qkToggleWAdd(rowId){ invoiceSettings.qkWAddOn=!invoiceSettings.qkWAddOn; saveState(); showCalc2Details(rowId); }
 function qkSetWAddMm(v,rowId){ const n=parseFloat(v); invoiceSettings.qkWAddMm=(isFinite(n)&&n>=0)?n:0; saveState(); showCalc2Details(rowId); }
 /* ورودی w به سانتی‌متر (مثلاً 0.3)؛ داخل تنظیمات همان qkWAddMm (میل) ذخیره می‌شود تا داده‌های قبلی خراب نشود */
@@ -12143,7 +12978,7 @@ function showCalc2Details(rowId){
   const f=_fmtN, pc=P.length>1;
   const sect=(title,first,key)=>`<div ${key?`onclick="qkOpenBlank('${key}')" role="button" `:''}style="font-weight:800;font-size:1.05rem;color:#111;margin:${first?'2px':'14px'} 0 6px;${first?'':'padding-top:10px;border-top:1.5px solid #d1d5db'};${key?'cursor:pointer;display:flex;align-items:center;gap:8px':''}">${title}${key?'<span style="font-size:.85rem;opacity:.6">🖼️</span>':''}</div>`;
   const CL='#2563eb', CW='#dc2626', CH='#16a34a';
-  const _g=c2BoxGeom(r.width,r.height,r.type||''), _flap=Math.max(_g.top,_g.bot);
+  const _g=c2BoxGeom(r.width+wadd,r.height,r.type||''), _flap=Math.max(_g.top,_g.bot);   /* درب بنفشِ چاک: افزودنی w مثل کریز روی درب هم اعمال می‌شود */
   const seqRow=(pos,color,extra)=>{
     if(!pos||!pos.length) return '';
     const parts=pos.map((v,i)=>`<span style="white-space:nowrap">${f(v)}${i<pos.length-1?`<span style="color:#16a34a;font-size:.45em;font-weight:700;margin:0 .5em;vertical-align:middle">${f(pos[i+1]-v)}</span>`:(extra!=null?`<span style="color:#7c3aed;margin-inline-start:.55em">${f(extra)}</span>`:'')}</span> `).join('');
@@ -12172,7 +13007,12 @@ function showCalc2Details(rowId){
   let body='';
   P.forEach((q,k)=>{
     const sfx=k?'2':'';
-    const chak=[q.v1,q.v2,q.v3,q.v4].filter((x,i,a)=>a.indexOf(x)===i);   /* چاک: بدون گونیا */
+    let chak=[q.v1,q.v2,q.v3,q.v4].filter((x,i,a)=>a.indexOf(x)===i);   /* چاک: بدون گونیا */
+    /* دوتکه: از همان ورق بلانک کامل یک‌تکه هم درمی‌آید؛ پس هر چهار چاک (L، L+W، 2L+W، 2(L+W)) همیشه داده می‌شود */
+    if(r.twoPiece&&!r.split){
+      const Lr=r.length, Wr=r.width, _r=v=>Math.round(v*1000)/1000;
+      chak=chak.concat([Lr,Lr+Wr,2*Lr+Wr,2*(Lr+Wr)].map(_r)).filter((x,i,a)=>a.indexOf(x)===i).sort((x,y)=>x-y);
+    }
     const t=pc?`<div style="font-weight:800;font-size:1.1rem;color:#fff;background:#16a34a;border-radius:10px;padding:6px 12px;margin:16px 0 4px;text-align:center">تکه ${k+1}</div>`:'';
     const w=(Rw&&Rw['toli'+sfx])||R['toli'+sfx], l=R['tl'+sfx];
     body+=t
@@ -12182,7 +13022,8 @@ function showCalc2Details(rowId){
   });
   const dm=(a,b,c)=>`<span dir="ltr" style="display:inline-block;unicode-bidi:isolate;white-space:nowrap"><span style="color:${CL}">${f(a)}</span><span style="color:#6b7280"> × </span><span style="color:${CW}">${f(b)}</span>${c==null?'':`<span style="color:#6b7280"> × </span><span style="color:${CH}">${f(c)}</span>`}</span>`;
   const sheetTxt=P.map(q=>dm(q.sL,q.sW)).join('<span style="color:#6b7280"> ، </span>');
-  const blankTxt=P.map(q=>dm(q.bLen,bh)).join('<span style="color:#6b7280"> ، </span>');
+  const bhW=Math.round((bh+_g.ht-c2BoxGeom(r.width,r.height,r.type||'').ht)*100)/100;   /* افزودنی w روی اندازه‌ی شیت هم مثل کریز */
+  const blankTxt=P.map(q=>dm(q.bLen,bhW)).join('<span style="color:#6b7280"> ، </span>');
   const grp=(t,inner)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:.7em;font-weight:700;color:#6b7280;direction:rtl">${t}</span><div style="white-space:nowrap">${inner}</div></div>`;
   const hdr=`<div id="kn-hdr" style="flex:1;min-width:0;display:flex;gap:12px;justify-content:center;align-items:flex-end;white-space:nowrap;font-size:1rem;font-weight:800;direction:ltr">${grp('کارتن'+(r.qty>0?` <small style="font-size:.8em;color:#9ca3af">${f(r.qty)}</small>`:''),dm(r.length,r.width,r.height))}<span style="color:#d1d5db">|</span>${grp('ورق'+(r.sheets.some(x=>x&&x.sheetsNeed>0)?` <small style="font-size:.8em;color:#9ca3af">${r.sheets.filter(x=>x).map(x=>f(x.sheetsNeed)).join('،')}</small>`:''),sheetTxt)}<span style="color:#d1d5db">|</span>${grp('شیت',blankTxt)}</div>`;
   const old=document.getElementById('knife-modal'); if(old) old.remove();

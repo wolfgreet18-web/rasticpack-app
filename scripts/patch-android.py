@@ -15,8 +15,17 @@ for cls, label in [('CardWidgetProvider', 'کپی شماره کارت'), ('AddrW
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/{info}" />
         </receiver>'''
 recv += '''
+        <receiver android:name=".SmsReceiver" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
+        </receiver>'''
+recv += '''
         <activity android:name=".CopyActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 '''
+# SMS / call log / contacts are read-only; the app opens the SMS app with a ready draft and never sends silently,
+# so SEND_SMS is deliberately NOT requested.
+perm = ''.join(f'\n    <uses-permission android:name="android.permission.{x}" />' for x in
+    ['READ_SMS','RECEIVE_SMS','READ_CALL_LOG','READ_CONTACTS','POST_NOTIFICATIONS'])
+m = m.replace('<application', perm.strip('\n') + '\n    <application', 1)
 assert '</application>' in m
 m = m.replace('</application>', recv + '    </application>', 1)
 open(mp, 'w', encoding='utf-8').write(m)
