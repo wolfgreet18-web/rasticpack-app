@@ -19,6 +19,11 @@ recv += '''
             <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
         </receiver>'''
 recv += '''
+        <service android:name=".DivarAccessibilityService" android:exported="true" android:label="@string/rp_divar_label" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/divar_accessibility" />
+        </service>'''
+recv += '''
         <activity android:name=".CopyActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 '''
 # SMS / call log / contacts are read-only; the app opens the SMS app with a ready draft and never sends silently,

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rp_divar_desc">فقط داخل برنامه‌ی دیوار، دکمه‌های مرحله‌های نردبان را به ترتیب می‌زند. پرداخت نهایی را خودتان می‌زنید.</string>
+    <string name="rp_divar_label">کمک‌دست نردبان دیوار</string>
+</resources>
