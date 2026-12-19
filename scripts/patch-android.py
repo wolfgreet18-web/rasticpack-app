@@ -4,7 +4,10 @@ app = 'android/app/src/main'
 shutil.copytree('native/java', f'{app}/java', dirs_exist_ok=True)
 shutil.copytree('native/res', f'{app}/res', dirs_exist_ok=True)
 
-if os.environ.get('RP_DIVAR','0')!='1':
+if os.environ.get('RP_DIVAR','0')=='code':
+    for f in [f'{app}/res/xml/divar_accessibility.xml', f'{app}/res/values/rp_divar_strings.xml']:
+        if os.path.exists(f): os.remove(f)
+elif os.environ.get('RP_DIVAR','0')!='1':
     for f in [f'{app}/java/ir/rasticpack/app/DivarAutoPlugin.java', f'{app}/java/ir/rasticpack/app/DivarAccessibilityService.java',
               f'{app}/res/xml/divar_accessibility.xml', f'{app}/res/values/rp_divar_strings.xml']:
         if os.path.exists(f): os.remove(f)
