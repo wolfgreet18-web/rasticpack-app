@@ -39,13 +39,13 @@ jobs:
       - name: Native widgets and label
         env:
           RP_SMS: '1'
-          RP_DIVAR: 'code'
+          RP_DIVAR: '0'
           RP_DIVAR_SERVICE: '0'
         run: python3 scripts/patch-android.py
       - run: npx cap sync android
       - name: Fixed signing key + separate app id (so updates install over each other)
         run: |
-          sed -i 's/versionCode 1/versionCode 5/' android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode $((100 + ${{ github.run_number }}))/" android/app/build.gradle
           mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
           grep -n 'applicationId' android/app/build.gradle
           sed -i 's/applicationId "ir.rasticpack.app"/applicationId "ir.rasticpack.app2"/' android/app/build.gradle
@@ -77,6 +77,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v26.apk
-          gh release delete v26 --yes --cleanup-tag || true
-          gh release create v26 rasticpack-v26.apk --title "رستیک پک v26" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v27.apk
+          gh release delete v27 --yes --cleanup-tag || true
+          gh release create v27 rasticpack-v27.apk --title "رستیک پک v27" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
