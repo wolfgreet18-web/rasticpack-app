@@ -2312,6 +2312,7 @@ async function loadState() {
   seedSampleDataIfEmpty();
   await applyPriceSeed3L();
   await applyTTSeed();
+  try{ await applyPrice887(); }catch(_){}
   applyDisplaySettings();
   /* رندر سریع: فقط بخش‌هایی که بلافاصله دیده می‌شوند؛ بقیه بعد از برداشتن صفحه‌ی بارگذاری */
   renderInventoryTable(); renderSheetWidthsBox(); renderSheetPrices(); renderCartonRows2(); renderSheetStatusPanel(); try{renderReadyCartons();}catch(e){console.debug(e?.message);}
@@ -2350,6 +2351,74 @@ async function applyTTSeed(){
   if(changed){ saveState(); try{ renderInventoryTable(); }catch(_){} try{ renderSheetPrices(); }catch(_){} try{ runCalc2({live:true}); }catch(_){} }
 }
 /* ══ مهاجرت یک‌باره‌ی قیمت سه‌لایه (async) — بعد از seedSampleDataIfEmpty اجرا می‌شود ══ */
+async function applyPrice887(){
+  let changed=false;
+  /* یک‌بار: سه‌لایه (هر دو عرض) → Ki(KT) و kT(E): محصول 887,000 + کرایه 15,000 ؛ TT(2T): محصول 802,000 + کرایه 15,000 */
+  try{
+    if(await waitForStorage()){
+      const FLAG10='rasticpack-price-seed-3L-887-802-f15';
+      const done10=await window.storage.get(FLAG10,false).catch(()=>null);
+      if(!done10?.value){
+        [['KT',887000],['E',887000],['2T',802000]].forEach(([cat,price])=>{
+          ['A','T'].forEach(cls=>{
+            const key=sheetPriceKey('3',cat,cls);
+            sheetPriceBreakdown[key]={product:price,freight:15000};
+            recalcSheetPriceTotal(key);
+          });
+        });
+        changed=true;
+        await window.storage.set(FLAG10,'1',false).catch(()=>{});
+      }
+    }
+  }catch(_){}
+  /* یک‌بار: قفل Ki سه‌لایه باز شود + ورق‌های عرض 180 (kT: 127/152/177/204 ، Ki: 177/204 ، TT: 127/152) اضافه شوند */
+  try{
+    if(await waitForStorage()){
+      const FLAG11='rasticpack-ki-unlock-sheets-180';
+      const done11=await window.storage.get(FLAG11,false).catch(()=>null);
+      if(!done11?.value){
+        invoiceSettings.excludedCat=Object.assign({},invoiceSettings.excludedCat||{},{'3-KT':false});
+        const want=[['E','KT',[127,152,177,204]],['C','KT',[177,204]],['C','2T',[127,152]]];
+        want.forEach(([flute,pt,lens])=>lens.forEach(L=>{
+          if(!inventory.find(i=>i.sw===180&&i.sh===L&&String(i.layer||'3')==='3'&&(i.flute||'C')===flute&&(i.paperType||'2T')===pt))
+            inventory.push({id:nextId++,sw:180,sh:L,layer:'3',qty:0,flute:flute,paperType:pt});
+        }));
+        changed=true;
+        await window.storage.set(FLAG11,'1',false).catch(()=>{});
+      }
+    }
+  }catch(_){}
+  /* یک‌بار: شماره کارت/شبا/نام صاحب حساب → پاسارگاد (جایگزین قبلی) */
+  try{
+    if(await waitForStorage()){
+      const FLAG13='rasticpack-card-pasargad-v1';
+      const done13=await window.storage.get(FLAG13,false).catch(()=>null);
+      if(!done13?.value){
+        invoiceSettings.cardNumber='5022291636506089';
+        invoiceSettings.shaba='IR420570077700001729383101';
+        invoiceSettings.accountHolderName='هاشم پهلوان هاشمی';
+        widgetSettings.cardText='شماره کارت:\n5022291636506089\nشماره شبا:\nIR420570077700001729383101\nهاشم پهلوان هاشمی\nبانک پاسارگاد';
+        try{ renderInvoiceSettingsInput(); }catch(_){}
+        try{ if(typeof wgSyncNative==='function') wgSyncNative('card'); }catch(_){}
+        changed=true;
+        await window.storage.set(FLAG13,'1',false).catch(()=>{});
+      }
+    }
+  }catch(_){}
+  /* یک‌بار: تعداد همه‌ی ورق‌های موجودی → 300 */
+  try{
+    if(await waitForStorage()){
+      const FLAG12='rasticpack-all-sheets-qty-300';
+      const done12=await window.storage.get(FLAG12,false).catch(()=>null);
+      if(!done12?.value){
+        inventory.forEach(i=>{ i.qty=300; });
+        changed=true;
+        await window.storage.set(FLAG12,'1',false).catch(()=>{});
+      }
+    }
+  }catch(_){}
+  if(changed){ saveState(); try{ renderSheetPrices(); }catch(_){} try{ renderInventoryTable(); }catch(_){} try{ c2ApplyCatOff(); }catch(_){} try{ runCalc2({live:true}); }catch(_){} }
+}
 async function applyPriceSeed3L(){
   if(invoiceSettings.priceSeedV2) return;   /* نصب تازه با پیش‌فرض جدید: مهاجرت‌های قیمت قدیمی اجرا نشوند */
   let changed=false;
@@ -2590,15 +2659,15 @@ function seedSampleDataIfEmpty(){
   }
   /* مقدارهای نمونه‌ی قدیمی با اطلاعات واقعی رستیک پک عوض می‌شوند (اگر کاربر خودش چیز دیگری وارد کرده باشد دست نمی‌خورد) */
   if(!invoiceSettings.cardNumber||invoiceSettings.cardNumber==='6037-9977-1234-5678'){
-    invoiceSettings.cardNumber='6219861427686307';
+    invoiceSettings.cardNumber='5022291636506089';
     changed=true;
   }
   if(!invoiceSettings.shaba||invoiceSettings.shaba==='IR820540102680020817909002'){
-    invoiceSettings.shaba='IR620560611828005375757801';
+    invoiceSettings.shaba='IR420570077700001729383101';
     changed=true;
   }
   if(!invoiceSettings.accountHolderName||invoiceSettings.accountHolderName==='علی احمدی'){
-    invoiceSettings.accountHolderName='علیرضا پهلوان هاشمی';
+    invoiceSettings.accountHolderName='هاشم پهلوان هاشمی';
     changed=true;
   }
   if(!invoiceSettings.address||invoiceSettings.address==='تهران، خیابان آزادی، خیابان 20 متری، پلاک 14'){
@@ -2944,7 +3013,7 @@ function scheduleWidgetSync(){ if(!widgetSettings.enabled||!widgetBridge()) retu
 
 /* ───── ویجت‌های کپی (شماره کارت / آدرس) ───── */
 const WG_DEFAULTS={
-  card:'شماره کارت:\n6219861427686307\nشماره شبا:\nIR620560611828005375757801\nعلیرضا پهلولن هاشمی',
+  card:'شماره کارت:\n5022291636506089\nشماره شبا:\nIR420570077700001729383101\nهاشم پهلوان هاشمی\nبانک پاسارگاد',
   addr:'آدرس: پیامبر اعظم 85 خلیلی 10\n\nخلیلی ۱۰\nhttps://nshn.ir/sb1aVzWJBAtj'
 };
 const WG_KINDS=['card','addr'];
@@ -3762,13 +3831,32 @@ let calc2LiveTimer=null;
 function calc2LiveRecalc(){
   clearTimeout(calc2LiveTimer);
   calc2LiveTimer=setTimeout(()=>{
-    calc2ProfitRerun();
+    try{ calc2ProfitRerun(); }catch(e){ console.error(e); }
+    setTimeout(calc2EnsureResults,500);
   },300);
+}
+/* اگر همه‌ی ابعاد یک ردیف کامل است ولی نتیجه دیده نمی‌شود (مثلاً رویداد کیبورد از دست رفته یا محاسبه‌ی زنده خطا داده)، یک بار دیگر محاسبه می‌شود.
+   وقتی خطای «قیمت ورق ثبت نشده» روی ردیف هست دوباره تلاش نمی‌کند. */
+function calc2EnsureResults(){
+  try{
+    const ids=calc2RowIds||[]; if(!ids.length) return;
+    const complete=ids.some(id=>['length','width','height','qty'].every(k=>(parseFloat(String($('c2-'+k+'-'+id)?.value||'').replace(/,/g,''))||0)>0));
+    if(!complete) return;
+    if(ids.some(id=>$('err-c2-row-'+id)?.classList.contains('visible'))) return;
+    const res=$('calc2-results'); const list=$('calc2-result-list');
+    const shown=res&&getComputedStyle(res).display!=='none'&&list&&list.children.length>0;
+    if(!shown) runCalc2({live:true});
+  }catch(e){ console.error(e); }
 }
 document.addEventListener('input',e=>{
   const t=e.target; const id=(t&&t.id)||'';
   if(/^c2-(length|width|height|qty|glue)-\d+$/.test(id)||id==='calc2-profit'||id==='calc2-check') calc2LiveRecalc();
 });
+/* بعضی کیبوردهای گوشی رویداد input را دیر یا اصلاً نمی‌فرستند؛ با رها کردن کادر یا زدن کلید هم محاسبه‌ی زنده اجرا شود */
+['change','keyup','focusout'].forEach(ev=>document.addEventListener(ev,e=>{
+  const id=(e.target&&e.target.id)||'';
+  if(/^c2-(length|width|height|qty|glue)-\d+$/.test(id)) calc2LiveRecalc();
+}));
 function c2SyncPaperButtons(id,layer){
   layer=layer||$('c2-layer-'+id)?.value||'3';
   const cls=$('c2-cls-'+id)?.value||'';
@@ -4780,7 +4868,8 @@ function runCalc2(opts){
     const type=$('c2-type-'+id)?.value||'';
     cartons.push({id,name,length,width,height,qty,layer,glue,flute,paperType,cls,paperAuto,type});
   });
-  if(!ok||!cartons.length){ if(live){ const l=$('calc2-result-list'); if(l) l.innerHTML=''; } return; }
+  if(!ok||!cartons.length){ if(live){ const l=$('calc2-result-list'); if(l) l.innerHTML=''; }
+    ['calc2-total-price','calc2-total-profit','calc2-total-waste'].forEach(i=>{ const e=$(i); if(e) e.textContent='0'; }); return; }
 
   cartons.forEach(c=>{
     if(!(sheetPricePerM2(c.layer,c.paperType,c.flute,null)>0)){
@@ -8210,9 +8299,8 @@ function renderInventorySection(layer,tbodyId){
     return;
   }
   let items=inventory.filter(i=>(i.layer||'3')===layer);
-  if(filter==='KT') items=items.filter(i=>(i.paperType||'2T')==='KT');
-  else if(filter==='2T') items=items.filter(i=>(i.paperType||'2T')==='2T');
-  else if(filter==='E') items=items.filter(i=>(i.flute||'C')==='E');
+  /* هر ورق فقط در یک دسته نشان داده می‌شود (همان دسته‌ی قیمتی): ورق فلوت E فقط در kT، نه در Ki */
+  items=items.filter(i=>priceCategoryOf(i.paperType||'2T',i.flute)===filter);
   items=items.filter(i=>widthClassOf(i.sw)===inventoryClassView);
   if(!items.length){
     tbody.innerHTML=`<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--txm);font-size:.85rem">هیچ ورقی در این بخش ثبت نشده</td></tr>`;

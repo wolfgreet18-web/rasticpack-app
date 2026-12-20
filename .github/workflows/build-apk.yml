@@ -45,10 +45,9 @@ jobs:
       - run: npx cap sync android
       - name: Fixed signing key + separate app id (so updates install over each other)
         run: |
-          sed -i "s/versionCode 1/versionCode $((100 + ${{ github.run_number }}))/" android/app/build.gradle
           mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
           grep -n 'applicationId' android/app/build.gradle
-          sed -i 's/applicationId "ir.rasticpack.app"/applicationId "ir.rasticpack.app5"/' android/app/build.gradle
+          sed -i 's/applicationId "ir.rasticpack.app"/applicationId "ir.rasticpack.app2"/' android/app/build.gradle
           python3 - <<'PY'
           p='android/app/build.gradle'; g=open(p).read()
           sc='''
@@ -62,7 +61,6 @@ jobs:
               }
           '''
           assert 'android {' in g
-          g=g.replace('android {','android {\n    buildTypes { debug { debuggable false } }',1)
           g=g.replace('android {','android {'+sc,1); open(p,'w').write(g)
           PY
           grep -n 'applicationId' android/app/build.gradle
@@ -78,6 +76,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v29.apk
-          gh release delete v29 --yes --cleanup-tag || true
-          gh release create v29 rasticpack-v29.apk --title "رستیک پک v29" --notes "Debug APK: HTML v7_36_17_2 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v30.apk
+          gh release delete v30 --yes --cleanup-tag || true
+          gh release create v30 rasticpack-v30.apk --title "رستیک پک v30" --notes "Debug APK: HTML v7_36_23 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
