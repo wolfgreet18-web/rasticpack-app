@@ -77,16 +77,39 @@ public class DivarAccessibilityService extends AccessibilityService {
                 AccessibilityNodeInfo root = s.getRootInActiveWindow();
                 if (root != null && DIVAR.contentEquals(root.getPackageName() == null ? "" : root.getPackageName())) {
                     AccessibilityNodeInfo hit = null;
-                    if (norm(want).equals("افزایش بازدید آگهی")) hit = findLoose(root, loose("افزایش بازدید آگهی و ارتقاء"));   // آیتم لیست «مدیریت آگهی»؛ نه دکمه‌ی قرمز پایین
-                    if (hit == null) hit = find(root, norm(want));
-                    if (hit != null) { done = s.click(hit); if (done) break; }
-                    else if (!adClicked && s.clickFirstAd(root)) { adClicked = true; message = "روی اولین آگهی زده شد…"; sleep(500); continue; }
-                    else if (++tries % 10 == 0) scroll(root);
+                    boolean special = norm(want).equals("افزایش بازدید آگهی");
+                    if (special) {
+                        AccessibilityNodeInfo header = findLoose(root, loose("بازدید بیشتر می‌خواهید"));
+                        hit = findLoose(root, loose("افزایش بازدید آگهی و ارتقاء"));   // آیتم لیست؛ نه دکمه‌ی قرمز پایین
+                        if (hit != null || header != null) {
+                            // سه راه پشت‌سرهم، تا صفحه عوض شود: کلیک روی گره، لمس مرکز گره، لمس نسبت به تیتر «بازدید بیشتر می‌خواهید؟»
+                            for (int attempt = 0; attempt < 3 && !stopFlag; attempt++) {
+                                AccessibilityNodeInfo r2 = s.getRootInActiveWindow();
+                                if (r2 == null) break;
+                                AccessibilityNodeInfo h2 = findLoose(r2, loose("بازدید بیشتر می‌خواهید"));
+                                if (h2 == null) { done = true; break; }   // صفحه عوض شد
+                                AccessibilityNodeInfo t2 = findLoose(r2, loose("افزایش بازدید آگهی و ارتقاء"));
+                                Rect b = new Rect();
+                                if (attempt == 0 && t2 != null) { AccessibilityNodeInfo c = clickable(t2); if (c != null) c.performAction(AccessibilityNodeInfo.ACTION_CLICK); else s.tap(t2); }
+                                else if (attempt == 1 && t2 != null) { s.tap(t2); }
+                                else { h2.getBoundsInScreen(b); int w = s.getResources().getDisplayMetrics().widthPixels; s.tapAt(w / 2f, b.centerY() + 387f * w / 1080f); }
+                                sleep(500);
+                            }
+                            if (!done) { AccessibilityNodeInfo r3 = s.getRootInActiveWindow(); done = (r3 == null) || findLoose(r3, loose("بازدید بیشتر می‌خواهید")) == null; }
+                            if (done) break;
+                        }
+                    } else {
+                        hit = find(root, norm(want));
+                        if (hit != null) { done = s.click(hit); if (done) break; }
+                    }
+                    if (special) { /* ادامه‌ی حلقه */ }
+                    if (hit == null && !adClicked && s.clickFirstAd(root)) { adClicked = true; message = "روی اولین آگهی زده شد…"; sleep(500); continue; }
+                    else if (!special && ++tries % 10 == 0) scroll(root);
                 }
                 sleep(100);
             }
             if (stopFlag) return;
-            if (!done) { message = "❌ مرحله " + (i + 1) + " پیدا نشد: «" + want + "»"; return; }
+            if (!done) { message = "❌ مرحله " + (i + 1) + " پیدا نشد: «" + want + "» — متن‌های صفحه: " + dump(); return; }
             sleep(350); // صفحه‌ی بعد باز شود
         }
         message = "✅ تمام شد؛ پرداخت آخر را خودت بزن.";
@@ -133,6 +156,26 @@ public class DivarAccessibilityService extends AccessibilityService {
         return null;
     }
 
+    private static String dump() {
+        try {
+            DivarAccessibilityService s = inst;
+            AccessibilityNodeInfo root = s == null ? null : s.getRootInActiveWindow();
+            if (root == null) return "(بدون صفحه)";
+            List<AccessibilityNodeInfo> all = new ArrayList<>();
+            collect(root, all, 0);
+            StringBuilder b = new StringBuilder();
+            int k = 0;
+            for (AccessibilityNodeInfo n : all) {
+                String t = n.getText() != null ? n.getText().toString() : (n.getContentDescription() != null ? n.getContentDescription().toString() : "");
+                if (t.trim().isEmpty()) continue;
+                if (b.length() > 0) b.append(" | ");
+                b.append(t.length() > 40 ? t.substring(0, 40) : t);
+                if (++k >= 25) break;
+            }
+            return b.toString();
+        } catch (Exception e) { return "?"; }
+    }
+
     private static void scroll(AccessibilityNodeInfo root) {
         List<AccessibilityNodeInfo> all = new ArrayList<>();
         collect(root, all, 0);
@@ -162,6 +205,18 @@ public class DivarAccessibilityService extends AccessibilityService {
         Path path = new Path();
         path.moveTo(r.centerX(), r.centerY());
         return dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(path, 0, 70)).build(), null, null);
+    }
+
+    private void tap(AccessibilityNodeInfo n) {
+        Rect r = new Rect();
+        n.getBoundsInScreen(r);
+        if (!r.isEmpty()) tapAt(r.centerX(), r.centerY());
+    }
+
+    private void tapAt(float x, float y) {
+        Path p = new Path();
+        p.moveTo(x, y);
+        dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, 60)).build(), null, null);
     }
 
     private boolean click(AccessibilityNodeInfo n) {
