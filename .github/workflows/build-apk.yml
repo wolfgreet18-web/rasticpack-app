@@ -76,6 +76,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v32.apk
-          gh release delete v32 --yes --cleanup-tag || true
-          gh release create v32 rasticpack-v32.apk --title "رستیک پک v32" --notes "Debug APK: HTML v7_36_26 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v33.apk
+          gh release delete v33 --yes --cleanup-tag || true
+          gh release create v33 rasticpack-v33.apk --title "رستیک پک v33" --notes "Debug APK: HTML v7_36_29 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
