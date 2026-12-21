@@ -39,8 +39,8 @@ jobs:
       - name: Native widgets and label
         env:
           RP_SMS: '1'
-          RP_DIVAR: '0'
-          RP_DIVAR_SERVICE: '0'
+          RP_DIVAR: '1'
+          RP_DIVAR_SERVICE: '1'
         run: python3 scripts/patch-android.py
       - run: npx cap sync android
       - name: Fixed signing key + separate app id (so updates install over each other)
@@ -76,6 +76,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v34.apk
-          gh release delete v34 --yes --cleanup-tag || true
-          gh release create v34 rasticpack-v34.apk --title "رستیک پک v34" --notes "Debug APK: HTML v7_36_30 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}
+          cp android/app/build/outputs/apk/debug/app-debug.apk rasticpack-v35.apk
+          gh release delete v35 --yes --cleanup-tag || true
+          gh release create v35 rasticpack-v35.apk --title "رستیک پک v35" --notes "Debug APK: HTML v7_36_30 + SMS/calls plugin (RpSms)" --target ${{ github.sha }}

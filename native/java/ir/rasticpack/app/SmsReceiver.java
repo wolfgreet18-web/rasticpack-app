@@ -48,7 +48,7 @@ public class SmsReceiver extends BroadcastReceiver {
                 o.put("body", e.getValue().toString());
                 o.put("time", time);
                 arr.put(o);
-                notifyUser(ctx, e.getKey(), e.getValue().toString(), (int) (time % 100000) + n);
+                // no generic notification here: only SMS that contain dimensions notify (see notifyDims)
             }
             JSONArray keep = new JSONArray();
             for (int i = Math.max(0, arr.length() - 50); i < arr.length(); i++) keep.put(arr.get(i));
