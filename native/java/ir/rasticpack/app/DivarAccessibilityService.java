@@ -60,7 +60,9 @@ public class DivarAccessibilityService extends AccessibilityService {
                 if (s == null) { message = "❌ سرویس دسترسی‌پذیری قطع شد."; return; }
                 AccessibilityNodeInfo root = s.getRootInActiveWindow();
                 if (root != null && DIVAR.contentEquals(root.getPackageName() == null ? "" : root.getPackageName())) {
-                    AccessibilityNodeInfo hit = find(root, norm(want));
+                    AccessibilityNodeInfo hit = null;
+                    if (norm(want).equals("افزایش بازدید آگهی")) hit = find(root, norm("افزایش بازدید آگهی و ارتقاء"));   // آیتم لیست «مدیریت آگهی»؛ نه دکمه‌ی قرمز پایین
+                    if (hit == null) hit = find(root, norm(want));
                     if (hit != null) { done = s.click(hit); if (done) break; }
                     else if (!adClicked && s.clickFirstAd(root)) { adClicked = true; message = "روی اولین آگهی زده شد…"; sleep(900); continue; }
                     else if (++tries % 4 == 0) scroll(root);
