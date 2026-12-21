@@ -30,6 +30,22 @@ public class DivarAccessibilityService extends AccessibilityService {
         return c.toString().replace('ي', 'ی').replace('ك', 'ک').replace('\u200c', ' ').replace("  ", " ").trim().toLowerCase();
     }
 
+    /** برای مقایسه‌ی سخت‌گیرانه‌تر: بدون فاصله، همزه و اعراب (ارتقاء = ارتقا) */
+    static String loose(CharSequence c) {
+        String t = norm(c);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < t.length(); i++) {
+            char ch = t.charAt(i);
+            if (ch == ' ' || ch == '\u0621' || ch == '\u0654' || ch == '\u064B' || ch == '\u064C' || ch == '\u064D' || ch == '\u064E' || ch == '\u064F' || ch == '\u0650' || ch == '\u0651' || ch == '\u0652') continue;
+            if (ch == '\u0623' || ch == '\u0625' || ch == '\u0622') ch = '\u0627';
+            if (ch == '\u0624') ch = '\u0648';
+            if (ch == '\u0626') ch = '\u06CC';
+            if (ch == '\u0629') ch = '\u0647';
+            b.append(ch);
+        }
+        return b.toString();
+    }
+
     static synchronized void start(final List<String> steps, final long timeoutMs) {
         if (running) return;
         running = true; stopFlag = false; step = 0; total = steps.size(); message = "در حال شروع…";
@@ -45,7 +61,7 @@ public class DivarAccessibilityService extends AccessibilityService {
     private static void sleep(long ms) { try { Thread.sleep(ms); } catch (InterruptedException ignored) {} }
 
     private static void runSteps(List<String> steps, long timeoutMs) {
-        sleep(1500); // برنامه‌ی دیوار بالا بیاید
+        sleep(1000); // برنامه‌ی دیوار بالا بیاید
         for (int i = 0; i < steps.size(); i++) {
             if (stopFlag) return;
             step = i + 1;
@@ -61,17 +77,17 @@ public class DivarAccessibilityService extends AccessibilityService {
                 AccessibilityNodeInfo root = s.getRootInActiveWindow();
                 if (root != null && DIVAR.contentEquals(root.getPackageName() == null ? "" : root.getPackageName())) {
                     AccessibilityNodeInfo hit = null;
-                    if (norm(want).equals("افزایش بازدید آگهی")) hit = find(root, norm("افزایش بازدید آگهی و ارتقاء"));   // آیتم لیست «مدیریت آگهی»؛ نه دکمه‌ی قرمز پایین
+                    if (norm(want).equals("افزایش بازدید آگهی")) hit = findLoose(root, loose("افزایش بازدید آگهی و ارتقاء"));   // آیتم لیست «مدیریت آگهی»؛ نه دکمه‌ی قرمز پایین
                     if (hit == null) hit = find(root, norm(want));
                     if (hit != null) { done = s.click(hit); if (done) break; }
-                    else if (!adClicked && s.clickFirstAd(root)) { adClicked = true; message = "روی اولین آگهی زده شد…"; sleep(900); continue; }
-                    else if (++tries % 4 == 0) scroll(root);
+                    else if (!adClicked && s.clickFirstAd(root)) { adClicked = true; message = "روی اولین آگهی زده شد…"; sleep(500); continue; }
+                    else if (++tries % 10 == 0) scroll(root);
                 }
-                sleep(250);
+                sleep(100);
             }
             if (stopFlag) return;
             if (!done) { message = "❌ مرحله " + (i + 1) + " پیدا نشد: «" + want + "»"; return; }
-            sleep(700); // صفحه‌ی بعد باز شود
+            sleep(350); // صفحه‌ی بعد باز شود
         }
         message = "✅ تمام شد؛ پرداخت آخر را خودت بزن.";
     }
@@ -93,6 +109,18 @@ public class DivarAccessibilityService extends AccessibilityService {
         return contains;
     }
 
+    /** مقایسه‌ی «سست»؛ گره‌ی بدون والد قابل‌کلیک هم پذیرفته می‌شود (کلیک با لمس انجام می‌شود) */
+    private static AccessibilityNodeInfo findLoose(AccessibilityNodeInfo root, String want) {
+        List<AccessibilityNodeInfo> all = new ArrayList<>();
+        collect(root, all, 0);
+        AccessibilityNodeInfo best = null;
+        for (AccessibilityNodeInfo n : all) {
+            String t = loose(n.getText()), d = loose(n.getContentDescription());
+            if (t.contains(want) || d.contains(want)) { if (clickable(n) != null) return n; if (best == null) best = n; }
+        }
+        return best;
+    }
+
     private static void collect(AccessibilityNodeInfo n, List<AccessibilityNodeInfo> out, int depth) {
         if (n == null || depth > 40) return;
         out.add(n);
@@ -101,7 +129,7 @@ public class DivarAccessibilityService extends AccessibilityService {
 
     private static AccessibilityNodeInfo clickable(AccessibilityNodeInfo n) {
         AccessibilityNodeInfo p = n;
-        for (int i = 0; i < 6 && p != null; i++) { if (p.isClickable()) return p; p = p.getParent(); }
+        for (int i = 0; i < 12 && p != null; i++) { if (p.isClickable()) return p; p = p.getParent(); }
         return null;
     }
 
