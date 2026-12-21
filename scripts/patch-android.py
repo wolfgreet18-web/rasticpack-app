@@ -31,6 +31,9 @@ if SMS_ON:
         <receiver android:name=".SmsReceiver" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
             <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
         </receiver>'''
+if SMS_ON:
+  recv += '''
+        <service android:name=".UsdJobService" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />'''
 if os.environ.get('RP_DIVAR_SERVICE')=='1':
     recv += '''
             <service android:name=".DivarAccessibilityService" android:exported="true" android:label="@string/rp_divar_label" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">

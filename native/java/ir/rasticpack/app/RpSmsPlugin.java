@@ -62,6 +62,25 @@ public class RpSmsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void usdAlerts(PluginCall call) {
+        Context c = getContext();
+        long hi = call.getData().optLong("hi", 0), lo = call.getData().optLong("lo", 0);
+        c.getSharedPreferences(UsdJobService.PREF, Context.MODE_PRIVATE).edit()
+            .putLong("hi", hi).putLong("lo", lo)
+            .putBoolean("hiFired", call.getData().optBoolean("hiFired", false))
+            .putBoolean("loFired", call.getData().optBoolean("loFired", false)).apply();
+        UsdJobService.schedule(c);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void notify(PluginCall call) {
+        if (!notifOk(getContext())) { call.reject("no notification permission"); return; }
+        UsdJobService.show(getContext(), call.getString("title", ""), call.getString("body", ""), (int) (System.currentTimeMillis() % 100000) + 20);
+        call.resolve();
+    }
+
+    @PluginMethod
     public void status(PluginCall call) {
         call.resolve(statusObj());
     }

@@ -626,7 +626,7 @@ html body main.card>#panel-calc2:has(#calc2-results:not([style*="display: none"]
         <div class="calc2-section-tinted tint-blue" id="c2sec-invoice-all" style="margin-top:0"></div>
       </div>
       <div id="c2-reset-wrap" style="order:101;display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px">
-<div id="usd-box" role="button" tabindex="0" onclick="usdRefresh(true)" title="قیمت دلار آزاد (لمس = به‌روزرسانی)" style="display:none;background:var(--surf-alt);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:3px 10px;min-height:32px;cursor:pointer;direction:rtl;text-align:center;line-height:1.25"><div style="display:flex;align-items:center;gap:6px;direction:ltr"><span id="usd-live-dot" style="color:#dc2626;font-size:.8rem;line-height:1">●</span><span id="usd-val" style="font-size:.9rem;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums">…</span></div></div>
+<div id="usd-box" role="button" tabindex="0" onclick="usdOpenChart()" title="قیمت دلار آزاد (لمس = به‌روزرسانی)" style="display:none;background:var(--surf-alt);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:3px 10px;min-height:32px;cursor:pointer;direction:rtl;text-align:center;line-height:1.25"><div style="display:flex;align-items:center;gap:6px;direction:ltr"><span id="usd-live-dot" style="color:#dc2626;font-size:.8rem;line-height:1">●</span><span id="usd-val" style="font-size:.9rem;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums">…</span></div></div>
 <button type="button" aria-label="ریلود" title="پاک کردن همه و شروع از اول" onclick="resetCalc2Cards()" style="background:var(--surf-alt);border:1.5px solid var(--border);border-radius:50%;width:32px;height:32px;padding:0;font-size:1rem;line-height:1;cursor:pointer;color:var(--tx2);display:flex;align-items:center;justify-content:center">↻</button>
       </div>
     </section>
@@ -4251,9 +4251,9 @@ function renderCartonRows2(){
 
 /* ───── قیمت لحظه‌ای دلار آزاد (ریال) ───── */
 const USD_LS='rp-usd-v1';
-let usdState={on:true,rial:0,src:'',at:0,all:[],err:''}; 
+let usdState={on:true,rial:0,src:'',at:0,all:[],err:'',hi:0,lo:0,hiFired:false,loFired:false}; 
 try{ const o=JSON.parse(localStorage.getItem(USD_LS)||'null'); if(o&&typeof o==='object') usdState=Object.assign(usdState,o,{err:''}); }catch(_){}
-function usdSave(){ try{ localStorage.setItem(USD_LS,JSON.stringify({on:usdState.on,rial:usdState.rial,src:usdState.src,at:usdState.at,all:usdState.all})); }catch(_){} }
+function usdSave(){ try{ localStorage.setItem(USD_LS,JSON.stringify({on:usdState.on,rial:usdState.rial,src:usdState.src,at:usdState.at,all:usdState.all,hi:usdState.hi,lo:usdState.lo,hiFired:usdState.hiFired,loFired:usdState.loFired})); }catch(_){} }
 function usdNorm(v){ v=Number(String(v).replace(/[,٬\s]/g,'')); if(!isFinite(v)||v<=0) return 0; if(v<1e6) v*=10; return (v>=1e6&&v<=3e7)?Math.round(v):0; }   /* تومان → ریال ؛ فقط محدوده‌ی منطقی */
 function usdDeep(o,keys,d){ d=d||0; if(d>5||o==null) return 0; if(typeof o!=='object') return 0;
   for(const k of keys){ if(k in o){ const n=usdNorm(o[k]); if(n) return n; } }
@@ -4280,7 +4280,7 @@ async function usdRefresh(manual){
   const dot=$('usd-live-dot'); if(dot) dot.style.color='#f59e0b';
   try{
     const res=(await Promise.all(USD_SOURCES.map(usdFetchOne))).filter(Boolean);
-    if(res.length){ usdState.rial=res[0].rial; usdState.src=res[0].name; usdState.at=Date.now(); usdState.all=res; usdState.err=''; usdSave(); }
+    if(res.length){ usdState.rial=res[0].rial; usdState.src=res[0].name; usdState.at=Date.now(); usdState.all=res; usdState.err=''; usdSave(); try{ usdCheckAlerts(); }catch(_){} }
     else usdState.err='اینترنت/منبع در دسترس نیست';
   }catch(e){ usdState.err='خطا'; }
   _usdBusy=false; usdRender();
@@ -4297,9 +4297,120 @@ function usdRender(){
   const inf=$('usd-info'); if(inf){ const d=usdState.at?new Date(usdState.at).toLocaleString('fa-IR'):'—';
     inf.innerHTML='قیمت: <b style="direction:ltr;display:inline-block">'+(usdState.rial?usdState.rial.toLocaleString('en-US'):'—')+'</b> ریال<br>منبع: '+(usdState.src||'—')+'<br>آخرین به‌روزرسانی: '+d+(usdState.err?'<br><span style="color:#dc2626">'+usdState.err+'</span>':'')+(usdState.all&&usdState.all.length>1?'<br>سایر منابع: '+usdState.all.slice(1).map(x=>x.name+' '+x.rial.toLocaleString('en-US')).join(' ، '):''); }
 }
+
+/* ───── نمودار دلار + هشدار قیمت ───── */
+const USD_HIST_SRC=['https://iran-market.github.io/data/history/USD_IRR_FREE.json','https://cdn.jsdelivr.net/gh/iran-market/iran-market.github.io@main/data/history/USD_IRR_FREE.json','https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/history/USD_IRR_FREE.json'];
+const USD_HIST_LS='rp-usd-hist-v1';
+let usdHist=[], usdRange='d';
+try{ usdHist=JSON.parse(localStorage.getItem(USD_HIST_LS)||'[]')||[]; }catch(_){}
+async function usdGetJson(url){
+  const u=url+'?_='+Date.now();
+  try{ const r=await fetch(u,{cache:'no-store'}); if(r.ok) return await r.json(); }catch(_){}
+  try{ const h=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp; if(h){ const r=await h.get({url:u,readTimeout:12000,connectTimeout:12000}); if(r&&r.status>=200&&r.status<300) return (typeof r.data==='string')?JSON.parse(r.data):r.data; } }catch(_){}
+  return null;
+}
+function usdParseHist(j){
+  const a=(j&&(j.data||j.candles||j.history))||(Array.isArray(j)?j:[]); if(!Array.isArray(a)) return [];
+  const out=[]; a.forEach(c=>{ if(!c) return; const close=usdNorm(c.close!=null?c.close:(c.price!=null?c.price:c.c)); if(!close) return;
+    const hi=usdNorm(c.high!=null?c.high:c.h)||close, lo=usdNorm(c.low!=null?c.low:c.l)||close;
+    out.push({d:String(c.date_jalali||c.date||c.d||''),c:close,h:Math.max(hi,close),l:Math.min(lo,close)}); });
+  return out;
+}
+async function usdLoadHist(){
+  for(const u of USD_HIST_SRC){ const h=usdParseHist(await usdGetJson(u)); if(h.length>3){ usdHist=h.slice(-800); try{ localStorage.setItem(USD_HIST_LS,JSON.stringify(usdHist)); }catch(_){} return true; } }
+  return false;
+}
+function usdSeries(){
+  const H=usdHist.slice(); const n=H.length; if(!n) return [];
+  if(usdRange==='d') return H.slice(-30).map(x=>({d:x.d,v:x.c}));
+  if(usdRange==='w'){ const out=[]; for(let e=n;e>0&&out.length<26;e-=7){ const g=H.slice(Math.max(0,e-7),e); out.unshift({d:g[g.length-1].d,v:g[g.length-1].c}); } return out; }
+  const m=new Map(); H.forEach(x=>{ const k=x.d.slice(0,7); m.set(k,{d:k,v:x.c}); }); return [...m.values()].slice(-12);
+}
+function usdChartSvg(pts){
+  const W=340,Hh=190,pl=8,pr=8,pt=14,pb=22; if(pts.length<2) return '<div style="padding:50px 0;text-align:center;color:var(--tx2);font-size:.85rem">داده‌ی کافی نیست</div>';
+  const vs=pts.map(p=>p.v); let mn=Math.min(...vs),mx=Math.max(...vs); if(mx===mn){ mx+=1; mn-=1; }
+  const X=i=>pl+i*(W-pl-pr)/(pts.length-1), Y=v=>pt+(mx-v)*(Hh-pt-pb)/(mx-mn);
+  const line=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+  const area=line+' L'+X(pts.length-1).toFixed(1)+' '+(Hh-pb)+' L'+X(0).toFixed(1)+' '+(Hh-pb)+' Z';
+  const up=vs[vs.length-1]>=vs[0], col=up?'#16a34a':'#dc2626';
+  const lvl=(val,c,t)=>(val>=mn&&val<=mx)?'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(val).toFixed(1)+'" y2="'+Y(val).toFixed(1)+'" stroke="'+c+'" stroke-dasharray="4 3" stroke-width="1"/><text x="'+(W-pr)+'" y="'+(Y(val)-2).toFixed(1)+'" text-anchor="end" font-size="8" fill="'+c+'">'+t+'</text>':'';
+  const iMx=vs.indexOf(Math.max(...vs)), iMn=vs.indexOf(Math.min(...vs));
+  return '<svg id="usd-svg" viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:auto;direction:ltr;touch-action:none"><path d="'+area+'" fill="'+col+'" opacity=".12"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/>'
+   +lvl(usdState.hi,'#16a34a','هشدار بالا')+lvl(usdState.lo,'#dc2626','هشدار پایین')
+   +'<circle cx="'+X(iMx).toFixed(1)+'" cy="'+Y(vs[iMx]).toFixed(1)+'" r="3" fill="'+col+'"/><text x="'+X(iMx).toFixed(1)+'" y="'+(Y(vs[iMx])-5).toFixed(1)+'" font-size="9" text-anchor="middle" fill="var(--tx)">'+vs[iMx].toLocaleString('en-US')+'</text>'
+   +'<circle cx="'+X(iMn).toFixed(1)+'" cy="'+Y(vs[iMn]).toFixed(1)+'" r="3" fill="'+col+'"/><text x="'+X(iMn).toFixed(1)+'" y="'+(Y(vs[iMn])+12).toFixed(1)+'" font-size="9" text-anchor="middle" fill="var(--tx)">'+vs[iMn].toLocaleString('en-US')+'</text>'
+   +'<text x="'+pl+'" y="'+(Hh-6)+'" font-size="8" fill="var(--tx2)">'+pts[0].d+'</text><text x="'+(W-pr)+'" y="'+(Hh-6)+'" font-size="8" text-anchor="end" fill="var(--tx2)">'+pts[pts.length-1].d+'</text>'
+   +'<g id="usd-tip" style="display:none"><line id="usd-tip-l" y1="'+pt+'" y2="'+(Hh-pb)+'" stroke="var(--tx2)" stroke-width=".8"/><circle id="usd-tip-c" r="3.5" fill="'+col+'"/></g></svg>';
+}
+function usdRenderChart(){
+  const pts=usdSeries(); const host=$('usd-chart'); if(!host) return;
+  host.innerHTML=usdChartSvg(pts);
+  ['d','w','m'].forEach(k=>{ const b=$('usd-r-'+k); if(b){ b.style.background=(usdRange===k)?'var(--brand)':'var(--surf-alt)'; b.style.color=(usdRange===k)?'#fff':'var(--tx2)'; } });
+  const vs=pts.map(p=>p.v), sm=$('usd-sum');
+  if(sm) sm.innerHTML=vs.length?('کمترین: <b>'+Math.min(...vs).toLocaleString('en-US')+'</b> &nbsp; بیشترین: <b>'+Math.max(...vs).toLocaleString('en-US')+'</b>'):'';
+  const svg=$('usd-svg'); if(svg&&pts.length>1){
+    const mv=e=>{ const r=svg.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; const x=(t.clientX-r.left)/r.width*340; const i=Math.max(0,Math.min(pts.length-1,Math.round((x-8)/(324/(pts.length-1)))));
+      const mn=Math.min(...vs),mx=Math.max(...vs)||1, rg=(mx===mn)?2:(mx-mn); const cx=8+i*324/(pts.length-1), cy=14+(mx-pts[i].v)*(190-14-22)/rg;
+      $('usd-tip').style.display=''; $('usd-tip-l').setAttribute('x1',cx); $('usd-tip-l').setAttribute('x2',cx); $('usd-tip-c').setAttribute('cx',cx); $('usd-tip-c').setAttribute('cy',cy);
+      const tt=$('usd-tipt'); if(tt) tt.textContent=pts[i].d+' : '+pts[i].v.toLocaleString('en-US'); };
+    svg.addEventListener('pointerdown',mv); svg.addEventListener('pointermove',e=>{ if(e.buttons||e.pointerType==='touch') mv(e); });
+  }
+}
+function usdSetRange(k){ usdRange=k; usdRenderChart(); }
+function usdParseNum(v){ v=String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,''); return v?parseInt(v,10):0; }
+function usdAlertStatus(){ const e=$('usd-al-st'); if(!e) return; e.textContent=(usdState.hi||usdState.lo)?('هشدار فعال: '+(usdState.hi?('بالای '+usdState.hi.toLocaleString('en-US')):'')+((usdState.hi&&usdState.lo)?' ، ':'')+(usdState.lo?('پایین '+usdState.lo.toLocaleString('en-US')):'')):'هشداری تنظیم نشده'; }
+async function usdSaveAlerts(){
+  const hi=usdParseNum($('usd-al-hi').value), lo=usdParseNum($('usd-al-lo').value);
+  if(hi&&lo&&lo>=hi){ alert('کمترین قیمت باید از بیشترین قیمت کمتر باشد'); return; }
+  usdState.hi=hi; usdState.lo=lo; usdState.hiFired=false; usdState.loFired=false; usdSave(); usdSyncNative();
+  await usdAskNotifPerm(); usdAlertStatus(); usdRenderChart(); try{ usdCheckAlerts(); }catch(_){}
+}
+function usdNative(){ try{ return (typeof capPlugin==='function')?capPlugin('RpSms'):null; }catch(_){ return null; } }
+function usdSyncNative(){ try{ const p=usdNative(); if(p&&p.usdAlerts) p.usdAlerts({hi:usdState.hi||0,lo:usdState.lo||0,hiFired:!!usdState.hiFired,loFired:!!usdState.loFired}); }catch(_){} }
+async function usdAskNotifPerm(){
+  try{ const p=usdNative(); if(p&&p.status){ const st=await p.status(); if(st&&!st.notif&&p.requestPerms) await p.requestPerms(); return; } }catch(_){}
+  try{ const ln=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications; if(ln){ const p=await ln.requestPermissions(); return p&&p.display==='granted'; } }catch(_){}
+  try{ if('Notification' in window&&Notification.permission==='default') await Notification.requestPermission(); }catch(_){}
+}
+async function usdNotify(title,body){
+  try{ const p=usdNative(); if(p&&p.notify){ await p.notify({title:title,body:body}); return; } }catch(_){}
+  try{ const ln=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications; if(ln){ await ln.schedule({notifications:[{id:Math.floor(Date.now()%2147483000),title:title,body:body}]}); return; } }catch(_){}
+  try{ if('Notification' in window&&Notification.permission==='granted'){ new Notification(title,{body:body}); return; } }catch(_){}
+  try{ alert(title+'\n'+body); }catch(_){}
+}
+function usdCheckAlerts(){
+  const p=usdState.rial; if(!p) return; let ch=false;
+  if(usdState.hi){ if(p>=usdState.hi&&!usdState.hiFired){ usdState.hiFired=true; ch=true; usdNotify('دلار بالا رفت','قیمت دلار '+p.toLocaleString('en-US')+' ریال (حد بالا: '+usdState.hi.toLocaleString('en-US')+')'); } else if(p<usdState.hi&&usdState.hiFired){ usdState.hiFired=false; ch=true; } }
+  if(usdState.lo){ if(p<=usdState.lo&&!usdState.loFired){ usdState.loFired=true; ch=true; usdNotify('دلار پایین آمد','قیمت دلار '+p.toLocaleString('en-US')+' ریال (حد پایین: '+usdState.lo.toLocaleString('en-US')+')'); } else if(p>usdState.lo&&usdState.loFired){ usdState.loFired=false; ch=true; } }
+  if(ch){ usdSave(); usdSyncNative(); }
+}
+async function usdOpenChart(){
+  usdRefresh(false);
+  let ov=$('usd-ov'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='usd-ov';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;direction:rtl';
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  const tb=(k,t)=>'<button type="button" id="usd-r-'+k+'" onclick="usdSetRange(\''+k+'\')" style="flex:1;border:1.5px solid var(--border);border-radius:var(--r-sm);padding:7px 0;font-family:inherit;font-weight:700;font-size:.8rem;cursor:pointer">'+t+'</button>';
+  ov.innerHTML='<div style="background:var(--surface);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 14px 20px;max-height:92vh;overflow:auto">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:.95rem">دلار آزاد (ریال)</b><span id="usd-big" style="font-weight:800;font-size:1.05rem;direction:ltr"></span><button type="button" onclick="$(\'usd-ov\').remove()" style="border:none;background:none;font-size:1.3rem;cursor:pointer;color:var(--tx2)">✕</button></div>'
+   +'<div style="display:flex;gap:6px;margin-bottom:8px">'+tb('d','روزانه')+tb('w','هفتگی')+tb('m','ماهانه')+'</div>'
+   +'<div id="usd-tipt" style="min-height:16px;font-size:.78rem;text-align:center;direction:ltr;color:var(--tx2)"></div><div id="usd-chart"></div><div id="usd-sum" style="font-size:.78rem;text-align:center;color:var(--tx2);margin:6px 0 12px"></div>'
+   +'<div style="border-top:1px solid var(--border);padding-top:12px"><div style="font-weight:700;font-size:.85rem;margin-bottom:8px">هشدار قیمت (نوتیفیکیشن)</div>'
+   +'<div style="display:flex;gap:8px"><div style="flex:1"><label style="font-size:.74rem;color:var(--tx2)">بیشترین قیمت</label><input id="usd-al-hi" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 3,000,000" style="width:100%;direction:ltr"></div>'
+   +'<div style="flex:1"><label style="font-size:.74rem;color:var(--tx2)">کمترین قیمت</label><input id="usd-al-lo" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 2,800,000" style="width:100%;direction:ltr"></div></div>'
+   +'<div id="usd-al-st" style="font-size:.74rem;color:var(--tx2);margin:8px 0"></div>'
+   +'<div style="display:flex;gap:8px"><button type="button" class="btn btn-primary" style="margin:0;flex:2" onclick="usdSaveAlerts()">ذخیره هشدار</button><button type="button" class="btn btn-flat" style="margin:0;flex:1" onclick="$(\'usd-al-hi\').value=\'\';$(\'usd-al-lo\').value=\'\';usdSaveAlerts()">پاک کردن</button></div></div></div>';
+  document.body.appendChild(ov);
+  $('usd-big').textContent=usdState.rial?usdState.rial.toLocaleString('en-US'):'—';
+  $('usd-al-hi').value=usdState.hi?usdState.hi.toLocaleString('en-US'):''; $('usd-al-lo').value=usdState.lo?usdState.lo.toLocaleString('en-US'):'';
+  ['usd-al-hi','usd-al-lo'].forEach(i=>$(i).addEventListener('input',e=>{ const n=usdParseNum(e.target.value); e.target.value=n?n.toLocaleString('en-US'):''; }));
+  usdAlertStatus(); usdRenderChart();
+  if(!usdHist.length||true){ const ok=await usdLoadHist(); if($('usd-chart')) usdRenderChart(); if(!ok&&!usdHist.length&&$('usd-chart')) $('usd-chart').innerHTML='<div style="padding:50px 0;text-align:center;color:#dc2626;font-size:.85rem">دریافت تاریخچه ممکن نشد (اینترنت را چک کن)</div>'; }
+}
+
 function usdToggle(){ usdState.on=!usdState.on; usdSave(); usdRender(); if(usdState.on) usdRefresh(); }
 (function usdInit(){
-  const go=()=>{ usdRender(); if(usdState.on) usdRefresh(); setInterval(()=>{ if(usdState.on&&!document.hidden) usdRefresh(); },60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&usdState.on) usdRefresh(); }); window.addEventListener('online',()=>{ if(usdState.on) usdRefresh(); }); };
+  const go=()=>{ usdRender(); setTimeout(usdSyncNative,3000); if(usdState.on) usdRefresh(); setInterval(()=>{ if(usdState.on&&!document.hidden) usdRefresh(); },60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&usdState.on) usdRefresh(); }); window.addEventListener('online',()=>{ if(usdState.on) usdRefresh(); }); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 
