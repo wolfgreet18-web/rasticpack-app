@@ -41,13 +41,17 @@ if os.environ.get('RP_DIVAR_SERVICE')=='1':
                 <meta-data android:name="android.accessibilityservice" android:resource="@xml/divar_accessibility" />
             </service>'''
 recv += '''
+        <provider android:name=".RpFileProvider" android:authorities="${applicationId}.rpshare" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/rp_share_paths" />
+        </provider>'''
+recv += '''
         <activity android:name=".CopyActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 '''
 # SMS / call log / contacts are read-only; the app opens the SMS app with a ready draft and never sends silently,
 # so SEND_SMS is deliberately NOT requested.
 perm = ''.join(f'\n    <uses-permission android:name="android.permission.{x}" />' for x in
     ['READ_SMS','RECEIVE_SMS','READ_CALL_LOG','READ_CONTACTS','POST_NOTIFICATIONS'])
-perm += '\n    <queries><package android:name="ir.divar" /><intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent></queries>'
+perm += '\n    <queries><package android:name="ir.divar" /><package android:name="ir.resaneh1.iptv" /><intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent></queries>'
 if not SMS_ON: perm = ''
 if perm: m = m.replace('<application', perm.strip('\n') + '\n    <application', 1)
 assert '</application>' in m
